@@ -30,6 +30,8 @@
     --bg:#fff5f8; --ink:#3a2b33; --muted:#75636c;
     --card:#ffffff; --line:#ffd8e4; --ok:#237a4b; --warn:#8f6200; --bad:#c23b3d;
     --shadow:0 10px 30px rgba(232,93,134,.15);
+    --night:#150a20; --on-mc:#2f0519;
+    --display:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; --text:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%;}
@@ -109,11 +111,6 @@
   .bars i:nth-child(4){height:100%; animation-delay:.45s;}
   @keyframes wave{0%,100%{opacity:.35;}50%{opacity:1;}}
 
-  .typing{align-self:flex-start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 15px;}
-  .typing span{display:inline-block; width:7px; height:7px; margin:0 1px; background:var(--pink); border-radius:50%; animation:blink 1.2s infinite;}
-  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
-  @keyframes blink{0%,60%,100%{opacity:.25; transform:translateY(0);}30%{opacity:1; transform:translateY(-3px);}}
-
   /* ---- result ---- */
   .scorecard{background:var(--card); border-radius:22px; padding:22px; box-shadow:var(--shadow); text-align:center; margin-top:6px;}
   .rank{font-size:64px; font-weight:900; line-height:1; margin:4px 0;}
@@ -139,11 +136,7 @@
   .newbest{display:inline-block; margin-top:10px; background:#fff3c4; color:#7a5800; font-size:13px; font-weight:800; padding:7px 14px; border-radius:20px; animation:pop2 .55s ease;}
   .bestline{font-size:11px; color:var(--muted); margin-top:8px;}
   @keyframes pop2{0%{transform:scale(.5); opacity:0;}60%{transform:scale(1.12);}100%{transform:scale(1); opacity:1;}}
-  /* talk hint */
-  .hint{position:absolute; left:0; right:0; bottom:74px; text-align:center; font-size:11px; color:var(--pink-deep); pointer-events:none; animation:hintb 1.5s ease-in-out infinite; z-index:5;}
-  @keyframes hintb{0%,100%{transform:translateY(0); opacity:.65;}50%{transform:translateY(-4px); opacity:1;}}
   .howto{font-size:11px; color:var(--muted); text-align:center; margin:2px 4px 0; line-height:1.7;}
-  .sendbtn:disabled{background:#e9dde2; color:#6f5e67; cursor:not-allowed;}
 
   /* ---- events / hype / endings / dex / modal ---- */
   .heart{position:absolute; bottom:24px; font-size:20px; pointer-events:none; animation:rise 1.6s ease-out forwards; z-index:6;}
@@ -229,7 +222,7 @@
   @keyframes screenIn{ from{opacity:0; transform:translateY(18px) scale(.995);} to{opacity:1; transform:none;} }
   #app{ animation:appin .6s ease; }
   @keyframes appin{ from{opacity:0;} to{opacity:1;} }
-  .btn,.ticket,.diff,.chip,.sendbtn,.mute{ position:relative; overflow:hidden; }
+  .btn,.ticket,.diff{ position:relative; overflow:hidden; }
   .ripple{ position:absolute; border-radius:50%; background:rgba(255,120,160,.35); transform:scale(0); animation:rippleAnim .6s ease-out; pointer-events:none; }
   @keyframes rippleAnim{ to{ transform:scale(2.6); opacity:0; } }
   .member{ animation:cardin .5s both; }
@@ -263,13 +256,8 @@
   .items .item:nth-child(1){animation-delay:.04s} .items .item:nth-child(2){animation-delay:.1s} .items .item:nth-child(3){animation-delay:.16s} .items .item:nth-child(4){animation-delay:.22s} .items .item:nth-child(5){animation-delay:.28s} .items .item:nth-child(6){animation-delay:.34s}
   @keyframes itemin{ from{opacity:0; transform:translateX(-12px);} to{opacity:1; transform:none;} }
   /* talk live feedback */
-  .floatfx{ position:absolute; top:40%; font-weight:800; font-size:18px; z-index:6; pointer-events:none; animation:floatup 1.1s ease-out forwards; text-shadow:0 1px 4px rgba(0,0,0,.35); }
-  .floatfx.pos{ color:#9bf6c0; } .floatfx.neg{ color:#ff97a8; }
-  @keyframes floatup{ 0%{opacity:0; transform:translateY(8px) scale(.7);} 22%{opacity:1; transform:translateY(0) scale(1.12);} 100%{opacity:0; transform:translateY(-48px) scale(1);} }
   .stageflash{ position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, transparent 38%, rgba(231,89,91,.45)); animation:flashout .55s ease-out forwards; pointer-events:none; z-index:2; }
   @keyframes flashout{ from{opacity:1;} to{opacity:0;} }
-  .av.bump{ animation:bump .45s ease; }
-  @keyframes bump{ 0%,100%{transform:translateY(0) scale(1);} 35%{transform:translateY(-7px) scale(1.09);} }
   /* tutorial */
   .tutico{ font-size:48px; text-align:center; line-height:1.05; animation:pop2 .4s ease; }
   .tutbody{ font-size:13px; color:var(--ink); line-height:1.85; text-align:center; margin:6px 6px 12px; min-height:82px; }
@@ -369,11 +357,6 @@
   .prep-btn.sub{ background:#fff; color:#1d7f62; border:2px solid #bfe9da; box-shadow:none; }
   #goRehearsal{ color:#08402e; background:linear-gradient(180deg,#5fd3ac,#3cc197); box-shadow:0 8px 18px rgba(60,193,151,.38); }
 
-  /* リハーサル中は時間・コンボ・機嫌を隠す（最後まで結果が分からない没入モード） */
-  #screen-talk.rehearsal .timerbar,
-  #screen-talk.rehearsal .timeleft,
-  #screen-talk.rehearsal .moodwrap,
-  #screen-talk.rehearsal .hypewrap{ visibility:hidden; }
   .rehbadge{ display:inline-block; background:#e4f7ef; color:#2bb189; font-size:11px; font-weight:800; padding:5px 12px; border-radius:20px; margin-bottom:8px; }
 
   .aitext{ font-size:13px; line-height:1.85; margin:0 0 12px; text-align:left; }
@@ -381,123 +364,158 @@
   .qcancel{ width:auto; min-width:140px; margin-top:18px; }
 
 
-  /* ============ 通話（ビデオ通話の形） ============ */
-  #screen-talk{ padding:0; position:relative; overflow:hidden; background:#1b1119; color:#fff; height:100vh; height:100dvh; min-height:0; }
-  .talkmain{ flex:1 1 auto; min-height:0; position:relative; }
+  /* ============ 通話 ============
+     本物と同じ「顔・名前・残り秒数」を主役にする。機嫌と盛り上がりは、表情とペンライトの勢いで見せる。
+     高さは --vvh（見えている高さ）に合わせ、キーボードを開いても顔・返事・入力欄が残る。 */
+  #screen-talk{ position:absolute; left:0; right:0; top:var(--vvt,0px); height:var(--vvh,100dvh); min-height:0; padding:0; overflow:hidden; background:var(--night); color:#fff; }
   .stage{ position:absolute; inset:0; overflow:hidden; text-align:center;
-    background:linear-gradient(180deg, color-mix(in srgb, var(--mc) 42%, #43303c), color-mix(in srgb, var(--mc) 20%, #24171f) 70%, #1b1119); }
-  .stage .av{ position:absolute; left:50%; top:calc(128px + env(safe-area-inset-top)); height:56%; width:auto; aspect-ratio:4/5; transform:translateX(-50%); z-index:1;
-    filter:drop-shadow(0 10px 22px rgba(20,8,16,.45));
-    -webkit-mask-image:linear-gradient(#000 84%, transparent); mask-image:linear-gradient(#000 84%, transparent); }
+    background:radial-gradient(85% 48% at 50% 40%, color-mix(in srgb, var(--mc) 78%, #2a0d33), transparent 78%), linear-gradient(#170b24, #34123d 58%, var(--night)); }
+  .stage .av{ position:absolute; left:50%; top:calc(96px + env(safe-area-inset-top)); height:58%; aspect-ratio:4/5; transform:translateX(-50%); z-index:1;
+    filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px color-mix(in srgb, var(--mc) 80%, #fff)); transition:top .22s ease, height .22s ease; }
   .stage .av .art{ width:100%; height:100%; display:block; }
+  .stage .av .f-hand{ transform:translateY(-24px); }
   .stage .av.bump{ animation:avbump .5s ease; }
   .stage .av.shake{ animation:avshake .45s ease; }
   @keyframes avbump{ 0%,100%{ transform:translateX(-50%); } 30%{ transform:translateX(-50%) translateY(-18px) scale(1.04); } 60%{ transform:translateX(-50%) translateY(3px); } }
   @keyframes avshake{ 0%,100%{ transform:translateX(-50%); } 25%{ transform:translateX(calc(-50% - 9px)) rotate(-1.2deg); } 55%{ transform:translateX(calc(-50% + 8px)) rotate(1deg); } 80%{ transform:translateX(calc(-50% - 4px)); } }
 
-  /* 上の帯 */
-  .timerbar{ position:absolute; top:0; left:0; right:0; height:5px; background:rgba(0,0,0,.35); z-index:8; }
-  .timerbar > div{ height:100%; width:100%; background:linear-gradient(90deg,#7CFC9A,#ffe06b); transition:width .25s linear; }
-  .timerbar.warn > div{ background:linear-gradient(90deg,#ffb347,#ff5b5e); }
-  .callbar{ position:absolute; top:0; left:0; right:0; z-index:7; display:flex; align-items:center; gap:10px;
-    padding:calc(12px + env(safe-area-inset-top)) 12px 18px; background:linear-gradient(180deg, rgba(14,6,12,.82), transparent); }
-  .callbar .who{ flex:1; min-width:0; font-weight:800; font-size:15px; text-align:left; white-space:nowrap; line-height:1.3; }
-  .callbar .who small{ display:block; font-size:12px; font-weight:400; color:#f1dbe4; }
-  .callbar .rec{ flex:0 0 auto; font-size:12px; color:#ffd0dc; white-space:nowrap; }
-  .callbar .sig{ flex:0 0 auto; display:flex; gap:3px; align-items:flex-end; height:14px; }
-  .callbar .sig i{ width:4px; background:#7CFC9A; border-radius:1px; }
-  .leavebtn{ flex:0 0 auto; min-height:34px; padding:0 13px; border-radius:17px; border:1px solid rgba(255,255,255,.45); background:rgba(0,0,0,.25); color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
-  .leavebtn.armed{ background:#c22a62; border-color:#c22a62; }
-  .callbar:has(.leavebtn.armed) .rec{ display:none; }
-  @media (max-width:359px){ .callbar .rec{ display:none; } }
+  /* 上：誰と、何部の何枚、残り何秒。その下に次のお題を1つ */
+  .callbar{ position:absolute; top:0; left:0; right:0; z-index:7; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:calc(12px + env(safe-area-inset-top)) 12px 0; }
+  .who-ic{ flex:0 0 auto; width:42px; height:42px; border-radius:12px; overflow:hidden; background:color-mix(in srgb, var(--mc) 40%, #fff); }
+  .who-ic .art{ width:62px; height:78px; margin:-8px 0 0 -10px; }
+  .callbar .who{ flex:1; min-width:0; font-weight:800; font-size:16px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  .callbar .who small{ display:block; font-size:12px; font-weight:400; }
+  .timeleft{ flex:0 0 auto; display:flex; align-items:center; gap:3px; height:44px; padding:0 16px; border-radius:22px; background:#fff; color:#a01350; font-size:15px; font-weight:800; }
+  .timeleft b{ min-width:1.15em; text-align:center; font:900 26px/1 var(--display); font-variant-numeric:tabular-nums; }
+  .timeleft.urgent{ background:#d3143f; color:#fff; animation:beat .7s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
+  .mchip{ flex:0 1 auto; max-width:100%; font-size:13px; font-weight:700; line-height:1.4; background:rgba(20,8,28,.62); border-radius:14px; padding:6px 12px; }
+  .mchip:empty{ display:none; }
+  .mchip.pop{ background:#ffd45e; color:#3a2200; animation:mpop .5s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes mpop{ 0%{ transform:scale(.8); } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
+  #screen-talk.rehearsal .timeleft{ display:none; }
 
-  /* 残り時間・機嫌・盛り上がり */
-  .meters{ position:absolute; left:10px; top:calc(62px + env(safe-area-inset-top)); z-index:4; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
-  .moodwrap,.hypewrap{ display:flex; align-items:center; gap:6px; font-size:12px; color:#ffe4ee; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
-  .moodbar,.hypebar{ width:74px; height:6px; background:rgba(255,255,255,.22); border-radius:3px; overflow:hidden; }
-  .moodbar > div{ height:100%; width:70%; background:#7CFC9A; transition:width .35s ease, background .35s; }
-  .hypebar > div{ height:100%; width:0%; background:linear-gradient(90deg,#ffb347,#ff5b7a); transition:width .3s; }
-  .moodwrap .moodface{ font-size:13px; min-width:16px; }
-  .hypewrap .combo{ font-weight:800; color:#ffd76b; }
-  .hypewrap .combo:empty{ display:none; }
-  .stage .nick{ font-size:12px; color:#ffd1e0; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
-  .stage .nick:empty{ display:none; }
-  .timeleft{ position:absolute; top:calc(62px + env(safe-area-inset-top)); right:10px; z-index:4; min-width:62px; font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; background:rgba(14,6,12,.55); border-radius:14px; padding:4px 10px; }
-  .timeleft.urgent{ animation:beat .55s ease-in-out infinite; color:#ffb0bd; }
-  @keyframes beat{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.14);} }
-  .evbanner{ background:rgba(255,255,255,.22); font-size:12px; font-weight:700; padding:3px 10px; border-radius:12px; white-space:nowrap; }
-  .lag{ position:absolute; top:calc(178px + env(safe-area-inset-top)); left:12px; font-size:12px; color:#ffd76b; opacity:0; transition:.2s; z-index:4; }
-  .lag.show{ opacity:1; }
-  .almost{ position:absolute; top:calc(98px + env(safe-area-inset-top)); right:10px; font-size:12px; font-weight:800; color:#fff; background:rgba(184,40,58,.96);
-    padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(-5px); transition:.3s; pointer-events:none; z-index:5; white-space:nowrap; }
-  .almost.show{ opacity:1; transform:none; animation:beat 1.1s ease-in-out infinite; }
+  /* 舞台の後ろ：電光掲示板とスポットライト */
+  .backdrop{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .led{ position:absolute; left:0; right:0; top:calc(100px + env(safe-area-inset-top)); overflow:hidden; opacity:.34; }
+  .led span{ display:inline-block; white-space:pre; font:900 92px/1 var(--display); letter-spacing:6px; color:#fff; -webkit-mask:radial-gradient(circle,#000 1.7px,transparent 2px) 0 0/5px 5px; mask:radial-gradient(circle,#000 1.7px,transparent 2px) 0 0/5px 5px; animation:ledrun 16s linear infinite; }
+  @keyframes ledrun{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .beam{ position:absolute; top:-40px; width:170px; height:82%; transform-origin:50% 0; background:linear-gradient(rgba(255,255,255,.5), transparent 85%); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); opacity:.45; transition:opacity .5s; }
+  .beam.l{ left:-30px; animation:sweepl 5.2s ease-in-out infinite; }
+  .beam.r{ right:-30px; animation:sweepr 6.1s ease-in-out infinite; }
+  @keyframes sweepl{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(-34deg); } }
+  @keyframes sweepr{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(32deg); } }
 
-  /* 右側の丸ボタン（声・カメラ） */
-  .sidebtns{ position:absolute; right:10px; top:calc(136px + env(safe-area-inset-top)); z-index:5; display:flex; flex-direction:column; gap:10px; }
-  .ctrlbtn{ display:flex; flex-direction:column; align-items:center; gap:3px; border:none; background:none; padding:0; color:#fff; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; text-shadow:0 1px 3px rgba(0,0,0,.6); }
-  .ctrlbtn .ci{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(14,6,12,.55); border:1px solid rgba(255,255,255,.28); transition:.15s; }
-  .ctrlbtn svg{ width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .ctrlbtn:active .ci{ transform:scale(.92); }
-  .ctrlbtn .cut{ display:none; }
-  .ctrlbtn.cvoice.on .ci{ background:#fff; color:#5e42b8; }
-  .ctrlbtn.cvoice.on .wv{ display:none; }
-  .ctrlbtn.cvoice.on .cut{ display:inline; }
-  .ctrlbtn.ccam.on .ci{ background:#1f9c8b; border-color:#8fe0d3; }
-  .ctrlbtn.cmic{ flex:0 0 auto; text-shadow:none; }
-  .ctrlbtn.cmic .ci{ background:rgba(255,255,255,.14); }
-  .ctrlbtn.cmic .cl{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .ctrlbtn.cmic.on .ci{ background:var(--fill); border-color:#ff9ec0; animation:recpulse 1s infinite; }
-  @keyframes recpulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,79,116,.35); } 50%{ box-shadow:0 0 0 8px rgba(255,79,116,.12); } }
+  /* 客席のペンライト。data-lv（0〜3）で、機嫌と盛り上がりを勢いにして見せる */
+  .pens{ position:absolute; left:-6px; right:-6px; bottom:266px; height:88px; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; transform-origin:50% 100%; transition:transform .5s, opacity .5s; }
+  .pens i{ width:7px; border-radius:5px; background:linear-gradient(#fff, var(--mc)); box-shadow:0 0 14px 3px var(--mc); transform-origin:50% 150%; animation:pen 1s ease-in-out infinite alternate; }
+  @keyframes pen{ from{ transform:rotate(-17deg); } to{ transform:rotate(17deg); } }
+  .stage[data-lv="0"] .pens{ transform:scaleY(.45); opacity:.4; } .stage[data-lv="0"] .pens i{ animation-duration:2.4s; } .stage[data-lv="0"] .beam{ opacity:.12; }
+  .stage[data-lv="2"] .pens{ transform:scaleY(1.2); } .stage[data-lv="2"] .pens i{ animation-duration:.62s; } .stage[data-lv="2"] .beam{ opacity:.6; }
+  .stage[data-lv="3"] .pens{ transform:scaleY(1.45); } .stage[data-lv="3"] .pens i{ animation-duration:.4s; box-shadow:0 0 18px 6px var(--mc); } .stage[data-lv="3"] .beam{ opacity:.85; }
+  .stage.hot .beam{ opacity:.95; }
 
-  .campip{ position:absolute; left:10px; bottom:calc(46% + 6px); width:82px; height:104px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.7); box-shadow:0 4px 14px rgba(0,0,0,.45); z-index:3; background:#1a0f1d; animation:pop2 .3s ease; }
+  /* 下：会話。スマホは「直前の自分の一言」と「推しの返事」だけを字幕のように出す */
+  .talkside{ position:absolute; left:0; right:0; bottom:0; z-index:9; display:flex; flex-direction:column; gap:12px; padding:24px 14px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(transparent 20%, rgba(21,10,32,.9) 52%, var(--night) 70%); pointer-events:none; }
+  .talkside > *{ pointer-events:auto; }
+  .chat{ display:flex; flex-direction:column; justify-content:flex-end; gap:16px; min-height:128px; }
+  .msg{ font-weight:700; line-height:1.5; word-break:break-word; animation:msgin .28s cubic-bezier(.2,1.3,.4,1); }
+  .msg.idol{ position:relative; background:#fff; color:var(--ink); border-radius:20px; padding:13px 18px; font-size:19px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .msg.idol.long{ font-size:16px; }
+  .msg.idol::before{ content:""; position:absolute; top:-9px; left:50%; margin-left:-10px; border:10px solid transparent; border-top:0; border-bottom-color:#fff; }
+  .msg.me{ align-self:flex-end; max-width:84%; background:var(--mc); color:var(--on-mc); border-radius:16px 16px 4px 16px; padding:7px 14px; font-size:14px; }
+  .msg.sys{ align-self:center; font-size:13px; font-weight:400; color:#e8d5e2; text-align:center; }
+  @keyframes msgin{ from{ opacity:0; transform:translateY(10px) scale(.96); } to{ opacity:1; transform:none; } }
+  .typing{ align-self:center; display:flex; align-items:center; gap:4px; background:#fff; color:var(--ink); border-radius:20px; padding:14px 18px; }
+  .typing span{ width:8px; height:8px; border-radius:50%; background:var(--mc); animation:blink 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay:.2s; } .typing span:nth-child(3){ animation-delay:.4s; }
+  .typing em{ font-style:normal; font-size:13px; margin-left:6px; }
+  @keyframes blink{ 0%,60%,100%{ opacity:.25; transform:translateY(0); } 30%{ opacity:1; transform:translateY(-3px); } }
+
+  .chips{ display:flex; gap:8px; transition:opacity .15s; }
+  .chip{ flex:1 1 auto; min-width:64px; text-wrap:balance; min-height:50px; border-radius:14px; border:1.5px solid rgba(255,255,255,.55); background:rgba(20,8,28,.72); color:#fff; font:700 13.5px/1.35 var(--text); padding:5px 6px; cursor:pointer; }
+  .chip.s{ flex-shrink:0; }
+  .chip:active{ background:var(--mc); color:var(--on-mc); }
+  .controls{ display:flex; align-items:center; justify-content:space-between; }
+  .rbtn{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(255,255,255,.17); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .controls svg, .inputrow svg{ width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .micbtn{ width:184px; height:68px; border:0; border-radius:34px; background:#fff; color:#a01350; font:800 17px/1.25 var(--text); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:opacity .15s; }
+  .micbtn.on{ background:#d3143f; color:#fff; animation:recpulse 1.1s infinite; }
+  @keyframes recpulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,79,116,.4); } 50%{ box-shadow:0 0 0 10px rgba(255,79,116,.14); } }
+  #screen-talk.nomic .micbtn{ display:none; }
+  #screen-talk.nomic #kbBtn{ width:auto; flex:1; height:60px; margin-right:12px; border-radius:30px; background:#fff; color:#a01350; gap:8px; font:800 17px/1 var(--text); }
+  #kbBtn .cl{ display:none; } #screen-talk.nomic #kbBtn .cl{ display:inline; }
+  /* 返事を待つ間は送れないので、押せない見た目にする */
+  #screen-talk.waiting .chips, #screen-talk.waiting .micbtn{ opacity:.42; pointer-events:none; }
+  #screen-talk.ended .chips, #screen-talk.ended .controls, #screen-talk.ended .inputrow{ visibility:hidden; }
+  .draft{ align-self:flex-end; max-width:88%; border:2px dashed var(--mc); border-radius:16px 16px 4px 16px; padding:7px 14px; font-size:15px; font-weight:700; background:rgba(20,8,28,.8); }
+  .draft:empty{ display:none; }
+
+  .inputrow{ display:none; align-items:center; gap:8px; }
+  .inputrow input[type=text]{ flex:1; min-width:0; width:auto; height:48px; border:0; border-radius:24px; background:#fff; color:var(--ink); padding:0 18px; font:600 17px/1 var(--text); }
+  .inputrow .rbtn{ width:48px; height:48px; }
+  .sendbtn{ flex:0 0 auto; min-width:64px; height:48px; border:0; border-radius:24px; background:var(--mc); color:var(--on-mc); font:800 16px/1 var(--text); padding:0 16px; cursor:pointer; }
+  .sendbtn:disabled{ background:rgba(255,255,255,.2); color:#d9c6d6; }
+
+  /* 「…」の中：声、カメラ、退出 */
+  .moresheet{ position:absolute; right:14px; bottom:calc(98px + env(safe-area-inset-bottom)); z-index:12; width:236px; background:#fff; color:var(--ink); border-radius:18px; padding:6px; box-shadow:0 16px 44px rgba(0,0,0,.5); animation:msgin .18s ease; }
+  .moresheet button{ display:block; width:100%; min-height:50px; padding:0 16px; border:0; border-radius:13px; background:none; color:inherit; font:700 16px/1.3 var(--text); text-align:left; cursor:pointer; }
+  .moresheet button:active{ background:#f4e6ee; }
+  .moresheet .leavebtn{ color:#c01236; border-top:1px solid #ecdbe4; border-radius:0 0 13px 13px; }
+  .moresheet .leavebtn.armed{ background:#c01236; color:#fff; border-radius:13px; }
+
+  .campip{ position:absolute; left:14px; bottom:calc(100% - 96px); width:78px; height:100px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.75); box-shadow:0 4px 14px rgba(0,0,0,.45); background:#1a0f1d; }
   .campip canvas{ width:100%; height:100%; display:block; }
-  .campip .camlabel{ position:absolute; left:5px; bottom:3px; font-size:11px; text-shadow:0 1px 2px rgba(0,0,0,.8); }
+  .campip .camlabel{ position:absolute; left:6px; bottom:3px; font-size:12px; text-shadow:0 1px 2px rgba(0,0,0,.8); }
 
-  /* 下の会話と入力（映像の上に重ねる） */
-  .talkside{ position:absolute; left:0; right:0; bottom:0; height:46%; z-index:6; display:flex; flex-direction:column;
-    background:linear-gradient(180deg, transparent 0, rgba(20,9,16,.55) 30%, rgba(20,9,16,.92) 72%, #180d15); }
-  .chat{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:18px 12px 4px; display:flex; flex-direction:column; gap:7px;
-    -webkit-mask-image:linear-gradient(transparent, #000 44px); mask-image:linear-gradient(transparent, #000 44px); }
-  .chat > :first-child{ margin-top:auto; }
-  .msg{ flex:0 0 auto; max-width:82%; padding:8px 13px; border-radius:17px; font-size:14px; line-height:1.55; text-align:left; animation:msgin .28s cubic-bezier(.2,1.3,.4,1); word-break:break-word; }
-  .msg.idol{ align-self:flex-start; background:rgba(255,255,255,.95); color:var(--ink); border-bottom-left-radius:5px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  .msg.me{ align-self:flex-end; background:var(--fill); color:#fff; border-bottom-right-radius:5px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  .msg.sys{ align-self:center; max-width:94%; text-align:center; background:rgba(0,0,0,.42); color:#f3dde6; font-size:12px; line-height:1.5; padding:4px 11px; }
-  @keyframes msgin{ from{ opacity:0; transform:translateY(10px) scale(.92);} to{ opacity:1; transform:none;} }
-  .typing{ flex:0 0 auto; }
-  .typing em{ font-style:normal; font-size:12px; color:var(--muted); margin-left:8px; }
-  .chips{ flex:0 0 auto; display:flex; gap:7px; overflow-x:auto; padding:7px 12px 2px; scrollbar-width:none; }
-  .chips::-webkit-scrollbar{ display:none; }
-  .chips .chip{ white-space:nowrap; flex:0 0 auto; border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.14); color:#fff; border-radius:20px; min-height:34px; padding:6px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-  .chips .chip:active{ background:var(--fill); }
-  .inputrow{ flex:0 0 auto; display:flex; gap:8px; align-items:center; padding:8px 12px calc(12px + env(safe-area-inset-bottom)); }
-  .inputrow input[type=text]{ flex:1; min-width:0; width:auto; height:46px; border-radius:23px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.96); padding:0 16px; }
-  .sendbtn{ flex:0 0 auto; border:none; background:var(--fill); color:#fff; font-family:inherit; font-weight:800; font-size:14px; border-radius:23px; padding:0 17px; height:46px; cursor:pointer; }
-  .sendbtn:disabled{ background:rgba(255,255,255,.16); color:#d9c6cf; }
-
-  /* 通話の演出 */
-  .connecting{ position:absolute; inset:0; z-index:9; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; pointer-events:none; opacity:0; visibility:hidden; }
+  /* つながった瞬間 */
+  .connecting{ position:absolute; inset:0; z-index:9; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; pointer-events:none; opacity:0; visibility:hidden; }
   .connecting.go{ animation:connect 1.1s ease forwards; }
-  @keyframes connect{ 0%{ opacity:1; visibility:visible; background:#12080f; } 45%{ opacity:1; visibility:visible; background:rgba(18,8,15,.55); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);} 99%{ visibility:visible; } 100%{ opacity:0; visibility:hidden; background:rgba(18,8,15,0); -webkit-backdrop-filter:blur(0); backdrop-filter:blur(0);} }
-    -webkit-text-stroke:7px #d13a72; paint-order:stroke fill; text-shadow:0 5px 16px rgba(0,0,0,.4); animation:uchiwa 1.3s cubic-bezier(.2,1.5,.4,1) forwards; }
-  @keyframes uchiwa{ 0%{ opacity:0; transform:scale(.3) rotate(-14deg);} 22%{ opacity:1; transform:scale(1.14) rotate(-7deg);} 75%{ opacity:1; transform:scale(1) rotate(-7deg);} 100%{ opacity:0; transform:translateY(-26px) rotate(-7deg);} }
+  @keyframes connect{ 0%{ opacity:1; visibility:visible; background:#12080f; } 45%{ opacity:1; visibility:visible; background:rgba(18,8,15,.55); } 99%{ visibility:visible; } 100%{ opacity:0; visibility:hidden; background:rgba(18,8,15,0); } }
 
+  /* スマホ：1画面に収める */
+  @media (max-width:759px){
+    .chat > .msg:not(.now){ display:none; }
+    .chat{ max-height:46vh; overflow:visible; }
+    /* キーボードを開いている間：推しの顔、返事、入力欄だけ残す */
+    #screen-talk.kb .controls, #screen-talk.kb .chips, #screen-talk.kb .campip, #screen-talk.kb .msg.me, #screen-talk.kb .mchip, #screen-talk.kb .pens, #screen-talk.kb .draft{ display:none; }
+    #screen-talk.kb .inputrow{ display:flex; }
+    #screen-talk.kb .chat{ min-height:0; }
+    #screen-talk.kb .msg.idol{ font-size:17px; padding:11px 16px; }
+    #screen-talk.kb .msg.idol.long{ font-size:15px; }
+    #screen-talk.kb .talkside{ gap:10px; padding:34px 12px 10px; }
+    #screen-talk.kb .stage .av{ top:calc(44px + env(safe-area-inset-top)); height:calc(100% - 150px); }
+    #screen-talk.kb .led{ display:none; }
+  }
+  @media (max-width:759px) and (max-height:640px){
+    .stage .av{ top:calc(78px + env(safe-area-inset-top)); }
+    .talkside{ gap:9px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+    .chat{ min-height:104px; gap:13px; } .msg.idol{ font-size:17px; padding:10px 15px; }
+    .micbtn{ height:58px; } .pens{ bottom:224px; height:66px; }
+    .moresheet{ bottom:calc(80px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width:359px){ .micbtn{ width:166px; } .chip{ font-size:13px; } .chip.s{ flex-shrink:1; } }
+
+  /* 横に広い画面：左に舞台、右に会話の記録 */
   @media (min-width:760px){
-    body:has(#screen-talk.active) #app{ max-width:1060px; height:100vh; min-height:100vh; box-shadow:0 0 90px rgba(232,93,134,.2); }
-    #screen-talk{ height:100vh; }
-    .talkmain{ display:flex; }
-    .stage{ position:relative; inset:auto; flex:1.25 1 0; }
-    .stage .av{ height:calc(100% - 90px); top:90px; }
-    .talkside{ position:static; height:auto; flex:.85 1 0; min-width:330px; background:#1f121c; }
-    .campip{ left:14px; bottom:14px; width:120px; height:150px; }
+    body:has(#screen-talk.active) #app{ max-width:1060px; }
+    #screen-talk{ --side:380px; }
+    .stage{ right:var(--side); }
+    .stage .av{ top:86px; height:calc(100% - 86px); }
+    .pens{ bottom:-8px; }
+    .callbar{ right:var(--side); padding:16px 16px 0; }
+    .talkside{ left:auto; width:var(--side); top:0; padding:16px; background:var(--night); border-left:1px solid rgba(255,255,255,.12); }
+    .chat{ flex:1 1 auto; min-height:0; overflow-y:auto; justify-content:flex-start; gap:10px; padding-right:4px; }
+    .chat > :first-child{ margin-top:auto; }
+    .msg.idol{ align-self:flex-start; max-width:92%; font-size:16px; padding:10px 15px; box-shadow:none; }
+    .msg.idol::before{ display:none; }
+    .typing{ align-self:flex-start; }
+    .inputrow{ display:flex; }
+    #kbBtn, #toMic{ display:none !important; }
+    .micbtn{ height:56px; flex:1; margin-right:12px; }
+    #screen-talk.nomic .controls{ justify-content:flex-end; }
+    .campip{ left:auto; right:calc(100% + 16px); bottom:16px; width:120px; height:150px; }
   }
-  @media (max-width:759px) and (max-height:600px){
-    .talkside{ height:50%; }
-    .stage .av{ top:60px; height:56%; }
-    .campip{ display:none !important; }
-    .sidebtns{ top:104px; gap:6px; }
-  }
-
 
   /* ============ 待機とカウントダウン ============ */
   #screen-queue{ padding:0; min-height:100vh; min-height:100dvh; background:radial-gradient(90% 50% at 50% 0%, #3a1d5c, #0b0718 75%); color:#fff; }
@@ -527,7 +545,7 @@
   @keyframes ring{ 0%{ transform:scale(.55); opacity:0;} 35%{ opacity:1;} 100%{ transform:scale(1.18); opacity:0;} }
 
   /* 時間切れ */
-  .stage.ending::after{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; box-shadow:inset 0 0 90px rgba(255,84,112,.75); animation:endpulse 1s ease-in-out infinite; }
+  .stage.ending::after{ content:""; position:absolute; inset:0; z-index:3; pointer-events:none; box-shadow:inset 0 0 90px rgba(255,84,112,.75); animation:endpulse 1s ease-in-out infinite; }
   @keyframes endpulse{ 0%,100%{ opacity:.35;} 50%{ opacity:1;} }
   .timeup{ position:absolute; left:50%; top:53%; z-index:9; transform:translate(-50%,-50%); white-space:nowrap; font-size:30px; font-weight:900; color:#fff; background:rgba(184,40,58,.95); border:3px solid #fff; border-radius:40px; padding:10px 26px; box-shadow:0 12px 34px rgba(0,0,0,.45); animation:stampin .45s cubic-bezier(.2,1.5,.4,1) both; }
   @keyframes stampin{ from{ opacity:0; transform:translate(-50%,-50%) scale(1.9) rotate(-9deg);} to{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-4deg);} }
@@ -539,10 +557,6 @@
   .q-mission b{ display:block; color:#ffd76b; font-size:13px; }
   .q-mission span{ display:block; }
   #screen-queue.counting .q-mission{ visibility:hidden; }
-  .mchip{ font-size:12px; font-weight:800; color:#fff; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
-  .mchip:empty{ display:none; }
-  .mchip.pop{ animation:mpop .9s cubic-bezier(.2,1.5,.4,1); }
-  @keyframes mpop{ 0%{ transform:scale(1);} 35%{ transform:scale(1.45); background:#c47a00;} 100%{ transform:scale(1);} }
   .repo{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); text-align:center; }
   .repo-head{ display:flex; align-items:center; gap:11px; text-align:left; border-bottom:2px dashed #f0d3de; padding-bottom:11px; }
   .repo-av{ flex:0 0 auto; width:66px; height:76px; border-radius:12px; overflow:hidden; background:color-mix(in srgb, var(--mc) 26%, #fff); }
@@ -587,45 +601,18 @@
     #screen-home .member .av, #screen-home .member.sel .av{ height:126px; bottom:38px; }
   }
   /* 小さすぎた文字 */
-  .newtag, .endingcard .endmeta, .bestline, .howto, .hint{ font-size:12px; }
+  .newtag, .endingcard .endmeta, .bestline, .howto{ font-size:12px; }
   .dp, .item .tx p{ font-size:12px; }
   .dexcard .dexdesc, .dexcard .dexmeta{ font-size:12px; }
   @media (max-width:359px){ #screen-home .member .nm{ white-space:normal; word-break:keep-all; } #screen-home .member .cc{ display:none; } }
 
-  /* ============ ステージの見た目 ============ */
-  #screen-talk{ background:#0b0718; }
-  .stage{ background:radial-gradient(90% 46% at 50% 36%, color-mix(in srgb, var(--mc) 72%, #1a0d2e), transparent 75%), linear-gradient(180deg,#0b0718, #1d0f33 55%, #0b0718); }
-  .backdrop{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-  /* 後ろの電光掲示板 */
-  .led{ opacity:.82; position:absolute; left:0; right:0; top:calc(104px + env(safe-area-inset-top)); height:128px; display:flex; align-items:center; overflow:hidden;
-    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.1), rgba(255,255,255,.04)); border-top:2px solid var(--mc); border-bottom:2px solid var(--mc); box-shadow:0 0 26px color-mix(in srgb, var(--mc) 70%, transparent); }
-  .led span{ white-space:nowrap; font:900 96px/1 "Avenir Next Condensed","Arial Narrow",Arial,sans-serif; letter-spacing:.04em; color:transparent;
-    background:radial-gradient(circle, #fff 0 1.7px, color-mix(in srgb, var(--mc) 80%, #fff) 1.8px 2.6px, transparent 2.8px) 0 0/6px 6px; -webkit-background-clip:text; background-clip:text; animation:ledrun 14s linear infinite; }
-  @keyframes ledrun{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
-  /* 電球の列 */
-  .bulbs{ position:absolute; left:6px; right:6px; top:calc(240px + env(safe-area-inset-top)); display:flex; justify-content:space-between; }
-  .bulbs i{ width:9px; height:9px; border-radius:50%; background:#fff4cf; box-shadow:0 0 12px 4px rgba(255,212,94,.75); animation:bulb 1.1s steps(1,end) infinite; }
-  .bulbs i:nth-child(even){ animation-delay:-.55s; }
-  @keyframes bulb{ 0%,100%{ opacity:1;} 50%{ opacity:.25;} }
-  /* スポットライト */
-  .beam{ position:absolute; top:-30px; width:170px; height:82%; transform-origin:50% 0; background:linear-gradient(180deg, rgba(255,255,255,.34), color-mix(in srgb, var(--mc) 40%, transparent) 55%, transparent); clip-path:polygon(44% 0,56% 0,100% 100%,0 100%); mix-blend-mode:screen; }
-  .beam.l{ left:-40px; animation:sweepl 5.2s ease-in-out infinite; }
-  .beam.r{ right:-40px; animation:sweepr 6.1s ease-in-out infinite; }
-  @keyframes sweepl{ 0%,100%{ transform:rotate(-8deg);} 50%{ transform:rotate(-38deg);} }
-  @keyframes sweepr{ 0%,100%{ transform:rotate(8deg);} 50%{ transform:rotate(36deg);} }
-  .stage .av{ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px var(--mc)); }
-  .stage .av .f-hand{ transform:translateY(-24px); }
-  /* 客席のペンライト */
-  .pens{ position:absolute; left:-6px; right:-6px; bottom:calc(46% - 36px); height:88px; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; }
-  .pens i{ width:8px; border-radius:5px 5px 2px 2px; background:linear-gradient(180deg,#fff, var(--mc) 40%); box-shadow:0 0 12px 3px color-mix(in srgb, var(--mc) 80%, transparent); transform-origin:50% 150%; animation:pen 1s ease-in-out infinite alternate; }
-  @keyframes pen{ from{ transform:rotate(-19deg);} to{ transform:rotate(19deg);} }
-  .stage.hot .pens i{ animation-duration:.36s; box-shadow:0 0 18px 6px var(--mc); }
-  .stage.hot .beam{ background:linear-gradient(180deg, rgba(255,255,255,.7), color-mix(in srgb, var(--mc) 70%, transparent) 60%, transparent); }
+  /* ============ 舞台の演出 ============ */
   /* うちわ */
   .uchiwa{ position:absolute; z-index:5; pointer-events:none; font-weight:900; animation:uchiwa 1.3s cubic-bezier(.2,1.5,.4,1) forwards; width:104px; height:96px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#120a1c; border:6px solid var(--mc); box-shadow:0 0 0 3px #fff, 0 10px 24px rgba(0,0,0,.5);
     font-size:25px; color:#fff; text-shadow:0 0 6px var(--mc), 0 0 14px var(--mc); top:25%; left:2%; white-space:nowrap; }
+  @keyframes uchiwa{ 0%{ opacity:0; transform:scale(.3) rotate(-14deg);} 22%{ opacity:1; transform:scale(1.14) rotate(-7deg);} 75%{ opacity:1; transform:scale(1) rotate(-7deg);} 100%{ opacity:0; transform:translateY(-26px) rotate(-7deg);} }
   .uchiwa::after{ content:""; position:absolute; left:50%; top:100%; width:18px; height:40px; margin-left:-9px; margin-top:3px; border-radius:0 0 9px 9px; background:#fff; }
-  .uchiwa.right{ left:auto; right:2%; top:43%; font-size:21px; color:#ffd45e; border-color:#ffd45e; text-shadow:0 0 8px #ff9d00; }
+  .uchiwa.right{ left:auto; right:2%; top:17%; font-size:21px; color:#ffd45e; border-color:#ffd45e; text-shadow:0 0 8px #ff9d00; }
   /* 紙ふぶき */
   .paper{ position:absolute; top:-14px; width:8px; height:14px; z-index:3; pointer-events:none; animation:paperfall 1.9s linear forwards; }
   @keyframes paperfall{ to{ transform:translateY(62vh) rotate(720deg); opacity:.2;} }
@@ -641,8 +628,8 @@
   #screen-queue::before{ left:-50px; animation:sweepl 4.4s ease-in-out infinite; }
   #screen-queue::after{ right:-50px; animation:sweepr 5.3s ease-in-out infinite; }
   #screen-queue .q-wrap{ position:relative; z-index:1; }
-  @media (min-width:760px){ .pens{ bottom:-8px; } .uchiwa{ top:30%; left:10%; } .uchiwa.right{ left:auto; right:12%; top:46%; } }
-  @media (max-width:759px) and (max-height:600px){ .led{ top:70px; height:96px; } .bulbs{ top:172px; } .pens{ bottom:calc(50% - 34px); height:64px; } .uchiwa{ width:82px; height:76px; font-size:19px; border-width:4px; } .uchiwa.right{ font-size:17px; } }
+  @media (min-width:760px){ .uchiwa{ top:30%; left:10%; } .uchiwa.right{ left:auto; right:10%; top:18%; } }
+  @media (max-width:759px) and (max-height:640px){ .uchiwa{ width:82px; height:76px; font-size:19px; border-width:4px; } .uchiwa.right{ font-size:17px; } }
 
   /* ============ DESIGN POLISH v2（HIG / Material3 / 8ptグリッド 反映）============ */
   :root{
@@ -684,7 +671,7 @@
   /* フォーカスリング（キーボード操作・アクセシビリティ） */
   :focus-visible{ outline:2px solid var(--brand-ink); outline-offset:2px; }
   /* ピンク文字のコントラスト改善（#ff7fa8は白地で薄すぎる→濃いローズに） */
-  .label, .chip{ color:var(--brand-ink); }
+  .label{ color:var(--brand-ink); }
   /* タップ領域確保（44px以上） */
   .stepbtn{ min-width:46px; min-height:46px; }
   .slider{ height:8px; padding:13px 0; background-clip:content-box; }
@@ -873,44 +860,38 @@
 
   <!-- ============ TALK ============ -->
   <section id="screen-talk" class="screen">
-    <div class="timerbar" id="timerbar"><div id="timerfill"></div></div>
-    <div class="callbar">
-      <div class="sig"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:14px"></i></div>
-      <div class="who" id="callWho">meegri（練習）</div>
-      <div class="rec">● 録画禁止</div>
-      <button class="leavebtn" id="leaveBtn">退出</button>
+    <div class="stage" data-lv="1">
+      <div class="backdrop" aria-hidden="true"><div class="led"><span id="ledText"></span></div><div class="beam l"></div><div class="beam r"></div></div>
+      <div class="av" id="talkAv"></div>
+      <div class="pens" id="pens" aria-hidden="true"></div>
+      <div class="connecting" id="connecting" aria-hidden="true">つながりました</div>
     </div>
-    <div class="talkmain">
-      <div class="stage">
-        <div class="backdrop" aria-hidden="true"><div class="led"><span id="ledText"></span></div><div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="beam l"></div><div class="beam r"></div></div>
-        <div class="lag" id="lagLabel">📶 通信ラグ…</div>
-        <div class="timeleft" id="timeLeft">0.0s</div>
-        <div class="almost" id="almostDone">⏳ そろそろお時間です</div>
-        <div class="av" id="talkAv"></div>
-        <div class="meters">
-          <div class="moodwrap"><span>機嫌</span><div class="moodbar"><div id="moodfill"></div></div><span class="moodface" id="moodFace">😊</span></div>
-          <div class="hypewrap"><span>🔥</span><div class="hypebar"><div id="hypefill"></div></div><span class="combo" id="comboLabel"></span></div>
-          <div class="nick" id="talkNick"></div>
-          <div class="mchip" id="missionChip"></div>
-          <div class="evbanner" id="evBanner" style="display:none"></div>
-        </div>
-        <div class="sidebtns">
-          <button class="ctrlbtn cvoice" id="muteBtn" title="アイドルの声 ON/OFF"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.500-3.500H4z"/><path class="wv" d="M15.500 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/><path class="cut" d="M16 9.5l5 5M21 9.500l-5 5"/></svg></span><span class="cl">声</span></button>
-          <button class="ctrlbtn ccam" id="camBtn" title="カメラ ON/OFF（自分の顔・端末内のみ）"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12.500" height="10" rx="2"/><path d="M15.500 11l5.500-3v8l-5.500-3z"/></svg></span><span class="cl">カメラ</span></button>
-        </div>
-        <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
-        <div class="pens" aria-hidden="true"><i style="height:36px;animation-delay:-0.00s"></i><i style="height:39px;animation-delay:-0.13s"></i><i style="height:42px;animation-delay:-0.26s"></i><i style="height:45px;animation-delay:-0.39s"></i><i style="height:48px;animation-delay:-0.52s"></i><i style="height:51px;animation-delay:-0.65s"></i><i style="height:54px;animation-delay:-0.78s"></i><i style="height:57px;animation-delay:-0.91s"></i><i style="height:60px;animation-delay:-0.04s"></i><i style="height:63px;animation-delay:-0.17s"></i><i style="height:66px;animation-delay:-0.30s"></i><i style="height:69px;animation-delay:-0.43s"></i><i style="height:20px;animation-delay:-0.56s"></i><i style="height:20px;animation-delay:-0.69s"></i><i style="height:20px;animation-delay:-0.82s"></i><i style="height:20px;animation-delay:-0.95s"></i><i style="height:20px;animation-delay:-0.08s"></i><i style="height:53px;animation-delay:-0.21s"></i><i style="height:56px;animation-delay:-0.34s"></i></div>
-        <div class="connecting" id="connecting" aria-hidden="true">つながりました</div>
+    <div class="callbar">
+      <div class="who-ic" id="callIcon" aria-hidden="true"></div>
+      <div class="who" id="callWho"></div>
+      <div class="timeleft" id="timeLeft">残り<b id="timeNum">0</b>秒</div>
+      <div class="mchip" id="missionChip"></div>
+    </div>
+    <div class="talkside">
+      <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="draft" id="draft"></div>
+      <div class="chips" id="chips"></div>
+      <div class="inputrow">
+        <button class="rbtn" id="toMic" aria-label="入力をやめて、話すボタンに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <input type="text" id="talkInput" maxlength="60" placeholder="話しかける" autocomplete="off" enterkeyhint="send" aria-label="話しかける言葉" />
+        <button class="sendbtn" id="sendBtn">送る</button>
       </div>
-      <div class="talkside">
-        <div class="chat" id="chat"></div>
-        <div class="chips" id="chips"></div>
-        <div class="inputrow">
-          <button class="ctrlbtn cmic" id="micBtn" title="マイクで話す（音声入力）" aria-label="マイクで話す"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span><span class="cl">話す</span></button>
-          <input type="text" id="talkInput" maxlength="60" placeholder="話しかける" autocomplete="off" />
-          <button class="sendbtn" id="sendBtn">送信</button>
-        </div>
+      <div class="controls">
+        <button class="rbtn" id="kbBtn" aria-label="文字で話しかける"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 14h8"/></svg><span class="cl">文字で話しかける</span></button>
+        <button class="micbtn" id="micBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span class="cl">押して話す</span></button>
+        <button class="rbtn" id="moreBtn" aria-label="声・カメラ・退出" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/></svg></button>
       </div>
+    </div>
+    <div class="moresheet" id="moreSheet" hidden>
+      <button id="muteBtn">推しの声を消す</button>
+      <button id="camBtn">自分のカメラを映す</button>
+      <button class="leavebtn" id="leaveBtn">退出する</button>
     </div>
   </section>
 
@@ -1092,17 +1073,12 @@ function renderDiffParams(df){
     '<div class="dp"><span>📶 通信ラグ</span><b>'+diffLagLabel(df.lagMul)+'</b></div>'+
     '<div class="dp"><span>🤫 無言までの猶予</span><b>'+(df.idle/1000).toFixed(1)+'秒</b></div>';
 }
-const CHIPS = [
-  { t:"こんにちは！",            intent:"greet" },
-  { t:"今日も可愛いね！",        intent:"compliment" },
-  { t:"衣装すごく似合ってる！",  intent:"compliment" },
-  { t:"ドラマ見たよ、おめでとう！", intent:"congrats" },
-  { t:"あだ名つけて！",          intent:"request" },
-  { t:"釣ってください！",        intent:"request" },
-  { t:"受験応援して！",          intent:"request" },
-  { t:"付き合って！",            intent:"romance" },
-  { t:"また来るね！",            intent:"bye" },
-];
+// 返しの候補。3つずつ出し、言った物は外す
+const SAY = {
+  first:["はじめまして！","今日の衣装、似合ってる","名前を呼んで！"],
+  mid:["休みの日は何してる？","ハートして！","好きな色は？","最近ハマってることは？","手を振って！","新曲、楽しみ！"],
+  last:["また来るね！","今日はありがとう！","ずっと応援してる！"]
+};
 const DIFFS = [
   { key:"easy",   label:"やさしめ", sub:"ラグ弱・長め", lagMul:0.55, secMul:1.4, idle:6500 },
   { key:"normal", label:"ふつう",   sub:"標準",        lagMul:1.0,  secMul:1.0, idle:4500 },
@@ -1360,12 +1336,12 @@ function detectEvent(m){
   return null;
 }
 const EVENT = {
-  birthday:{ label:"🎂 Happy Birthday!", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂" },
-  xmas:    { label:"🎄 Merry Christmas",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄" },
-  valentine:{label:"💝 Happy Valentine",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！" },
-  halloween:{label:"🎃 Halloween",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃" },
-  newyear: { label:"🎍 あけおめ",          open:"あけましておめでとう！今年もよろしくね🎍" },
-  tanabata:{ label:"🎋 七夕",             open:"短冊に何お願いした？わたしは…ナイショ✨" },
+  birthday:{ label:"🎂 Happy Birthday!", led:"HAPPY BIRTHDAY", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂" },
+  xmas:    { label:"🎄 Merry Christmas", led:"MERRY XMAS",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄" },
+  valentine:{label:"💝 Happy Valentine", led:"VALENTINE",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！" },
+  halloween:{label:"🎃 Halloween", led:"HALLOWEEN",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃" },
+  newyear: { label:"🎍 あけおめ", led:"HAPPY NEW YEAR",          open:"あけましておめでとう！今年もよろしくね🎍" },
+  tanabata:{ label:"🎋 七夕", led:"TANABATA",             open:"短冊に何お願いした？わたしは…ナイショ✨" },
 };
 
 /* ============================================================
@@ -1963,11 +1939,11 @@ const MISSIONS=[
   { id:"talk",  core:true, text:function(m,t){ return t.exp+"往復以上おしゃべりする"; }, done:function(){ return state.exchanges>=state.ticket.exp; } },
   { id:"bye",   core:true, text:function(){ return "最後に「またね」を伝える"; }, done:said(/(またね|また来|また会|また\d+部|ばいばい|バイバイ)/) },
   { id:"fav",   text:function(m){ return "好きな話をする（"+FAVTXT[m.id]+"）"; }, done:function(){ return state.favHits>0; } },
-  { id:"combo", text:function(){ return "コンボ×2を出す"; }, done:function(){ return state.maxCombo>=2; } },
+  { id:"combo", text:function(){ return "2回続けて喜んでもらう"; }, done:function(){ return state.maxCombo>=2; } },
   { id:"wear",  text:function(){ return "衣装か髪型をほめる"; }, done:said(/(衣装|髪|服|ヘア|リボン).*(かわい|可愛|似合|素敵|すてき|きれい|綺麗|いい)|(かわい|可愛|似合|素敵).*(衣装|髪|服|ヘア|リボン)/) },
   { id:"pose",  text:function(){ return "ハート・ピース・手ぶりをおねだりする"; }, done:said(/(ハート|ピース|手を振|手振)/) },
   { id:"name",  text:function(m){ return "「"+firstName(m)+"」と名前で呼ぶ"; }, done:function(){ const n=firstName(state.member); return state.userTexts.some(function(x){ return x.indexOf(n)>=0; }); } },
-  { id:"mood",  end:true, text:function(){ return "機嫌80以上で終える"; }, done:function(){ return state.mood>=80; } }
+  { id:"mood",  end:true, text:function(){ return "ごきげんのまま終える"; }, done:function(){ return state.mood>=80; } }
 ];
 function pickMissions(){
   const m=state.member, t=state.ticket;
@@ -1976,21 +1952,26 @@ function pickMissions(){
   const rest=shuffled(MISSIONS.filter(function(x){ return !x.core; })).slice(0,2);
   return [core].concat(rest).map(function(x){ return { id:x.id, text:x.text(m,t), end:!!x.end, check:x.done, done:false }; });
 }
+let missionTimer=0;
 function updateMissionChip(){
   const el=document.getElementById("missionChip"); if(!el) return;
   const list=state.missions||[];
-  el.textContent=list.length ? "お題 "+list.filter(function(x){ return x.done; }).length+"/"+list.length : "";
+  const ok=list.filter(function(x){ return x.done; }).length, next=list.filter(function(x){ return !x.done; })[0];
+  el.textContent = !list.length ? "" : (next ? "お題 "+ok+"/"+list.length+"　"+next.text : "お題 "+ok+"/"+list.length+"　ぜんぶ達成！");
 }
 function checkMissions(atEnd){
   let got=false;
   (state.missions||[]).forEach(function(x){
     if(x.done || (x.end && !atEnd) || !x.check()) return;
     x.done=true; got=true;
-    if(!atEnd) sysMsg("✓ お題クリア："+x.text);
+    if(!atEnd) sysMsg("お題を達成："+x.text);
   });
-  updateMissionChip();
   const el=document.getElementById("missionChip");
-  if(got && !atEnd && el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  // クリアした時は「達成」を少し見せてから、次のお題に替える
+  if(got && !atEnd && el){
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); el.textContent="お題を達成！";
+    clearTimeout(missionTimer); missionTimer=setTimeout(function(){ el.classList.remove("pop"); updateMissionChip(); }, 1500);
+  } else if(!el || !el.classList.contains("pop")) updateMissionChip();
 }
 // 待機中に出す参加券（誰と・何部・何秒か）
 function setQueueTicket(){
@@ -2111,43 +2092,35 @@ function startTalk(){
   state.endAt = performance.now() + state.durationMs;
   state.lastSendAt = performance.now();
 
-  document.getElementById("callWho").innerHTML = m.name+"<small>"+t.label+"・"+(state.bu||1)+"部・練習</small>";
-  const stg=document.querySelector(".stage"); if(stg) stg.style.setProperty("--mc", m.color);
+  document.getElementById("callWho").innerHTML = m.name+"<small>"+(state.bu||1)+"部・"+t.label+"</small>";
+  document.getElementById("callIcon").innerHTML = renderFace("happy", m);
+  const scr=document.getElementById("screen-talk");
+  scr.style.setProperty("--mc", m.color);
+  scr.classList.toggle("nomic", !speechAPI());
+  scr.classList.remove("ended"); closeKb(); toggleMore(false);
   setBgTint(m.color);
   setFace("happy");
-  document.getElementById("talkNick").textContent = state.callName ? "📛 "+state.callName : "";
   document.getElementById("chat").innerHTML="";
   document.getElementById("talkInput").value="";
-  document.getElementById("timerbar").classList.remove("warn");
+  document.getElementById("timeLeft").classList.remove("urgent");
   setEnding(false);
-
-  // 鉄板フレーズ chips
-  const cc=document.getElementById("chips"); cc.innerHTML="";
-  CHIPS.forEach(c=>{
-    const b=document.createElement("button"); b.className="chip"; b.textContent=c.t;
-    b.onclick=()=>{ if(!state.running) return; submitText(c.t); };
-    cc.appendChild(b);
-  });
-  // 締めの「また○部来るね」（部に応じて変化）
-  (function(){ var txt="また"+(state.bu||1)+"部来るね！"; var b=document.createElement("button"); b.className="chip"; b.textContent=txt; b.onclick=function(){ if(!state.running) return; submitText(txt); }; cc.appendChild(b); })();
-
   state.log=[];
   if(state.rehearsal) state.missions=[]; else { if(!state.missions || !state.missions.length) state.missions=pickMissions(); state.missions.forEach(function(x){ x.done=false; }); }
   updateMissionChip();
   setStage();
-  updateMoodMeter();
-  updateHype();
-  const eb=document.getElementById("evBanner");
-  if(eb){ if(state.event && EVENT[state.event]){ eb.textContent=EVENT[state.event].label; eb.style.display="block"; } else { eb.style.display="none"; } }
+  renderChips();
   document.getElementById("screen-talk").classList.toggle("rehearsal", !!state.rehearsal);
   showScreen("talk");
   sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+talkSec(t, state.diff)+"秒）"));
-  if(state.rehearsal) sysMsg("💡 本番リハーサル：時間・コンボは表示されません。最後まで集中して話そう！");
+  if(state.rehearsal) notice("本番リハーサルでは、残り時間が出ません");
   const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
-  if(state.memory) sysMsg("🧠 "+m.name+"は前回の会話を覚えているみたい…");
-  if(state.purpose) sysMsg("📝 今日は「"+state.purpose+"」をしに来た！");
+  if(state.memory) sysMsg(m.name+"は前回の会話を覚えているみたい…");
+  if(state.purpose) sysMsg("今日は「"+state.purpose+"」をしに来た！");
   if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
-  if(!state.aiAllowed) sysMsg(SETTINGS.aiConsent===true ? "💬 本日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、今回は台本モードで進みます。" : "💬 台本モードで進みます（AI会話は設定でオンにできます）。");
+  if(!state.aiAllowed){
+    if(SETTINGS.aiConsent===true) notice("今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
+    else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
+  }
   // アイドルの第一声（イベント日＞前回の続き＞通常）
   const openLine = (state.event && EVENT[state.event]) ? EVENT[state.event].open
                   : state.memory ? ((state.callName?state.callName+"、":"")+"おかえり！また会いに来てくれたんだね、うれしい〜！")
@@ -2158,7 +2131,7 @@ function startTalk(){
   state.idleTimer = setInterval(checkIdle, 1000); // 無言の検知
   startFaceAnim();
   document.getElementById("sendBtn").disabled=true;
-  document.getElementById("talkInput").focus();
+  if(isWide()) document.getElementById("talkInput").focus();   // スマホでは、押すまでキーボードを開かない
   // カメラをオンに設定していれば、開始時に使用許可を確認して自動起動
   if(SETTINGS.cam && !cam.on){ setTimeout(function(){ if(state.running) toggleCamera(); }, 500); }
   tickTimer();
@@ -2171,41 +2144,36 @@ function tickTimer(){
   if(state.aiThinking || typing){ state.endAt += (now - (state.lastTick||now)); }
   state.lastTick=now;
   const left = state.endAt - now;
-  const ratio = Math.max(0, left/state.durationMs);
-  document.getElementById("timerfill").style.width = (ratio*100)+"%";
-  document.getElementById("timeLeft").textContent = Math.max(0,left/1000).toFixed(1)+"s";
-  document.getElementById("timerbar").classList.toggle("warn", ratio<0.34);
-  document.getElementById("timeLeft").classList.toggle("urgent", left<5000 && left>0);
-  var almost=document.getElementById("almostDone"); if(almost) almost.classList.toggle("show", left<6500 && left>0);
-  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); showHand("wave", 6500); }
+  const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
+  if(num.textContent!==sec) num.textContent=sec;
+  document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
+  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); showHand("wave", 6500); if(!state.busy) renderChips(); }
   if(left<=0){ endTalk(); return; }
   state.raf = requestAnimationFrame(tickTimer);
 }
 function setEnding(on){ var s=document.querySelector(".stage"); if(s) s.classList.toggle("ending", !!on); }
-function sysMsg(text){
+// 会話の記録に足す。広い画面では全部並べ、スマホでは now の付いた物（直前の自分の一言と、推しの返事）だけを見せる
+function addMsg(cls, text){
   const c=document.getElementById("chat");
-  const d=document.createElement("div"); d.className="msg sys"; d.textContent=text;
-  c.appendChild(d); c.scrollTop=c.scrollHeight;
+  const d=document.createElement("div"); d.className="msg "+cls; d.textContent=text;
+  c.appendChild(d); c.scrollTop=c.scrollHeight; return d;
 }
+function clearNow(sel){ document.querySelectorAll("#chat "+(sel||"")+".now").forEach(function(e){ e.classList.remove("now"); }); }
+function sysMsg(text){ addMsg("sys", text); }
+// 見落とすと困る案内。スマホでは会話の記録が見えないので、画面の上にも出す
+function notice(text){ sysMsg(text); if(!isWide()) toast(text); }
 function logLine(who, text){ (state.log||(state.log=[])).push({who:who, text:String(text)}); }
-function meMsg(text){
-  logLine("me", text);
-  const c=document.getElementById("chat");
-  const d=document.createElement("div"); d.className="msg me"; d.textContent=text;
-  c.appendChild(d); c.scrollTop=c.scrollHeight;
+function meMsg(text){ logLine("me", text); clearNow(); addMsg("me now", text); }
+function idolMsg(text){ logLine("idol", text); clearNow(".idol"); addMsg("idol now"+(String(text).length>46?" long":""), text); }
+function isWide(){ return !!(window.matchMedia && window.matchMedia("(min-width:760px)").matches); }
+// 機嫌と盛り上がりは数字で出さず、客席のペンライトの勢い（0〜3）と、推しの普段の顔で見せる
+function updateCrowd(){
+  const s=document.querySelector(".stage"); if(!s) return;
+  const lv = state.rehearsal ? 1 : (state.mood<45 ? 0 : (state.hype>=66 ? 3 : (state.hype>=33 ? 2 : 1)));
+  s.dataset.lv=String(lv);
 }
-function updateMoodMeter(){
-  const f=document.getElementById("moodfill"); if(!f) return;
-  const m=state.mood; f.style.width=m+"%";
-  f.style.background = m>=60? "#7CFC9A" : (m>=35? "#ffd166" : "#e7595b");
-  const mf=document.getElementById("moodFace"); if(mf) mf.textContent = m>=70?"😊":(m>=45?"🙂":(m>=30?"😐":"😟"));
-}
-function updateHype(){
-  const f=document.getElementById("hypefill"); if(f) f.style.width=state.hype+"%";
-  const c=document.getElementById("comboLabel"); if(c) c.textContent = state.combo>=2 ? ("コンボ x"+state.combo) : "";
-}
+function restFace(){ return state.mood>=80 ? "happy" : (state.mood>=50 ? "normal" : (state.mood>=35 ? "sad" : "annoyed")); }
 function hypeBurst(){
-  sysMsg("🎉 盛り上がってきた！");
   state.affection=clamp(state.affection+6);
   const stage=document.querySelector(".stage"); if(!stage) return;
   for(let i=0;i<7;i++){
@@ -2232,14 +2200,10 @@ function countUp(el, to, ms){
   if(!el) return; var start=performance.now();
   (function step(now){ var p=Math.min(1,(now-start)/ms); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); })(performance.now());
 }
-// 会話中：好感度の増減を飛ばす／弾む／赤フラッシュ
-function floatFx(aff){
+// 会話中：喜んだ時のハート／弾む／赤フラッシュ
+function floatHearts(){
   var stage=document.querySelector(".stage"); if(!stage) return;
-  var f=document.createElement("div"); f.className="floatfx "+(aff>0?"pos":"neg");
-  f.textContent=(aff>0?"＋":"−")+Math.abs(aff)+(aff>0?"♥":"");
-  f.style.left=(45+Math.random()*10)+"%";
-  stage.appendChild(f); setTimeout(function(){ f.remove(); }, 1100);
-  if(aff>=8){ for(var i=0;i<3;i++){ var h=document.createElement("div"); h.className="heart"; h.textContent=["💕","💖","✨"][i]; h.style.left=(38+Math.random()*24)+"%"; h.style.animationDelay=(Math.random()*0.3)+"s"; stage.appendChild(h); setTimeout((function(x){return function(){x.remove();};})(h),1700); } }
+  for(var i=0;i<3;i++){ var h=document.createElement("div"); h.className="heart"; h.textContent=["💕","💖","✨"][i]; h.style.left=(38+Math.random()*24)+"%"; h.style.animationDelay=(Math.random()*0.3)+"s"; stage.appendChild(h); setTimeout((function(x){return function(){x.remove();};})(h),1700); }
 }
 function flashStage(){ var s=document.querySelector(".stage"); if(!s) return; var o=document.createElement("div"); o.className="stageflash"; s.appendChild(o); setTimeout(function(){ o.remove(); }, 550); }
 function bumpAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); setTimeout(function(){ a.classList.remove("bump"); }, 470); }
@@ -2248,7 +2212,10 @@ function shakeAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; 
 function setStage(){
   const st=document.querySelector(".stage"), led=document.getElementById("ledText");
   if(st){ st.classList.remove("hot"); if(st.querySelectorAll) st.querySelectorAll(".curtain,.paper").forEach(function(e){ e.remove(); }); }
-  if(led){ const one=(String(state.member.id).toUpperCase()+"  ♥  ").repeat(3); led.textContent=one+one; }
+  if(led){ const ev=EVENT[state.event], one=(String(state.member.id).toUpperCase()+" ♥ "+(ev?ev.led+" ♥ ":"")).repeat(ev?1:3); led.textContent=one+one; }
+  const pens=document.getElementById("pens");
+  if(pens && !pens.innerHTML) for(let i=0;i<19;i++) pens.innerHTML+='<i style="height:'+(30+(i*37)%26)+'px;animation-delay:-'+((i*0.13)%1).toFixed(2)+'s"></i>';
+  updateCrowd();
 }
 function paperFall(stage){
   const colors=["#ffd45e","#fff",state.member.color,"#8fe0ff"];
@@ -2337,39 +2304,53 @@ function flapMouth(ms){
 }
 function startFaceAnim(){ clearTimeout(blinkTimer); scheduleBlink(); }
 function stopFaceAnim(){ clearTimeout(blinkTimer); clearInterval(mouthTimer); clearTimeout(faceState.handTimer); faceState.blink=false; faceState.mouth=0; faceState.hand=""; }
+let restTimer=0;
 // 返答の表示＋好感度/機嫌/コンボ反映（台本もAIも共通でここに集約）
 function finishIdolReply(text, emotion, aff, mood){
-  const c=document.getElementById("chat");
-  document.getElementById("lagLabel").classList.remove("show");
   if(!state.running) return; // 時間切れ後は喋らない
   if(aff) state.affection=clamp(state.affection+aff);
   if(mood) state.mood=clamp(state.mood+mood);
-  updateMoodMeter();
   state.minMood=Math.min(state.minMood==null?70:state.minMood, state.mood);
-  if(aff){ floatFx(aff); if(aff>=5) bumpAvatar(); if(aff<0){ flashStage(); shakeAvatar(); } }
+  if(aff){ if(aff>=8) floatHearts(); if(aff>=5) bumpAvatar(); if(aff<0){ flashStage(); shakeAvatar(); } }
   if(aff>=8) uchiwa("キュン！");
   setFace(emotion||"normal");
   const hand=handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
-  const d=document.createElement("div"); d.className="msg idol"; d.textContent=text;
-  c.appendChild(d); c.scrollTop=c.scrollHeight;
-  logLine("idol", text);
+  clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
+  idolMsg(text);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+22); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
-  updateHype(); if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
+  if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
   if(state.hype>=100){ state.hype=55; hypeBurst(); }
+  updateCrowd();
   checkMissions(false);
   state.busy=false; state.lastActivityAt=performance.now();
+  renderChips();
   updateSendBtn();
+}
+function nextSay(){
+  const fresh=function(list){ return list.filter(function(x){ return !state.userTexts.some(function(u){ return norm(u)===norm(x); }); }); };
+  if(state.almostShown) return fresh(SAY.last).concat(SAY.last).slice(0,3);
+  const own=fresh(state.say||[]);
+  return own.concat(fresh(state.exchanges?SAY.mid:SAY.first), fresh(SAY.mid)).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,3);
+}
+function renderChips(){
+  const cc=document.getElementById("chips"); cc.innerHTML="";
+  nextSay().forEach(function(t){
+    const b=document.createElement("button"); b.className="chip"+(t.length<=7?" s":""); b.textContent=t.replace(/([！？])$/,"\u2060$1");   // 最後の「！」だけが次の行へ落ちないように
+    b.onclick=function(){ submitText(t, true); };
+    cc.appendChild(b);
+  });
 }
 function updateSendBtn(){
   document.getElementById("sendBtn").disabled = state.busy || !document.getElementById("talkInput").value.trim();
+  document.getElementById("screen-talk").classList.toggle("waiting", !!state.busy);
 }
 function showTyping(){
   state.busy=true;
   updateSendBtn();
-  document.getElementById("lagLabel").classList.add("show");
+  clearNow(".idol");
   setFace("think");
   const c=document.getElementById("chat");
   const t=document.createElement("div"); t.className="typing"; t.innerHTML="<span></span><span></span><span></span><em>返事を待っています</em>";
@@ -2380,6 +2361,7 @@ function lagged(ms){ return Math.round(ms*(state.diff?state.diff.lagMul:1)); }
 // 第一声・沈黙うめ（台本）
 function idolSay(text, emotion, aff, mood, lag){
   const lagMs=lagged(lag!=null?lag:900+Math.random()*1600);
+  clearNow();
   const t=showTyping(), call=state.callId;
   setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood); }, lagMs);
 }
@@ -2409,7 +2391,7 @@ async function respond(text, a){
   t.remove();
   if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood);
 }
-function submitText(text){
+function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
   if(!state.running || state.busy) return;
   if(state.recording || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
@@ -2438,20 +2420,21 @@ function submitText(text){
   state.userTexts.push(text);
   meMsg(text);
   document.getElementById("talkInput").value="";
+  document.getElementById("draft").textContent="";
   document.getElementById("sendBtn").disabled=true;
   respond(text, a);
 }
 let leaveTimer=0;
 function disarmLeave(){
   clearTimeout(leaveTimer);
-  const b=document.getElementById("leaveBtn"); b.classList.remove("armed"); b.textContent="退出";
+  const b=document.getElementById("leaveBtn"); b.classList.remove("armed"); b.textContent="退出する";
 }
 // 「退出」は1回だけ確認する。結果も記録も残さずにホームへ戻る
 function onLeave(){
   if(!state.running) return;
   const b=document.getElementById("leaveBtn");
   if(!b.classList.contains("armed")){
-    b.classList.add("armed"); b.textContent="もう一度で退出";
+    b.classList.add("armed"); b.textContent="もう一度押すと退出";
     leaveTimer=setTimeout(disarmLeave, 3000);
     return;
   }
@@ -2460,8 +2443,7 @@ function onLeave(){
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
   stopMic(false); tts.stop(); stopCamera(); stopFaceAnim();
-  document.getElementById("almostDone").classList.remove("show");
-  document.getElementById("lagLabel").classList.remove("show");
+  closeKb(); toggleMore(false);
   buildHome(); showScreen("home");
 }
 function endTalk(){
@@ -2472,23 +2454,21 @@ function endTalk(){
   clearInterval(state.idleTimer);
   stopMic();
   tts.stop();
-  var almost=document.getElementById("almostDone"); if(almost) almost.classList.remove("show");
+  document.getElementById("screen-talk").classList.add("ended"); closeKb(); toggleMore(false); clearTimeout(restTimer);
   // 巻き：入力欄に打ちかけ or 一度も話していない
   const pending=document.getElementById("talkInput").value.trim();
   state.cutoff = (!!pending) || state.exchanges===0;
   // 本物のミーグリの「時間です→推しが笑顔のまま止まって終了」を再現
   stopFaceAnim(); setFace("happy"); showHand("wave", 4000);
   setEnding(false);
-  sysMsg("⏰ 時間になりました");
+  sysMsg("時間になりました");
   var stage=document.querySelector(".stage"), stamp=document.createElement("div"); stamp.className="timeup"; stamp.textContent="お時間です";
   if(stage) stage.appendChild(stamp);
   closeCurtain();
   if(state.exchanges>0){
     var fare = state.cutoff ? "あっ、時間だ…！続きはまた今度ね、絶対だよ！"
              : ((state.callName?state.callName+"、":"")+"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！");
-    var c=document.getElementById("chat"); var d=document.createElement("div"); d.className="msg idol"; d.textContent=fare;
-    c.appendChild(d); c.scrollTop=c.scrollHeight;
-    logLine("idol", fare);
+    idolMsg(fare);
     if(!tts.muted){ try{ tts.speak(fare,"happy"); }catch(e){} }
   }
   // 笑顔のまま少し“止めて”からホワイトアウト→結果
@@ -2969,9 +2949,9 @@ function toggleCamera(){
     v.play().catch(function(){});
     document.getElementById("camPip").style.display="block";
     if(!cam.gl){ if(!setupCamGL()){ toast("カメラ加工の初期化に失敗しました"); } }
-    cam.on=true; var b=document.getElementById("camBtn"); if(b) b.classList.add("on");
+    cam.on=true; document.getElementById("camBtn").textContent="自分のカメラを止める";
     cancelAnimationFrame(cam.raf); camLoop();
-    toast("カメラON（端末内のみ・録画/送信なし）");
+    toast("カメラを映しています（端末の中だけ。録画・送信なし）");
   }).catch(function(){ toast("カメラを使えませんでした（許可が必要です）"); });
 }
 function stopCamera(){
@@ -2979,7 +2959,7 @@ function stopCamera(){
   if(cam.stream){ try{ cam.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} cam.stream=null; }
   cam.video=null;
   var pip=document.getElementById("camPip"); if(pip) pip.style.display="none";
-  var b=document.getElementById("camBtn"); if(b) b.classList.remove("on");
+  document.getElementById("camBtn").textContent="自分のカメラを映す";
 }
 
 // ===== マイク（音声入力・Web Speech API。話すと文字化→自動送信。録音中はタイマー停止）=====
@@ -2995,12 +2975,32 @@ function fixSpeech(s){
   for(var i=0;i<SPEECH_FIX.length;i++) s=s.replace(SPEECH_FIX[i][0], SPEECH_FIX[i][1]);
   return s;
 }
-function updateMicUI(){ var b=document.getElementById("micBtn"); if(b) b.classList.toggle("on", !!state.recording); }
+function speechAPI(){ return window.SpeechRecognition||window.webkitSpeechRecognition; }
+function updateMicUI(){
+  var b=document.getElementById("micBtn"); if(!b) return;
+  b.classList.toggle("on", !!state.recording);
+  b.querySelector(".cl").textContent = state.recording ? "押すと送る" : "押して話す";
+  if(!state.recording && !micPending) document.getElementById("draft").textContent="";
+}
+/* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
+function openKb(){ toggleMore(false); if(state.recording) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
+function closeKb(){ document.getElementById("screen-talk").classList.remove("kb"); var i=document.getElementById("talkInput"); if(i.blur) i.blur(); }
+function toggleMore(on){
+  var s=document.getElementById("moreSheet"); s.hidden=!on;
+  document.getElementById("moreBtn").setAttribute("aria-expanded", on?"true":"false");
+  if(!on) disarmLeave();
+}
+// 見えている高さに通話画面を合わせる（iPhoneはキーボードを開いても画面の高さが変わらないため）
+function fitViewport(){
+  var vv=window.visualViewport, s=document.getElementById("screen-talk"); if(!vv || vv.scale>1.05) return;
+  s.style.setProperty("--vvh", Math.round(vv.height)+"px");
+  s.style.setProperty("--vvt", Math.max(0, Math.round(vv.pageTop))+"px");
+}
 function toggleMic(){
   if(state.recording){ stopMic(true); return; }   // 録音中にもう一度タップ＝「言い切ったので送信」
   if(micPending) return;
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){ toast("この環境では音声入力が使えません（Chrome＋localhost/https推奨）"); return; }
+  var SR=speechAPI();
+  if(!SR){ toast("この環境では音声入力が使えません。文字で話しかけてください"); return; }
   if(!state.running || state.busy) return;
   try{
     recog=new SR(); recog.lang="ja-JP"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
@@ -3013,6 +3013,7 @@ function toggleMic(){
         if(e.results[i].isFinal) state.micFinal+=tr; else interim+=tr;
       }
       input.value = state.micFinal + interim;        // ★自動送信しない。喋った内容を入力欄にためる
+      document.getElementById("draft").textContent = input.value;
       updateSendBtn();
       state.lastActivityAt=performance.now();
     };
@@ -3020,12 +3021,12 @@ function toggleMic(){
       if(ev && (ev.error==="no-speech"||ev.error==="aborted")) return;
       stopMic(false);
       var denied=ev && (ev.error==="not-allowed"||ev.error==="service-not-allowed");
-      sysMsg(denied ? "🎙️ マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "🎙️ 音声入力が止まりました。文字で入力してね");
+      notice(denied ? "マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "音声入力が止まりました。文字で入力してね");
     };
     recog.onend=function(){ if(state.recording){ try{ recog.start(); }catch(e){} } };  // ★自分でオフにするまで聞き続ける（途中の間で切れない）
     state.recording=true; updateMicUI();
     recog.start();
-    toast("🎙️ 話してね。話し終わったら🎙️をもう一度タップで送信");
+    document.getElementById("draft").textContent="聞いています…";
   }catch(e){ state.recording=false; updateMicUI(); toast("音声入力を開始できませんでした"); }
 }
 function detachRecog(r){ r.onresult=r.onerror=r.onend=null; }
@@ -3098,10 +3099,17 @@ function init(){
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted; if(tts.muted) tts.stop();
     var mb=document.getElementById("muteBtn");
-    mb.querySelector(".cl").textContent = tts.muted?"ミュート":"声";
-    mb.classList.toggle("on", tts.muted);
+    mb.textContent = tts.muted?"推しの声を出す":"推しの声を消す";
   };
   document.getElementById("camBtn").onclick=toggleCamera;
+  document.getElementById("moreBtn").onclick=()=>toggleMore(document.getElementById("moreSheet").hidden);
+  document.addEventListener("pointerdown", function(e){ if(e.target.closest && !e.target.closest("#moreSheet,#moreBtn") && !document.getElementById("moreSheet").hidden) toggleMore(false); });
+  document.getElementById("kbBtn").onclick=openKb;
+  document.getElementById("toMic").onclick=closeKb;
+  // 送るボタンを押しても、キーボードを閉じない（続けて打てるように）
+  ["pointerdown","mousedown"].forEach(function(t){ document.getElementById("sendBtn").addEventListener(t, function(e){ e.preventDefault(); }); });
+  document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && !i.value.trim()) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
+  if(window.visualViewport){ ["resize","scroll"].forEach(function(t){ window.visualViewport.addEventListener(t, fitViewport); }); fitViewport(); }
   document.getElementById("micBtn").onclick=toggleMic;
   document.getElementById("retry").onclick=()=>startQueue();
   document.getElementById("toHome").onclick=()=>{ buildHome(); showScreen("home"); };
@@ -3120,7 +3128,7 @@ function init(){
   try{ if(!localStorage.getItem("meegri_onboarded")) setTimeout(openTut, 1900); }catch(e){}
   // タップ波紋（リップル）
   document.addEventListener("pointerdown", function(e){
-    var el=e.target.closest && e.target.closest(".btn,.ticket,.diff,.chip,.sendbtn,.mute,.ctrlbtn,.camtoggle"); if(!el) return;
+    var el=e.target.closest && e.target.closest(".btn,.ticket,.diff,.camtoggle"); if(!el) return;
     var r=el.getBoundingClientRect(), size=Math.max(r.width,r.height);
     var s=document.createElement("span"); s.className="ripple";
     s.style.width=s.style.height=size+"px";
