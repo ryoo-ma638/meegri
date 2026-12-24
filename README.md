@@ -16,6 +16,7 @@
 - 生成AI（Gemini）が演じるアイドルと、制限時間つきで1対1のビデオ通話風トーク
 - AIの返答が1回以上あった練習では、AIとのやりとりをもとに講評・採点を試みます（スコア／ランク／良かった点／助言／一言）。台本だけで進んだ場合やAI採点に失敗した場合は、アプリ内のルールで採点します
 - AIが使えない時は内蔵の「台本＋ルール」エンジンへ自動フォールバック（鍵なしでも遊べる）
+- AI会話は、送信内容の説明を読み、18歳以上で同意した場合だけ使います。同意しなければ台本モードです
 - 音声入力（マイクで話す）＆読み上げ（TTS）
 
 **“本番らしさ”の演出**
@@ -43,7 +44,7 @@
 - **フロント**：単一HTML ＋ バニラ JavaScript（**フレームワーク・ビルド・npm依存なし**）
 - **グラフィックス**：WebGL / GLSL（背景シェーダー・カメラのリアルタイム加工）、インラインSVG
 - **音声**：Web Speech API（音声認識・音声合成）、Web Audio（効果音生成）
-- **AI**：Google Gemini（`gemini-2.5-flash`）
+- **AI**：Google Gemini（`gemini-3.5-flash-lite`）
   - ローカルは依存ゼロの `server.js`、公開は Vercel サーバーレス関数 `api/reply.js`
   - **APIキー・オーナーコードはサーバー側の環境変数のみ**（クライアントJSには一切出さない）
   - 応答は responseSchema で JSON 強制、safetySettings で誤ブロック対策、失敗時は台本へフォールバック
@@ -77,7 +78,7 @@
 2. **Settings › Environment Variables** に登録（**コードには書かない**）:
    - `GEMINI_API_KEY` … 必須（AI会話・AI採点用）
    - `OWNER_CODE` … 任意（オーナーモード用）
-   - `GEMINI_MODEL` … 任意（既定 `gemini-2.5-flash`）
+   - `GEMINI_MODEL` … 任意（既定 `gemini-3.5-flash-lite`）
 3. Deploy（`vercel.json` によりビルドなしで `app/` を静的配信 ＋ `api/` を関数として実行）
 
 > 静的ホスティング（GitHub Pages 等）でも、台本モードでフルプレイ可能です。
@@ -100,6 +101,7 @@ server.js        ローカル用サーバー（静的配信 + /api/reply・依�
 api/reply.js     公開(Vercel)用サーバーレス関数（AI会話・AI採点・オーナー照合）
 vercel.json      Vercel設定（ビルドなし・app/静的配信・api/関数）
 .env.example     環境変数のテンプレ（.env は各自作成・非公開）
+test/            判定や通話の流れのテスト（node --test test/*.test.js）
 ROADMAP.md       実装済み機能・今後の予定
 ```
 
