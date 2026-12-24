@@ -2552,6 +2552,7 @@ function showResult(){
     "暴言や物理接触は厳禁。会話はキャッチボール。長文の一方通行や辻褄の合わない発言は控えめに。"));
   document.getElementById("items").innerHTML=items.join("");
 
+  state.repoScore=total;
   renderRepo(rank);
   showScreen("result");
   state.rememberOn=false; syncRememberToggle();
@@ -2564,6 +2565,7 @@ function showResult(){
       if(!ev){ if(av) av.innerHTML=""; countUp(document.getElementById("totalScore"), total, 800); if(rank==="S"||rank==="A") spawnConfetti(); return; }
       var ar=(["S","A","B","C","D"].indexOf(ev.rank)>=0)?ev.rank:rank;
       var asc=clampNum(ev.score,0,100);
+      state.repoScore=asc;
       var rk2=document.getElementById("rank"); rk2.textContent=ar; rk2.className="rank "+ar;
       countUp(document.getElementById("totalScore"), asc, 900);
       if(ev.comment) document.getElementById("idolFb").textContent="💬 "+state.member.name+"："+ev.comment;
@@ -2625,7 +2627,7 @@ function saveRepoImage(){
     g.fillStyle="#3a2b33"; g.font="800 56px "+F; g.fillText(m.name, 380, 250);
     g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305);
     g.fillStyle="#c22a62"; g.font="900 130px "+F; g.fillText(document.getElementById("rank").textContent, 380, 450);
-    g.fillStyle="#3a2b33"; g.font="800 48px "+F; g.fillText(document.getElementById("totalScore").textContent+" / 100点", 520, 440);
+    g.fillStyle="#3a2b33"; g.font="800 48px "+F; g.fillText(state.repoScore+" / 100点", 520, 440);
     let y=540;
     missions.forEach(function(x){ g.fillStyle=x.done?"#c22a62":"#b7a5ad"; g.font="800 36px "+F; g.fillText((x.done?"✓ ":"・ ")+x.text, 100, y); y+=58; });
     y+=24;
