@@ -32,3 +32,10 @@ test("持ち時間の秒数は難易度の倍率を掛ける", () => {
   const slow = DIFFS.find((d) => d.key === "slow");
   assert.strictEqual(talkSec(makeTicket(2), slow), 60);
 });
+
+test("変換を確定するEnterは送信に使わない", () => {
+  const { isImeKey } = loadApp(["isImeKey"]);
+  assert.ok(isImeKey({ key: "Enter", isComposing: true }));
+  assert.ok(isImeKey({ key: "Enter", keyCode: 229 }));
+  assert.ok(!isImeKey({ key: "Enter", keyCode: 13 }));
+});

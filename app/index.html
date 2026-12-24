@@ -1616,7 +1616,7 @@ function buildHome(){
   syncSliders(); markDiffSel();
   const nk=document.getElementById("nickname");
   nk.oninput=function(){ validateHome(); updateNameReuse(); updateMemRow(); };
-  nk.onkeydown=(e)=>{ if(e.key==="Enter" && !document.getElementById("goQueue").disabled) startQueue(); };
+  nk.onkeydown=(e)=>{ if(isImeKey(e)) return; if(e.key==="Enter" && !document.getElementById("goQueue").disabled) startQueue(); };
   // カメラON/OFFトグル（設定を記憶。開始時にこの設定で自動起動）
   const ct=document.getElementById("camToggle");
   if(ct){
@@ -1628,6 +1628,8 @@ function buildHome(){
   updateNameReuse();
   validateHome(); // 初期は未選択なのでボタンを無効化（選択前クリックでの異常を防ぐ）
 }
+// 日本語入力の変換を確定するキー（Safari は isComposing の代わりに 229 が来る）
+function isImeKey(e){ return !!e.isComposing || e.keyCode===229; }
 function showTalkSec(){
   if(state.ticket) document.getElementById("tkSec").textContent="約"+talkSec(state.ticket, state.diff)+"秒";
 }
@@ -2545,7 +2547,7 @@ function init(){
     syncRememberToggle();
   };
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
-  document.getElementById("talkInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
+  document.getElementById("talkInput").addEventListener("keydown",e=>{ if(isImeKey(e)) return; if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
   document.getElementById("talkInput").addEventListener("input",e=>{ document.getElementById("sendBtn").disabled=!e.target.value.trim(); state.typingUntil=performance.now()+1300; });
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted; if(tts.muted) tts.stop();
