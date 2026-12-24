@@ -1741,7 +1741,7 @@ const FAV_TALK={
 };
 const TOPICS=[
   // --- お願い（言われたことをその場でやる）---
-  { id:"heart", re:/ハート/, emo:"happy", aff:9, say:{ yui:["いくよ〜、はいっ、ハート！ちゃんと届いた？","特大ハート、画面いっぱいに送っとくね！"], hinano:["こう…かな。はい、ハート。{nick}にだけだよ？","ふふ、少し照れるけど…どうぞ。"], koharu:["ぎゅーってして…はい、ハート♡うけとって？","こはるのハート、落とさないでね♡"] }, sg:["受け取った！","もう一回！","お返しのハート"] },
+  { id:"heart", re:/ハート/, emo:"happy", aff:9, say:{ yui:["いくよ〜、はいっ、ハート！ちゃんと届いた？","特大ハート、画面いっぱいに送っとくね！"], hinano:["こう…かな。はい、ハート。{nick}にだけだよ？","ふふ、少し照れるけど…ハート、どうぞ。"], koharu:["ぎゅーってして…はい、ハート♡うけとって？","こはるのハート、落とさないでね♡"] }, sg:["受け取った！","もう一回！","お返しのハート"] },
   { id:"peace", re:/ピース/, emo:"happy", aff:9, say:{ yui:["ピース！一緒にやって〜、せーのっ！","いえーい、ピース！元気出た？"], hinano:["ピース。…これで合ってる？","ふふ、はい、ピース。"], koharu:["ぴーす！こはるの得意なやつだもん！","ぴーすぴーす！まねっこして？"] }, sg:["ピース！","かわいい！","次はハートで！"] },
   { id:"wave", re:/手を?振/, emo:"happy", aff:9, say:{ yui:["ぶんぶんっ！ちゃんと見えてる〜？","おーい！こっちこっち！振り返してくれる？"], hinano:["こう？…ひらひら。見えてる？","ふふ、小さく振るね。{nick}に見えるくらい。"], koharu:["ばいばいじゃないもん、こんにちはの手だもん！見えた？","ぶんぶん〜！こはるのこと見つけた？"] }, sg:["見えてるよ！","振り返すね！","元気もらった"] },
   { id:"wink", re:/ウイ?ンク/, emo:"wink", aff:9, say:{ yui:["えいっ、ウインク！…できてた？"], hinano:["…ぱちん。もう、1回だけだよ？"], koharu:["ぱちっ☆ りょうめつぶっちゃったかも！"] }, sg:["最高！","もう一回！","できてたよ"] },
@@ -2231,7 +2231,7 @@ function startRehearsal(){
    ============================================================ */
 function startTalk(){
   const m=state.member, t=state.ticket;
-  Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
+  Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], kinds:{}, chipCount:0, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
   state.callId++;
   disarmLeave();
   state.event = detectEvent(m);
@@ -2480,7 +2480,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   idolMsg(text);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
-  if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+22); }
+  if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
   if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
   if(state.hype>=100){ state.hype=55; hypeBurst(); }
@@ -2540,7 +2540,27 @@ function loyaltyReply(m){
 }
 // AIの返事に続ける候補。聞かれたら答え、そうでなければこちらから聞く
 function sayAfter(text){ return /[？?]\s*$/.test(text) ? ["うん、そうだよ！","{me}はどう？","くわしく話すね"] : []; }
-async function respond(text, a){
+// 発言の種類。同じ種類ばかり続けていないかを見る（ふつうのおしゃべりは数えない）
+function kindOf(text, a){
+  const isQ=RX_ASK.test(text);
+  const p=TOPICS.find(function(t){ return !t.x && t.re.test(text) && !(t.kind==="q" && !isQ) && !(t.kind==="s" && isQ) && !(t.not && t.not.test(text)); });
+  if(p) return p.id;
+  return /^(compliment|request|romance)$/.test(a.category||a.intent) ? (a.category||a.intent) : "";
+}
+// 点数の重み。候補のボタンは半分（5まで）、聞かれたことに自分の言葉で答えたら＋5、同じ種類の繰り返しは減っていく。減点はそのまま
+function weigh(aff, text, a, chip){
+  const kind=kindOf(text, a), n=kind ? (state.kinds[kind]||0) : 0;
+  if(kind) state.kinds[kind]=n+1;
+  if(!(aff>0)) return aff||0;
+  let v=aff;
+  if(chip) v=Math.min(5, v/2);
+  else if(state.ask && !RX_ASK.test(text) && norm(text).length>=3) v+=5;
+  return Math.max(1, Math.round(v*Math.pow(0.6, n)));
+}
+const OWN_NONE_MAX=75;   // 自分の言葉が一度もない通話の上限（ランクB）
+function capOwn(score){ return (state.exchanges>0 && state.chipCount>=state.exchanges) ? Math.min(score, OWN_NONE_MAX) : score; }
+function rankOf(total){ return total>=90?"S":total>=76?"A":total>=62?"B":total>=45?"C":"D"; }
+async function respond(text, a, chip){
   const m=state.member, call=state.callId;
   const t=showTyping();
   let r=generateReply(text, m, a);
@@ -2548,11 +2568,13 @@ async function respond(text, a){
   else if(state.loyalty) r=loyaltyReply(m);
   const abuse=(a.category==="insult"||a.category==="physical");
   const t0=performance.now();
-  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.sg=sayAfter(ai.text); } }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
   if(el<wait) await sleep(wait-el);
   t.remove();
-  if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood, r);
+  if(call!==state.callId) return;
+  r.cheer=chip?10:22;
+  finishIdolReply(r.text, r.emotion, weigh(r.aff, text, a, chip), r.mood, r);
 }
 function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
@@ -2561,7 +2583,7 @@ function submitText(text, chip){
   const now=performance.now();
   state.maxGap=Math.max(state.maxGap, now-state.lastSendAt); state.lastSendAt=now; state.lastActivityAt=now;
   const a=analyze(text);
-  state.exchanges++;
+  state.exchanges++; if(chip) state.chipCount++;
   if(/(えーと|えっと|あのー|あの、|うーんと|んーと|えー、|そのー|……)/.test(text)) state.fillerCount++;
   if(text.length>=26 || (text.match(/[、。！!？?]/g)||[]).length>=3) state.crammed++;
   if(a.longMsg) state.longStreak++; else state.longStreak=0;
@@ -2585,7 +2607,7 @@ function submitText(text, chip){
   document.getElementById("talkInput").value="";
   document.getElementById("draft").textContent="";
   document.getElementById("sendBtn").disabled=true;
-  respond(text, a);
+  respond(text, a, chip);
 }
 let leaveTimer=0;
 function disarmLeave(){
@@ -2669,7 +2691,7 @@ function decideEnding(total, rank){
   if(s.jealousyStrong && s.mood<62) return "caught";
   if((s.minMood!=null && s.minMood<42) && s.mood>=62 && s.inappropriate===0) return "recover";
   if(s.loyaltyHits>=2 && s.mood>=60) return "loyal";
-  if(s.maxCombo>=5) return "hype";
+  if(s.maxCombo>=5 && !(s.chipCount*2>s.exchanges)) return "hype";
   if(s.favHits>=2) return "soulfan";
   if(s.jokedRomance && s.boundary>=1 && s.mood>=55) return "gachiSafe";
   if(s.jokedRomance && s.mood>=60) return "boyfriend";
@@ -2696,8 +2718,8 @@ function showResult(){
   const moodPen = state.mood<45?12:(state.mood<60?5:0);
   const bonus = (state.exchanges>=t.exp && state.mood>=66 && state.silenceFills===0)?4:0;
   let total = Math.round(state.affection - 2 - fillerPen - crammPen - cutoffPen - silencePen - inapPen - boundaryPen - contraPen - repeatPen - incoherentPen - silenceFillPen - oneSidedPen - moodPen + bonus);
-  total=Math.max(0,Math.min(100,total));
-  let rank = total>=90?"S":total>=76?"A":total>=62?"B":total>=45?"C":"D";
+  total=capOwn(Math.max(0,Math.min(100,total)));
+  let rank = rankOf(total);
 
   checkMissions(true);
   const rk=document.getElementById("rank"); rk.textContent=rank; rk.className="rank "+rank;
@@ -2743,6 +2765,10 @@ function showResult(){
   items.push(evalItem(state.exchanges>=t.exp && state.silenceFills===0, state.exchanges>0,
     "会話の成立", state.exchanges+"往復"+(state.silenceFills?("・沈黙"+state.silenceFills+"回"):"")+"（目安"+t.exp+"往復）",
     state.silenceFills? "無言が続くとアイドルが気をつかう。短くてもいいから一言返そう。" : "1トピックを深掘りすると満足度が上がる。話題の詰め込みは禁物。"));
+  const own=state.exchanges-state.chipCount;
+  items.push(evalItem(own>0 && own*2>=state.exchanges, own>0,
+    "自分の言葉", state.exchanges+"回中"+own+"回",
+    "候補のボタンは点が半分で、ボタンだけの通話は75点まで。聞かれたことに自分の言葉で答えると大きく上がる。"));
   items.push(evalItem(state.fillerCount===0, state.fillerCount<=1,
     "噛み・つまり", state.fillerCount+"回（えーと/あの 等）",
     "最初の一言を“即答できる依頼形”にすると噛みにくい（例：あだ名つけて！）。"));
@@ -2774,8 +2800,8 @@ function showResult(){
     if(av) av.innerHTML='<div class="ailoading">🤖 AIが会話を講評中…</div>';
     aiEvaluate().then(function(ev){
       if(!ev){ if(av) av.innerHTML=""; countUp(document.getElementById("totalScore"), total, 800); if(rank==="S"||rank==="A") spawnConfetti(); return; }
-      var ar=(["S","A","B","C","D"].indexOf(ev.rank)>=0)?ev.rank:rank;
-      var asc=clampNum(ev.score,0,100);
+      var raw=clampNum(ev.score,0,100), asc=capOwn(raw);
+      var ar=asc<raw ? rankOf(asc) : ((["S","A","B","C","D"].indexOf(ev.rank)>=0)?ev.rank:rank);
       state.repoScore=asc;
       var rk2=document.getElementById("rank"); rk2.textContent=ar; rk2.className="rank "+ar;
       countUp(document.getElementById("totalScore"), asc, 900);

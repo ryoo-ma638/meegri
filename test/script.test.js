@@ -17,7 +17,7 @@ for (const m of MEMBERS) {
   test(m.name + "：質問に答え、相手の言葉を拾う", () => {
     const cases = [["何色が好き？", /(ピンク|紫|ミント)/], ["来月誕生日なんだ", /おめでとう/], ["昨日ラーメン食べた", /ラーメン/],
       ["ハートして！", /ハート/], ["猫飼ってる", /猫/], ["ゲームばっかりしてる", /ゲーム/], ["好きなアニメは？", /アニメ/]];
-    for (const [text, want] of cases) { reset(m); assert.match(reply(text).text, want, text); }
+    for (const [text, want] of cases) for (let i = 0; i < 12; i++) { reset(m); assert.match(reply(text).text, want, text); }
   });
 
   test(m.name + "：聞いたことへの答えを受ける", () => {
