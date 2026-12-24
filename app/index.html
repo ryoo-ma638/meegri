@@ -411,6 +411,11 @@
     .timeleft{ font-size:15px; }
   }
 
+  /* スマホ：通話画面を画面の高さに固定し、会話の欄だけをスクロールさせる */
+  @media (max-width:759px){
+    #screen-talk{ height:100vh; height:100dvh; min-height:0; }
+  }
+
   /* ============ 本番リハーサル（実践モード）: オンライン特典会風のグリーン基調 ============ */
   #screen-prep{ padding:0; background:#ffffff; color:#2a2a2a; height:100vh; height:100dvh; min-height:0; }
   .prep-top{ display:flex; align-items:center; gap:8px; padding:16px 14px 4px; }
