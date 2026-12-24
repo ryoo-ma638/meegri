@@ -507,6 +507,40 @@
   }
 
 
+  /* ============ 待機とカウントダウン ============ */
+  #screen-queue{ padding:0; min-height:100vh; min-height:100dvh; background:radial-gradient(120% 70% at 50% 8%, #4a2b41, #1b1119 70%); color:#fff; }
+  #screen-queue.active{ display:flex; flex-direction:column; }
+  #screen-queue .q-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px 20px; text-align:center; }
+  #screen-queue .q-status{ font-size:17px; font-weight:800; color:#fff; margin:0; text-wrap:balance; }
+  .q-ticket{ display:flex; align-items:center; gap:12px; width:100%; max-width:330px; background:#fff; color:var(--ink); border-radius:16px; padding:10px 0 10px 12px; text-align:left; box-shadow:0 14px 34px rgba(0,0,0,.42); animation:ticketin .55s cubic-bezier(.2,1.3,.4,1) both; }
+  #screen-queue .q-av{ width:62px; height:70px; margin:0; flex:0 0 auto; border-radius:11px; overflow:hidden; background:color-mix(in srgb, var(--mc) 26%, #fff); }
+  #screen-queue .q-av .art{ width:100%; height:100%; display:block; }
+  .q-tname{ flex:1; min-width:0; line-height:1.45; }
+  .q-tname b{ display:block; font-size:16px; }
+  .q-tname span{ font-size:12px; color:var(--muted); }
+  .q-stub{ align-self:stretch; display:flex; align-items:center; padding:0 11px; border-left:2px dashed #e4c3cf; writing-mode:vertical-rl; justify-content:center; font-size:12px; font-weight:800; letter-spacing:.18em; color:var(--brand-ink); }
+  @keyframes ticketin{ from{ opacity:0; transform:translateY(24px) rotate(-3deg);} to{ opacity:1; transform:none;} }
+  #screen-queue .q-big{ font-size:34px; font-weight:900; color:#fff; min-height:44px; font-variant-numeric:tabular-nums; }
+  .q-line{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:7px; max-width:300px; min-height:28px; }
+  .q-line i{ width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.34); transition:transform .3s, opacity .3s; }
+  .q-line i.done{ transform:scale(0); opacity:0; width:0; margin-right:-7px; transition:transform .3s, opacity .3s, width .3s .2s, margin .3s .2s; }
+  .q-line b{ font-size:12px; background:var(--fill); border-radius:12px; padding:3px 10px; }
+  .q-line:empty{ display:none; }
+  #screen-queue .q-sub{ font-size:13px; color:#e8cfd9; min-height:20px; margin:0; }
+  #screen-queue .qcancel{ background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); box-shadow:none; margin-top:6px; }
+  #screen-queue.counting .q-line, #screen-queue.counting .qcancel{ visibility:hidden; }
+  #screen-queue .countdown{ width:190px; height:190px; display:flex; align-items:center; justify-content:center; position:relative; font-size:104px; font-weight:900; color:#fff; animation:countpop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  #screen-queue .countdown::before{ content:""; position:absolute; inset:0; border-radius:50%; border:6px solid var(--mc); box-shadow:0 0 34px var(--mc), inset 0 0 24px var(--mc); animation:ring .9s ease-out both; }
+  @keyframes countpop{ 0%{ transform:scale(1.7); opacity:0;} 30%{ transform:scale(1); opacity:1;} 100%{ transform:scale(.94); opacity:.9;} }
+  @keyframes ring{ 0%{ transform:scale(.55); opacity:0;} 35%{ opacity:1;} 100%{ transform:scale(1.18); opacity:0;} }
+
+  /* 時間切れ */
+  .stage.ending::after{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; box-shadow:inset 0 0 90px rgba(255,84,112,.75); animation:endpulse 1s ease-in-out infinite; }
+  @keyframes endpulse{ 0%,100%{ opacity:.35;} 50%{ opacity:1;} }
+  .timeup{ position:absolute; left:50%; top:53%; z-index:9; transform:translate(-50%,-50%); white-space:nowrap; font-size:30px; font-weight:900; color:#fff; background:rgba(184,40,58,.95); border:3px solid #fff; border-radius:40px; padding:10px 26px; box-shadow:0 12px 34px rgba(0,0,0,.45); animation:stampin .45s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes stampin{ from{ opacity:0; transform:translate(-50%,-50%) scale(1.9) rotate(-9deg);} to{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-4deg);} }
+  .whiteout{ position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:#fff; color:#75636c; font-size:15px; font-weight:800; opacity:0; transition:opacity .55s; }
+
   /* ============ DESIGN POLISH v2（HIG / Material3 / 8ptグリッド 反映）============ */
   :root{
     --fs-caption:13px; --fs-body:16px; --fs-title:20px; --fs-headline:26px; --fs-display:38px;
@@ -708,11 +742,14 @@
   <!-- ============ QUEUE ============ -->
   <section id="screen-queue" class="screen">
     <div class="q-wrap">
-      <div class="bars"><i></i><i></i><i></i><i></i></div>
-      <div class="spinner"></div>
-      <div class="q-av" id="queueAv"></div>
       <div class="q-status" id="qStatus">通信テスト中…</div>
+      <div class="q-ticket">
+        <div class="q-av" id="queueAv"></div>
+        <div class="q-tname"><b id="qName"></b><span id="qTicket"></span></div>
+        <div class="q-stub">参加券</div>
+      </div>
       <div class="q-big" id="qBig"></div>
+      <div class="q-line" id="qLine" aria-hidden="true"></div>
       <div class="q-sub" id="qSub"></div>
       <button class="btn ghost qcancel" id="queueCancel">やめる</button>
     </div>
@@ -744,7 +781,7 @@
         <div class="room" aria-hidden="true"><svg viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="rmLamp"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><radialGradient id="rmGlow"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g fill="#fff" opacity=".09"><path d="M0 0h70c-8 140 10 260-6 390-8 80 12 160 4 230H0z"/><path d="M18 0h14c-6 150 8 300-4 560h-10c10-230-6-400 0-560z"/><path d="M46 0h10c-6 160 6 290-4 500h-7c8-190-5-340 1-500z"/></g><g opacity=".22"><rect x="86" y="70" width="120" height="96" rx="6" fill="#0d0816"/><path d="M146 70v96M86 118h120" stroke="#fff" stroke-width="3"/><circle cx="176" cy="94" r="9" fill="#fff3c8"/></g><g fill="#140a11" opacity=".34"><rect x="262" y="250" width="113" height="9" rx="2"/><rect x="262" y="352" width="113" height="9" rx="2"/></g><g opacity=".4"><rect x="276" y="206" width="16" height="44" rx="2" fill="#ffd2e0"/><rect x="295" y="214" width="14" height="36" rx="2" fill="#bfe3ff"/><rect x="312" y="200" width="18" height="50" rx="2" fill="#ffe6a8"/><circle cx="353" cy="234" r="16" fill="#e8c2a0"/><circle cx="342" cy="219" r="7" fill="#e8c2a0"/><circle cx="364" cy="219" r="7" fill="#e8c2a0"/><rect x="280" y="312" width="42" height="40" rx="4" fill="#fff" opacity=".7"/><circle cx="301" cy="330" r="9" fill="#ff9ec0"/><path d="M340 352v-22c0-20 24-20 24 0v22z" fill="#bfe8c8"/></g><ellipse cx="300" cy="120" rx="150" ry="150" fill="url(#rmGlow)"/><ellipse cx="40" cy="430" rx="110" ry="110" fill="url(#rmGlow)" opacity=".6"/><path d="M0 140q60 52 140 48t120 8q70 2 115-52" fill="none" stroke="#2a1720" stroke-width="1.6" opacity=".55"/><circle class="bulb" cx="14" cy="150" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="52" cy="172" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="92" cy="184" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="134" cy="188" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="176" cy="182" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="220" cy="190" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="262" cy="196" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="304" cy="186" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="342" cy="170" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="368" cy="152" r="9" fill="url(#rmLamp)"/></svg></div>
         <div class="lag" id="lagLabel">📶 通信ラグ…</div>
         <div class="timeleft" id="timeLeft">0.0s</div>
-        <div class="almost" id="almostDone">⏳ あと少しです</div>
+        <div class="almost" id="almostDone">⏳ そろそろお時間です</div>
         <div class="av" id="talkAv"></div>
         <div class="meters">
           <div class="moodwrap"><span>機嫌</span><div class="moodbar"><div id="moodfill"></div></div><span class="moodface" id="moodFace">😊</span></div>
@@ -1779,16 +1816,19 @@ function startQueue(){
   const id=++state.queueId;
   showScreen("queue");
   const m=state.member;
-  document.getElementById("queueAv").innerHTML=renderFace("normal",m);
-  const st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub");
-  st.textContent="通信テスト中…"; big.textContent=""; sub.textContent="";
+  setQueueTicket();
+  const st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub"), line=document.getElementById("qLine");
+  st.textContent="通信テスト中…"; big.className="q-big"; big.textContent=""; sub.textContent=""; line.innerHTML="";
   let pos = 6 + Math.floor(Math.random()*8);   // 待ち人数
   setTimeout(()=>{
     if(id!==state.queueId) return;
-    st.textContent=m.name+"さんの列にいます";
+    st.textContent="順番が来るまでお待ちください";
     sub.textContent="まもなくあなたの番です";
+    const total=pos;
+    line.innerHTML="<i></i>".repeat(total)+"<b>あなた</b>";
     const tick=()=>{
       if(id!==state.queueId) return;
+      line.querySelectorAll && line.querySelectorAll("i").forEach(function(dot,i){ dot.classList.toggle("done", i<total-Math.max(0,pos)); });
       if(pos<=0){ startCountdown(id); return; }
       big.textContent="現在 "+pos+" 番目";
       sub.textContent="待ち時間 約 "+Math.max(1,Math.ceil(pos*0.7))+" 分";
@@ -1798,6 +1838,15 @@ function startQueue(){
     tick();
   }, 1100);
 }
+// 待機中に出す参加券（誰と・何部・何秒か）
+function setQueueTicket(){
+  const m=state.member, t=state.ticket;
+  document.getElementById("screen-queue").classList.remove("counting");
+  document.getElementById("screen-queue").style.setProperty("--mc", m.color);
+  document.getElementById("queueAv").innerHTML=renderFace("happy",m);
+  document.getElementById("qName").textContent=m.name;
+  document.getElementById("qTicket").textContent=(state.bu||1)+"部　"+t.label+"（"+talkSec(t, state.diff)+"秒）";
+}
 function cancelQueue(){
   state.queueId++; state.rehearsal=false;
   const big=document.getElementById("qBig"); big.className="q-big"; big.textContent="";
@@ -1805,12 +1854,13 @@ function cancelQueue(){
 }
 function startCountdown(id){
   const big=document.getElementById("qBig"), st=document.getElementById("qStatus"), sub=document.getElementById("qSub");
-  st.textContent="まもなく開始！"; sub.textContent="";
+  st.textContent="まもなく開始！"; sub.textContent="笑顔の準備をしてね";
+  document.getElementById("screen-queue").classList.add("counting");
   let n=3;
   const step=()=>{
     if(id!==state.queueId) return;
     if(n<=0){ big.className="q-big"; big.textContent=""; startTalk(); return; }
-    big.className="countdown"; big.textContent=n; sndCountdown(n);
+    big.className="q-big"; void big.offsetWidth; big.className="countdown"; big.textContent=n; sndCountdown(n);
     n--; setTimeout(step, 900);
   };
   step();
@@ -1879,8 +1929,8 @@ function startRehearsal(){
   var id=++state.queueId;
   showScreen("queue");
   var st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub");
-  document.getElementById("queueAv").innerHTML=renderFace("normal", state.member);
-  st.textContent="本人確認中…"; big.textContent="🪪"; sub.textContent="身分証を確認しています";
+  setQueueTicket(); document.getElementById("qLine").innerHTML="";
+  st.textContent="本人確認中…"; big.className="q-big"; big.textContent="🪪"; sub.textContent="身分証を確認しています";
   setTimeout(function(){ if(id===state.queueId) startQueue(); }, 1600);
 }
 
@@ -1915,6 +1965,7 @@ function startTalk(){
   document.getElementById("chat").innerHTML="";
   document.getElementById("talkInput").value="";
   document.getElementById("timerbar").classList.remove("warn");
+  setEnding(false);
 
   // 鉄板フレーズ chips
   const cc=document.getElementById("chips"); cc.innerHTML="";
@@ -1967,9 +2018,11 @@ function tickTimer(){
   document.getElementById("timerbar").classList.toggle("warn", ratio<0.34);
   document.getElementById("timeLeft").classList.toggle("urgent", left<5000 && left>0);
   var almost=document.getElementById("almostDone"); if(almost) almost.classList.toggle("show", left<6500 && left>0);
+  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); showHand("wave", 6500); }
   if(left<=0){ endTalk(); return; }
   state.raf = requestAnimationFrame(tickTimer);
 }
+function setEnding(on){ var s=document.querySelector(".stage"); if(s) s.classList.toggle("ending", !!on); }
 function sysMsg(text){
   const c=document.getElementById("chat");
   const d=document.createElement("div"); d.className="msg sys"; d.textContent=text;
@@ -2218,7 +2271,7 @@ function onLeave(){
     leaveTimer=setTimeout(disarmLeave, 3000);
     return;
   }
-  disarmLeave();
+  disarmLeave(); setEnding(false);
   state.running=false; state.callId++; state.busy=false; state.aiThinking=false;
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
@@ -2240,8 +2293,11 @@ function endTalk(){
   const pending=document.getElementById("talkInput").value.trim();
   state.cutoff = (!!pending) || state.exchanges===0;
   // 本物のミーグリの「時間です→推しが笑顔のまま止まって終了」を再現
-  stopFaceAnim(); faceState.blink=false; faceState.mouth=false; setFace("happy");
+  stopFaceAnim(); setFace("happy"); showHand("wave", 4000);
+  setEnding(false);
   sysMsg("⏰ 時間になりました");
+  var stage=document.querySelector(".stage"), stamp=document.createElement("div"); stamp.className="timeup"; stamp.textContent="お時間です";
+  if(stage) stage.appendChild(stamp);
   if(state.exchanges>0){
     var fare = state.cutoff ? "あっ、時間だ…！続きはまた今度ね、絶対だよ！"
              : ((state.callName?state.callName+"、":"")+"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！");
@@ -2253,11 +2309,11 @@ function endTalk(){
   setTimeout(function(){
     stopCamera();
     const flash=document.createElement("div");
-    flash.style.cssText="position:absolute;inset:0;background:#fff;z-index:50;opacity:0;transition:opacity .55s;";
+    flash.className="whiteout"; flash.textContent="通話が終了しました";
     document.getElementById("app").appendChild(flash);
     requestAnimationFrame(function(){ flash.style.opacity="1"; });
     sndEnd();
-    setTimeout(function(){ flash.remove(); showResult(); }, 950);
+    setTimeout(function(){ flash.remove(); stamp.remove(); clearTimeout(faceState.handTimer); faceState.hand=""; showResult(); }, 1100);
   }, state.exchanges>0 ? 1900 : 700);
 }
 
