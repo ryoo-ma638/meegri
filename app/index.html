@@ -440,10 +440,6 @@
   .prep-bignum{ text-align:center; margin:26px 0 8px; line-height:1; }
   .prep-bignum .pn{ font-size:66px; font-weight:900; color:#28b187; }
   .prep-bignum .pu{ font-size:26px; font-weight:800; color:#28b187; margin-left:3px; }
-  .prep-chk{ display:flex; flex-direction:column; align-items:center; gap:11px; margin:22px 0 10px; }
-  .prep-chk .chkrow{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:#444;
-    background:#f3faf7; border:1px solid #e4f2ec; border-radius:12px; padding:11px 0; width:210px; justify-content:center; }
-  .prep-chk .ok{ color:#28b187; font-weight:800; }
   .prep-status{ text-align:center; margin:24px 0 8px; }
   .prep-status .ic{ font-size:56px; line-height:1; }
   .prep-status .lb{ margin-top:10px; font-size:15px; font-weight:800; }
@@ -628,7 +624,7 @@
       <div class="hcard-h"><span class="hi">💗</span>① 相手をえらぶ</div>
       <div class="members" id="members"></div>
       <label class="field-label" for="nickname">呼ばれたい名前</label>
-      <input type="text" id="nickname" maxlength="28" placeholder="例）りょうま ／ ドラマの話に来たよ" />
+      <input type="text" id="nickname" maxlength="28" placeholder="例）そら ／ ドラマの話に来たよ" />
       <div id="nameReuse" class="namereuse" style="display:none;"></div>
     </div>
 
@@ -1468,10 +1464,12 @@ const DEFAULT_V = {
   oneSided:["ふふ、ちょっと待って〜！わたしもお話したいな？","お、おおっと！わたしの番もちょうだい？笑","聞いてる聞いてる！でも、わたしにもしゃべらせて〜？"],
   favHit:["わー、その話大好き！うれしいなぁ！","えっ、それ好きなの！？気が合うね！","わかってくれてうれしい…！もっと聞かせて！"],
 };
-// メンバー固有→無ければ共通。{nick}はニックネームに置換。
+// 返事で呼ぶ名前：「名前／目的」の名前だけ。空なら「きみ」
+function callNick(){ return (state.callName!=null?state.callName:parseName(state.nickname).name)||"きみ"; }
+// メンバー固有→無ければ共通。{nick}は呼び名に置換。
 function vline(m, type){
   const pool = (m && m.v && m.v[type]) || DEFAULT_V[type] || DEFAULT_V.cont;
-  return pick(pool).replace(/\{nick\}/g, state.nickname||"きみ");
+  return pick(pool).replace(/\{nick\}/g, callNick());
 }
 
 function generateReply(text, m, a){
@@ -1704,9 +1702,9 @@ const PREP_SLIDES=[
   { title:"通話テスト", cmp:[{ic:"📶",mk:"〇",lb:"安定した通信",cls:"ok"},{ic:"📵",mk:"✕",lb:"不安定な通信",cls:"ng"}], h:"通信環境を確認",
     body:'ビデオ通話は電波の強い場所で。アンテナが少ない所は避けよう。', btn:"次へ" },
   { title:"通話テスト", cmp:[{ic:"🎧",mk:"〇",lb:"マイク付き",cls:"ok"},{ic:"🎧",mk:"✕",lb:"マイク無し",cls:"ng"}], h:"マイクを確認",
-    body:'音が聞こえにくい・雑音が乗ることがあるので、<b>マイク付きイヤホン</b>がおすすめ。無い場合は端末本体のマイクでもOK。', btn:"テストをする" },
-  { title:"通話テスト", kind:"selftest", h:"映像と音声の確認",
-    body:'ご自分の<b>映像と音声</b>が相手に伝わっているか確認しよう。問題なければ「OK」を押してね。', btn:"OK" },
+    body:'音が聞こえにくい・雑音が乗ることがあるので、<b>マイク付きイヤホン</b>がおすすめ。無い場合は端末本体のマイクでもOK。', btn:"次へ" },
+  { title:"通話テスト", hero:"🎙️", h:"映像と音声の確認",
+    body:'本番の前には、自分の<b>映像と音声</b>が相手に伝わるかを確かめておこう。<br><br>※この練習アプリでは、映像と音声のテストはしません。', btn:"次へ" },
   { title:"枚数確認", kind:"ticket", h:"この枚数で参加しますか？", btn:"この枚数で参加する" },
   { title:"カメラ設定", cam:true, h:"自分の顔を映す？",
     body:'本番は自分の顔も相手に映ります。オン/オフを選んでね（<b>端末内のみ・録画/送信なし</b>）。' },
@@ -1730,11 +1728,10 @@ function renderPrep(){
   if(s.cmp){ html+='<div class="prep-cmp">'+s.cmp.map(function(c){ return '<div><div class="ic">'+c.ic+'</div><div class="lb '+c.cls+'">'+c.mk+' '+c.lb+'</div></div>'; }).join("")+'</div>'; }
   if(s.h) html+='<div class="prep-h">'+s.h+'</div>';
   if(s.cam){ html+='<div class="prep-status off"><div class="ic">📷</div></div>'; }
-  if(s.kind==="selftest"){ html+='<div class="prep-chk"><div class="spinner"></div><div class="chkrow">🎙️ 音声 <span class="ok">OK</span></div><div class="chkrow">📷 映像 <span class="ok">OK</span></div></div>'; }
   if(s.kind==="ticket"){ var tk=state.ticket; html+='<div class="prep-bignum"><span class="pn">'+(tk?tk.count:0)+'</span><span class="pu">枚</span></div><div class="prep-p" style="text-align:center;">約'+(tk?talkSec(tk, state.diff):0)+'秒のトークです。</div>'; }
   if(s.kind==="camconfirm"){ var con=!!SETTINGS.cam; html+='<div class="prep-status '+(con?"on":"off")+'"><div class="ic">'+(con?"📸":"🚫")+'</div><div class="lb">カメラ：'+(con?"オン":"オフ")+'</div></div><div class="prep-p" style="text-align:center;">'+(con?'この映りで参加します。よろしいですか？':'カメラはオフのまま参加します。よろしいですか？')+'</div>'; }
   if(s.body) html+='<div class="prep-p">'+s.body+'</div>';
-  if(s.input){ html+='<input class="prep-input" id="prepNick" maxlength="12" placeholder="例）りょうま / 初参加です！" />'; }
+  if(s.input){ html+='<input class="prep-input" id="prepNick" maxlength="28" placeholder="例）そら ／ 初参加です" />'; }
   document.getElementById("prepBody").innerHTML=html;
   if(s.input){ document.getElementById("prepNick").value=state.nickname||""; }
   document.getElementById("prepDots").innerHTML=PREP_SLIDES.map(function(_,i){ return '<span class="prep-dot'+(i===prepI?" on":"")+'"></span>'; }).join("");
@@ -1908,7 +1905,7 @@ function bumpAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a
 // 沈黙（無言）対応：一定時間ユーザーが話さないとアイドルから話しかける（段階的にエスカレート）
 function vsilence(m, tier){
   const pool = (m && m.v && m.v.silence) || DEFAULT_V.silence;
-  return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, state.nickname||"きみ");
+  return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, callNick());
 }
 function checkIdle(){
   if(!state.running){ clearInterval(state.idleTimer); return; }
@@ -1985,9 +1982,11 @@ function showTyping(){
   const t=document.createElement("div"); t.className="typing"; t.innerHTML="<span></span><span></span><span></span><em>返事を待っています</em>";
   c.appendChild(t); c.scrollTop=c.scrollHeight; return t;
 }
-// 第一声・沈黙うめ（台本・固定ラグ）
+// 通信ラグの倍率を掛けた待ち時間（ミリ秒）
+function lagged(ms){ return Math.round(ms*(state.diff?state.diff.lagMul:1)); }
+// 第一声・沈黙うめ（台本）
 function idolSay(text, emotion, aff, mood, lag){
-  const lagMs=(lag!=null?lag:Math.round((900+Math.random()*1600)*(state.diff?state.diff.lagMul:1)));
+  const lagMs=lagged(lag!=null?lag:900+Math.random()*1600);
   const t=showTyping(), call=state.callId;
   setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood); }, lagMs);
 }
@@ -2012,8 +2011,8 @@ async function respond(text, a){
   const abuse=(a.category==="insult"||a.category==="physical");
   const t0=performance.now();
   if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai) r=ai; }   // AI思考の間だけタイマー停止（通信ラグは含む）
-  const el=performance.now()-t0;
-  if(el<800) await sleep(800-el+Math.random()*500);
+  const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
+  if(el<wait) await sleep(wait-el);
   t.remove();
   if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood);
 }

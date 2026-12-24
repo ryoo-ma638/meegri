@@ -39,3 +39,18 @@ test("変換を確定するEnterは送信に使わない", () => {
   assert.ok(isImeKey({ key: "Enter", keyCode: 229 }));
   assert.ok(!isImeKey({ key: "Enter", keyCode: 13 }));
 });
+
+test("固定の待ち時間にも通信ラグの倍率が掛かる", () => {
+  const { lagged, state, DIFFS } = loadApp(["lagged", "state", "DIFFS"]);
+  state.diff = DIFFS.find((d) => d.key === "hard");
+  assert.strictEqual(lagged(700), 1190);
+});
+
+test("台本の返事は「名前／目的」の名前だけを呼ぶ", () => {
+  const { vline, state } = loadApp(["vline", "state"]);
+  const m = { v: { romance: ["『{nick}』"] } };
+  state.nickname = "そら ／ ドラマの話に来たよ"; state.callName = "そら";
+  assert.strictEqual(vline(m, "romance"), "『そら』");
+  state.nickname = ""; state.callName = "";
+  assert.strictEqual(vline(m, "romance"), "『きみ』");
+});
