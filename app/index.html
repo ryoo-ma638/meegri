@@ -541,6 +541,40 @@
   @keyframes stampin{ from{ opacity:0; transform:translate(-50%,-50%) scale(1.9) rotate(-9deg);} to{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-4deg);} }
   .whiteout{ position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:#fff; color:#75636c; font-size:15px; font-weight:800; opacity:0; transition:opacity .55s; }
 
+  /* ============ お題とミーグリレポ ============ */
+  .q-mission{ width:100%; max-width:330px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.07); border-radius:14px; padding:11px 14px; text-align:left; font-size:13px; line-height:1.8; }
+  .q-mission:empty{ display:none; }
+  .q-mission b{ display:block; color:#ffd76b; font-size:13px; }
+  .q-mission span{ display:block; }
+  #screen-queue.counting .q-mission{ visibility:hidden; }
+  .mchip{ font-size:12px; font-weight:800; color:#fff; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
+  .mchip:empty{ display:none; }
+  .mchip.pop{ animation:mpop .9s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes mpop{ 0%{ transform:scale(1);} 35%{ transform:scale(1.45); background:#c47a00;} 100%{ transform:scale(1);} }
+  .repo{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); text-align:center; }
+  .repo-head{ display:flex; align-items:center; gap:11px; text-align:left; border-bottom:2px dashed #f0d3de; padding-bottom:11px; }
+  .repo-av{ flex:0 0 auto; width:66px; height:76px; border-radius:12px; overflow:hidden; background:color-mix(in srgb, var(--mc) 26%, #fff); }
+  .repo-av .art{ width:100%; height:100%; display:block; }
+  .repo-title{ flex:1; min-width:0; line-height:1.5; }
+  .repo-title b{ display:block; font-size:16px; }
+  .repo-title span{ font-size:12px; color:var(--muted); }
+  .repo .rank{ flex:0 0 auto; width:66px; height:66px; margin:0; border:4px double currentColor; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; animation:stamp .5s .35s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes stamp{ 0%{ opacity:0; transform:scale(2.4) rotate(14deg);} 100%{ opacity:1; transform:scale(1) rotate(-11deg);} }
+  .repo .total{ margin-top:8px; }
+  .repo-missions{ list-style:none; margin:10px 0 0; padding:0; text-align:left; }
+  .repo-missions li{ display:flex; gap:8px; align-items:center; font-size:13px; line-height:1.9; color:var(--muted); }
+  .repo-missions li::before{ content:""; flex:0 0 auto; width:17px; height:17px; border-radius:50%; border:2px solid #d9c6cf; }
+  .repo-missions li.done{ color:var(--ink); font-weight:800; }
+  .repo-missions li.done::before{ content:"✓"; border-color:#c22a62; background:#c22a62; color:#fff; font-size:11px; line-height:17px; text-align:center; }
+  .repo-log{ margin-top:10px; text-align:left; font-size:13px; line-height:1.65; border-top:2px dashed #f0d3de; padding-top:8px; }
+  .repo-log:empty{ display:none; }
+  .repo-log p{ display:flex; gap:8px; margin:0 0 4px; }
+  .repo-log p b{ flex:0 0 3.2em; font-size:12px; color:var(--brand-ink); padding-top:1px; }
+  .repo-log p.me b{ color:var(--muted); }
+  .repo-log summary, .repo-detail summary{ cursor:pointer; font-size:13px; font-weight:800; color:var(--brand-ink); padding:8px 0; }
+  .repo-detail{ margin-top:10px; text-align:left; }
+  .btn.repo-save{ width:100%; margin-top:10px; min-height:46px; }
+
   /* ============ DESIGN POLISH v2（HIG / Material3 / 8ptグリッド 反映）============ */
   :root{
     --fs-caption:13px; --fs-body:16px; --fs-title:20px; --fs-headline:26px; --fs-display:38px;
@@ -751,6 +785,7 @@
       <div class="q-big" id="qBig"></div>
       <div class="q-line" id="qLine" aria-hidden="true"></div>
       <div class="q-sub" id="qSub"></div>
+      <div class="q-mission" id="qMission"></div>
       <button class="btn ghost qcancel" id="queueCancel">やめる</button>
     </div>
   </section>
@@ -787,6 +822,7 @@
           <div class="moodwrap"><span>機嫌</span><div class="moodbar"><div id="moodfill"></div></div><span class="moodface" id="moodFace">😊</span></div>
           <div class="hypewrap"><span>🔥</span><div class="hypebar"><div id="hypefill"></div></div><span class="combo" id="comboLabel"></span></div>
           <div class="nick" id="talkNick"></div>
+          <div class="mchip" id="missionChip"></div>
           <div class="evbanner" id="evBanner" style="display:none"></div>
         </div>
         <div class="sidebtns">
@@ -810,16 +846,25 @@
 
   <!-- ============ RESULT ============ -->
   <section id="screen-result" class="screen">
-    <h1 class="logo" style="font-size:22px; margin-top:4px;">ミーグリ終了！</h1>
-    <div class="scorecard">
-      <div class="endingcard" id="endingCard"></div>
-      <div class="rank" id="rank">A</div>
+    <h1 class="logo" style="font-size:22px; margin-top:4px;">ミーグリレポ</h1>
+    <div class="repo" id="repo">
+      <div class="repo-head">
+        <div class="repo-av" id="repoAv"></div>
+        <div class="repo-title"><b id="repoName"></b><span id="repoMeta"></span></div>
+        <div class="rank" id="rank">A</div>
+      </div>
       <div class="total"><b id="totalScore">0</b> / 100点</div>
       <div id="bestLine"></div>
+      <ul class="repo-missions" id="repoMissions"></ul>
+      <div class="repo-log" id="repoLog"></div>
+      <button class="btn repo-save" id="saveRepo">レポを画像で保存</button>
+    </div>
+    <div class="scorecard">
+      <div class="endingcard" id="endingCard"></div>
       <div id="oshiLine"></div>
       <div class="idolfb" id="idolFb"></div>
       <div id="aiVerdict"></div>
-      <div class="items" id="items"></div>
+      <details class="repo-detail"><summary>くわしい採点を見る</summary><div class="items" id="items"></div></details>
       <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="margin-top:14px; display:none;"><span class="ctxt">📝 今回の会話を覚えてもらう</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
     </div>
     <div class="actions">
@@ -1516,7 +1561,7 @@ function detectIntent(s){
   if(/(おめでと|出演|ドラマ|映画|センター|選抜|卒業|誕生日|アンダー|表紙|主演|合格|受賞)/.test(s)) return "congrats";
   if(/(して|ください|くれない|呼んで|あだ名|釣って|応援|コメント|ピース|手振|ハート|お願い)/.test(s)) return "request";
   if(/(こんにち|はじめまして|やっほ|こんばん|おはよう|どうも|やあ|ちわ|ちは|ハロー|よろしく)/.test(s)) return "greet";
-  if(/(またね|また来る|また会|ありがとう|楽しかった|バイバイ|じゃあね)/.test(s)) return "bye";
+  if(/(またね|また来る|また[0-9０-９]+部|また会|ありがとう|楽しかった|バイバイ|ばいばい|じゃあね)/.test(s)) return "bye";
   if(/(\?|？|どう|好きな|最近|元気|何|なに|どこ|いつ|だれ|誰)/.test(s)) return "question";
   return "default";
 }
@@ -1664,7 +1709,7 @@ const EMOS=["normal","happy","shy","surprised","think","sad","annoyed","angry"];
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
 async function aiReply(text, m){
-  var favtxt={yui:"ダンス・スポーツ・ライブ",hinano:"本・映画・カフェ・猫",koharu:"スイーツ・お菓子・動物"}[m&&m.id]||"";
+  var favtxt=FAVTXT[m&&m.id]||"";
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
@@ -1817,6 +1862,8 @@ function startQueue(){
   showScreen("queue");
   const m=state.member;
   setQueueTicket();
+  state.missions=state.rehearsal?[]:pickMissions();
+  document.getElementById("qMission").innerHTML=state.missions.length ? "<b>今回のお題</b>"+state.missions.map(function(x){ return "<span>・"+x.text+"</span>"; }).join("") : "";
   const st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub"), line=document.getElementById("qLine");
   st.textContent="通信テスト中…"; big.className="q-big"; big.textContent=""; sub.textContent=""; line.innerHTML="";
   let pos = 6 + Math.floor(Math.random()*8);   // 待ち人数
@@ -1837,6 +1884,43 @@ function startQueue(){
     };
     tick();
   }, 1100);
+}
+// お題：通話の前に3つ出す。クリアすると推し度が上がる（点数の付け方は変えない）
+const FAVTXT={ yui:"ダンス・スポーツ・ライブ", hinano:"本・映画・カフェ・猫", koharu:"スイーツ・お菓子・動物" };
+function firstName(m){ return String(m.name).split(/\s+/).pop(); }
+const said=function(re){ return function(){ return state.userTexts.some(function(x){ return re.test(x); }); }; };
+const MISSIONS=[
+  { id:"talk",  core:true, text:function(m,t){ return t.exp+"往復以上おしゃべりする"; }, done:function(){ return state.exchanges>=state.ticket.exp; } },
+  { id:"bye",   core:true, text:function(){ return "最後に「またね」を伝える"; }, done:said(/(またね|また来|また会|また\d+部|ばいばい|バイバイ)/) },
+  { id:"fav",   text:function(m){ return "好きな話をする（"+FAVTXT[m.id]+"）"; }, done:function(){ return state.favHits>0; } },
+  { id:"combo", text:function(){ return "コンボ×2を出す"; }, done:function(){ return state.maxCombo>=2; } },
+  { id:"wear",  text:function(){ return "衣装か髪型をほめる"; }, done:said(/(衣装|髪|服|ヘア|リボン).*(かわい|可愛|似合|素敵|すてき|きれい|綺麗|いい)|(かわい|可愛|似合|素敵).*(衣装|髪|服|ヘア|リボン)/) },
+  { id:"pose",  text:function(){ return "ハートかピースをおねだりする"; }, done:said(/(ハート|ピース|手を振|手振)/) },
+  { id:"name",  text:function(m){ return "「"+firstName(m)+"」と名前で呼ぶ"; }, done:function(){ const n=firstName(state.member); return state.userTexts.some(function(x){ return x.indexOf(n)>=0; }); } },
+  { id:"mood",  end:true, text:function(){ return "機嫌80以上で終える"; }, done:function(){ return state.mood>=80; } }
+];
+function pickMissions(){
+  const m=state.member, t=state.ticket;
+  const shuffled=function(a){ return a.map(function(v){ return [Math.random(),v]; }).sort(function(x,y){ return x[0]-y[0]; }).map(function(x){ return x[1]; }); };
+  const core=shuffled(MISSIONS.filter(function(x){ return x.core; }))[0];
+  const rest=shuffled(MISSIONS.filter(function(x){ return !x.core; })).slice(0,2);
+  return [core].concat(rest).map(function(x){ return { id:x.id, text:x.text(m,t), end:!!x.end, check:x.done, done:false }; });
+}
+function updateMissionChip(){
+  const el=document.getElementById("missionChip"); if(!el) return;
+  const list=state.missions||[];
+  el.textContent=list.length ? "お題 "+list.filter(function(x){ return x.done; }).length+"/"+list.length : "";
+}
+function checkMissions(atEnd){
+  let got=false;
+  (state.missions||[]).forEach(function(x){
+    if(x.done || (x.end && !atEnd) || !x.check()) return;
+    x.done=true; got=true;
+    if(!atEnd) sysMsg("✓ お題クリア："+x.text);
+  });
+  updateMissionChip();
+  const el=document.getElementById("missionChip");
+  if(got && !atEnd && el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
 }
 // 待機中に出す参加券（誰と・何部・何秒か）
 function setQueueTicket(){
@@ -1929,7 +2013,7 @@ function startRehearsal(){
   var id=++state.queueId;
   showScreen("queue");
   var st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub");
-  setQueueTicket(); document.getElementById("qLine").innerHTML="";
+  setQueueTicket(); document.getElementById("qLine").innerHTML=""; document.getElementById("qMission").innerHTML="";
   st.textContent="本人確認中…"; big.className="q-big"; big.textContent="🪪"; sub.textContent="身分証を確認しています";
   setTimeout(function(){ if(id===state.queueId) startQueue(); }, 1600);
 }
@@ -1977,6 +2061,9 @@ function startTalk(){
   // 締めの「また○部来るね」（部に応じて変化）
   (function(){ var txt="また"+(state.bu||1)+"部来るね！"; var b=document.createElement("button"); b.className="chip"; b.textContent=txt; b.onclick=function(){ if(!state.running) return; submitText(txt); }; cc.appendChild(b); })();
 
+  state.log=[];
+  if(state.rehearsal) state.missions=[]; else { if(!state.missions || !state.missions.length) state.missions=pickMissions(); state.missions.forEach(function(x){ x.done=false; }); }
+  updateMissionChip();
   updateMoodMeter();
   updateHype();
   const eb=document.getElementById("evBanner");
@@ -1988,6 +2075,7 @@ function startTalk(){
   const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
   if(state.memory) sysMsg("🧠 "+m.name+"は前回の会話を覚えているみたい…");
   if(state.purpose) sysMsg("📝 今日は「"+state.purpose+"」をしに来た！");
+  if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
   if(!state.aiAllowed) sysMsg(SETTINGS.aiConsent===true ? "💬 本日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、今回は台本モードで進みます。" : "💬 台本モードで進みます（AI会話は設定でオンにできます）。");
   // アイドルの第一声（イベント日＞前回の続き＞通常）
   const openLine = (state.event && EVENT[state.event]) ? EVENT[state.event].open
@@ -2028,7 +2116,9 @@ function sysMsg(text){
   const d=document.createElement("div"); d.className="msg sys"; d.textContent=text;
   c.appendChild(d); c.scrollTop=c.scrollHeight;
 }
+function logLine(who, text){ (state.log||(state.log=[])).push({who:who, text:String(text)}); }
 function meMsg(text){
+  logLine("me", text);
   const c=document.getElementById("chat");
   const d=document.createElement("div"); d.className="msg me"; d.textContent=text;
   c.appendChild(d); c.scrollTop=c.scrollHeight;
@@ -2170,12 +2260,14 @@ function finishIdolReply(text, emotion, aff, mood){
   const hand=handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   const d=document.createElement("div"); d.className="msg idol"; d.textContent=text;
   c.appendChild(d); c.scrollTop=c.scrollHeight;
+  logLine("idol", text);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+22); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
   updateHype(); if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
   if(state.hype>=100){ state.hype=55; hypeBurst(); }
+  checkMissions(false);
   state.busy=false; state.lastActivityAt=performance.now();
   updateSendBtn();
 }
@@ -2303,6 +2395,7 @@ function endTalk(){
              : ((state.callName?state.callName+"、":"")+"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！");
     var c=document.getElementById("chat"); var d=document.createElement("div"); d.className="msg idol"; d.textContent=fare;
     c.appendChild(d); c.scrollTop=c.scrollHeight;
+    logLine("idol", fare);
     if(!tts.muted){ try{ tts.speak(fare,"happy"); }catch(e){} }
   }
   // 笑顔のまま少し“止めて”からホワイトアウト→結果
@@ -2370,6 +2463,7 @@ function showResult(){
   total=Math.max(0,Math.min(100,total));
   let rank = total>=90?"S":total>=76?"A":total>=62?"B":total>=45?"C":"D";
 
+  checkMissions(true);
   const rk=document.getElementById("rank"); rk.textContent=rank; rk.className="rank "+rank;
   document.getElementById("totalScore").textContent="0";
   // 自己ベスト（メンバー別・ローカル保存）
@@ -2386,7 +2480,7 @@ function showResult(){
     DEX[eid]=(DEX[eid]||0)+1; saveDex(DEX);
     var cn = (state.callName!=null)?state.callName:parseName(state.nickname).name;
     var prevTier=oshidoTier(getRel(mid, cn).oshido);
-    var oshiGain = Math.round(state.affection/14) + (rank==="S"?4:rank==="A"?2:rank==="B"?1:0) + Math.min(4,(state.loyaltyHits||0)*2) - (state.jealousyStrong?4:0) - (state.inappropriate>0?5:0);
+    var oshiGain = Math.round(state.affection/14) + (rank==="S"?4:rank==="A"?2:rank==="B"?1:0) + Math.min(4,(state.loyaltyHits||0)*2) - (state.jealousyStrong?4:0) - (state.inappropriate>0?5:0) + 2*(state.missions||[]).filter(function(x){ return x.done; }).length;
     relAddSession(mid, cn, oshiGain);
     var nt=oshidoTier(getRel(mid, cn).oshido), ol=document.getElementById("oshiLine");
     if(ol) ol.innerHTML='<div class="oshiline">💞 '+state.member.name+'の推し度　'+'❤️'.repeat(nt.hearts)+' <b>Lv.'+nt.lv+'</b>・'+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span>':'')+'</div>';
@@ -2433,6 +2527,7 @@ function showResult(){
     "暴言や物理接触は厳禁。会話はキャッチボール。長文の一方通行や辻褄の合わない発言は控えめに。"));
   document.getElementById("items").innerHTML=items.join("");
 
+  renderRepo(rank);
   showScreen("result");
   state.rememberOn=false; syncRememberToggle();
   var av=document.getElementById("aiVerdict"); if(av) av.innerHTML="";
@@ -2458,6 +2553,76 @@ function showResult(){
     countUp(document.getElementById("totalScore"), total, 900);
     if(rank==="S"||rank==="A") spawnConfetti();
   }
+}
+// ミーグリレポ：誰と何を話したかを1枚にまとめる
+function repoMeta(){
+  const t=state.ticket;
+  return new Date().toLocaleDateString("ja-JP")+"　"+(state.bu||1)+"部・"+t.label+(state.rehearsal?"・リハーサル":"");
+}
+function renderRepo(rank){
+  const m=state.member;
+  document.getElementById("repo").style.setProperty("--mc", m.color);
+  document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), m);
+  document.getElementById("repoName").textContent=m.name;
+  document.getElementById("repoMeta").textContent=repoMeta();
+  document.getElementById("repoMissions").innerHTML=(state.missions||[]).map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
+  const row=function(l){ return '<p class="'+l.who+'"><b>'+(l.who==="me"?"あなた":esc(firstName(m)))+'</b><span>'+esc(l.text)+'</span></p>'; };
+  const log=state.log||[], head=log.slice(0,6), rest=log.slice(6);
+  document.getElementById("repoLog").innerHTML=head.map(row).join("")+(rest.length?'<details><summary>続きを見る（あと'+rest.length+'件）</summary>'+rest.map(row).join("")+'</details>':"");
+}
+function wrapText(g, text, width){
+  const out=[]; let line="";
+  Array.from(String(text)).forEach(function(ch){
+    if(g.measureText(line+ch).width>width && line){ out.push(line); line=ch; } else line+=ch;
+  });
+  if(line) out.push(line);
+  return out;
+}
+// レポを画像にする。絵は画面と同じSVGを描き込む。端末の共有が使えれば共有、無ければ保存
+function saveRepoImage(){
+  const m=state.member; if(!m || !state.ticket) return;
+  const W=1080, F='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  const cv=document.createElement("canvas"), g=cv.getContext("2d");
+  cv.width=W; cv.height=10; g.font="34px "+F;
+  const lines=[];
+  (state.log||[]).slice(0,16).forEach(function(l){
+    wrapText(g, l.text, 720).forEach(function(tx,i){ lines.push({who:i?"":(l.who==="me"?"あなた":firstName(m)), me:l.who==="me", text:tx}); });
+  });
+  const missions=state.missions||[];
+  cv.height=540+24+missions.length*58+lines.length*52+130;
+  const H=cv.height, box=function(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const draw=function(img){
+    g.fillStyle=m.color; g.fillRect(0,0,W,H);
+    g.fillStyle="#fff"; box(40,40,W-80,H-80,40); g.fill();
+    g.fillStyle="#b83a68"; g.font="800 44px "+F; g.textBaseline="alphabetic"; g.fillText("ミーグリレポ", 90, 130);
+    g.fillStyle="#ffe3ec"; box(90,170,250,300,28); g.fill();
+    if(img) g.drawImage(img, 95, 176, 240, 300);
+    g.fillStyle="#3a2b33"; g.font="800 56px "+F; g.fillText(m.name, 380, 250);
+    g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305);
+    g.fillStyle="#c22a62"; g.font="900 130px "+F; g.fillText(document.getElementById("rank").textContent, 380, 450);
+    g.fillStyle="#3a2b33"; g.font="800 48px "+F; g.fillText(document.getElementById("totalScore").textContent+" / 100点", 520, 440);
+    let y=540;
+    missions.forEach(function(x){ g.fillStyle=x.done?"#c22a62":"#b7a5ad"; g.font="800 36px "+F; g.fillText((x.done?"✓ ":"・ ")+x.text, 100, y); y+=58; });
+    y+=24;
+    lines.forEach(function(l){
+      g.font="800 30px "+F; g.fillStyle=l.me?"#75636c":"#b83a68"; g.fillText(l.who, 100, y);
+      g.font="34px "+F; g.fillStyle="#3a2b33"; g.fillText(l.text, 260, y); y+=52;
+    });
+    g.fillStyle="#9b8791"; g.font="28px "+F; g.fillText("meegri（ミーグリ練習）・メンバーは架空の人物です", 90, H-72);
+    cv.toBlob(function(blob){
+      if(!blob){ toast("画像を作れませんでした"); return; }
+      const name="meegri-repo.png";
+      const file=(typeof File==="function") ? new File([blob], name, {type:"image/png"}) : null;
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(){}); return; }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      toast("レポの画像を保存しました");
+    }, "image/png");
+  };
+  const svg=renderFace("happy", m).replace('width="100%" height="100%"','width="480" height="600"');
+  const img=new Image();
+  img.onload=function(){ draw(img); }; img.onerror=function(){ draw(null); };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 // 自己ベスト：一言も話していない回と0点は数えない
 function beatsBest(score, prev){ return state.exchanges>0 && score>0 && (!prev || score>prev.score); }
@@ -2851,6 +3016,7 @@ function init(){
   document.getElementById("dexBackTop").onclick=()=>{ buildHome(); showScreen("home"); };
   document.getElementById("toDex").onclick=()=>{ renderDex(); showScreen("dex"); };
   document.getElementById("shareBtn").onclick=shareResult;
+  document.getElementById("saveRepo").onclick=saveRepoImage;
   document.getElementById("setClose").onclick=closeSettings;
   document.getElementById("setX").onclick=closeSettings;
   document.getElementById("homeHelp").onclick=openTut;
