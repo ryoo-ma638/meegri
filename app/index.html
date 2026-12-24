@@ -462,6 +462,7 @@
   #screen-talk.rehearsal .hypewrap{ visibility:hidden; }
   .rehbadge{ display:inline-block; background:#e4f7ef; color:#2bb189; font-size:11px; font-weight:800; padding:5px 12px; border-radius:20px; margin-bottom:8px; }
 
+  .aitext{ font-size:13px; line-height:1.85; margin:0 0 12px; text-align:left; }
   /* 抜ける道と返事待ち */
   .leavebtn{ flex:0 0 auto; min-height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.45); background:transparent; color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .leavebtn.armed{ background:#c22a62; border-color:#c22a62; }
@@ -617,7 +618,7 @@
       <button class="iconbtn" id="homeSettings" title="設定">⚙️</button>
     </div>
     <h1 class="logo">meegri<small>ミーグリ練習シミュレーター</small></h1>
-    <p class="lead">推しとのミーグリを、本番そっくりに練習。<br>緊張・ラグ・時間切れまでリアルに。</p>
+    <p class="lead">推しとのミーグリ（1対1のオンライン通話）を練習。<br>短い持ち時間・通信ラグ・時間切れを体験できます。</p>
 
     <!-- ① 相手をえらぶ -->
     <div class="hcard">
@@ -755,7 +756,7 @@
       <button class="btn ghost" id="toDex">📔 図鑑</button>
       <button class="btn ghost" id="shareBtn">📤 シェア</button>
     </div>
-    <p class="note">採点・アドバイスは実際のミーグリ攻略に基づいています。</p>
+    <p class="note">点数とアドバイスは、このアプリ独自の基準です。</p>
   </section>
 
   <!-- ============ DEX（エンディング図鑑）============ -->
@@ -778,6 +779,8 @@
       <div class="diffs" id="setRate"></div>
       <div class="label">効果音</div>
       <div class="diffs" id="setSfx"></div>
+      <div class="label">AI会話（Googleへ送信）</div>
+      <button class="camtoggle" id="aiToggle" role="switch" aria-checked="false"><span class="ctxt">AI会話を使う（18歳以上）</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <div class="label">AI会話の残り（今日）</div>
       <div id="setAiRemain" style="font-size:13px; color:var(--muted); padding:2px 2px 0;"></div>
       <div id="ownerArea" style="margin-top:8px;"></div>
@@ -791,6 +794,17 @@
         <div class="actions" style="margin-top:0;"><button class="btn ghost" id="resetCancel">やめる</button><button class="btn" id="resetYes" style="background:linear-gradient(180deg,#ff7a7a,#e7595b);">はい、消す</button></div>
       </div>
       <button class="btn" id="setClose" style="margin-top:18px;">閉じる</button>
+    </div>
+  </div>
+
+  <!-- ============ AI会話の前の確認 ============ -->
+  <div id="aiModal" class="modal" style="display:none">
+    <div class="modalbox">
+      <h2 class="modalh">AI会話を使いますか？</h2>
+      <p class="aitext">AI会話では、入力した言葉、呼ばれたい名前、覚えてもらった前回の会話が、Googleの生成AI「Gemini」へ送られます。送った内容は、Googleがサービスの改善に使ったり、人が読んだりすることがあります。本名・住所・連絡先などは書かないでください。</p>
+      <p class="aitext"><b>AI会話を使えるのは18歳以上の方だけです。</b></p>
+      <button class="btn" id="aiYes">18歳以上です。同意してAI会話を使う</button>
+      <button class="btn ghost" id="aiNo" style="margin-top:10px;">AIを使わず、台本で遊ぶ</button>
     </div>
   </div>
 
@@ -1648,7 +1662,17 @@ function validateHome(){
 /* ============================================================
    8. QUEUE 演出
    ============================================================ */
+// AI会話を使うかは、最初の通話の前に一度だけ聞く。同意するまでは台本モード
+function openAiAsk(next){
+  const box=document.getElementById("aiModal");
+  const choose=function(ok){ SETTINGS.aiConsent=ok; saveSettings(); box.style.display="none"; next(); };
+  document.getElementById("aiYes").onclick=function(){ choose(true); };
+  document.getElementById("aiNo").onclick=function(){ choose(false); };
+  box.style.display="flex";
+}
+function aiAllowedNow(){ return SETTINGS.aiConsent===true && aiCanUse(); }
 function startQueue(){
+  if(SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startQueue); return; }
   audio(); // ユーザー操作で AudioContext 起動
   const id=++state.queueId;
   showScreen("queue");
@@ -1775,7 +1799,7 @@ function startTalk(){
   state.memory = mem ? mem.lines : null;
   state.useMemory = !!state.memory;
   // AI利用のレート制限：このセッションでAIを使えるか（オーナーは無制限／超過は台本モードへ自動切替）
-  state.aiAllowed = aiCanUse();
+  state.aiAllowed = aiAllowedNow();
   if(state.aiAllowed && !isOwner()) aiConsume();
   state.durationMs = talkSec(t, state.diff)*1000;
   state.endAt = performance.now() + state.durationMs;
@@ -1810,7 +1834,7 @@ function startTalk(){
   sysMsg(state.rehearsal?"💡 本番リハーサル：時間・コンボは表示されません。最後まで集中して話そう！":"💡 持ち時間内に話しかけよう（下の鉄板フレーズのタップでもOK）");
   if(state.memory) sysMsg("🧠 "+m.name+"は前回の会話を覚えているみたい…");
   if(state.purpose) sysMsg("📝 今日は「"+state.purpose+"」をしに来た！");
-  if(!state.aiAllowed) sysMsg("💬 本日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、今回は台本モードで進みます。");
+  if(!state.aiAllowed) sysMsg(SETTINGS.aiConsent===true ? "💬 本日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、今回は台本モードで進みます。" : "💬 台本モードで進みます（AI会話は設定でオンにできます）。");
   // アイドルの第一声（イベント日＞前回の続き＞通常）
   const openLine = (state.event && EVENT[state.event]) ? EVENT[state.event].open
                   : state.memory ? ((state.callName?state.callName+"、":"")+"おかえり！また会いに来てくれたんだね、うれしい〜！")
@@ -2287,6 +2311,9 @@ function openSettings(){
     const d=document.createElement("div"); d.className="diff"+(SETTINGS.sfx===p[1]?" sel":""); d.textContent=p[0];
     d.onclick=function(){ SETTINGS.sfx=p[1]; saveSettings(); openSettings(); }; sc.appendChild(d);
   });
+  var ai=document.getElementById("aiToggle");
+  if(ai){ var aon=SETTINGS.aiConsent===true; ai.classList.toggle("on",aon); ai.setAttribute("aria-checked",aon?"true":"false");
+    ai.onclick=function(){ if(SETTINGS.aiConsent===true){ SETTINGS.aiConsent=false; saveSettings(); openSettings(); } else { openAiAsk(openSettings); } }; }
   var ar=document.getElementById("setAiRemain");
   if(ar){ ar.textContent = isOwner() ? "オーナーモード：無制限 ✨" : ("あと "+aiRemaining()+" / "+AI_DAILY_LIMIT+" 回（毎日リセット・超過で台本モード）"); }
   var oa=document.getElementById("ownerArea");
@@ -2344,7 +2371,7 @@ function openSettings(){
 function closeSettings(){ document.getElementById("setModal").style.display="none"; }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {ico:"🎤", t:"ミーグリって？", b:"推しのアイドルと1対1で話せる、短い特別な時間。このアプリで本番そっくりに練習できるよ！"},
+  {ico:"🎤", t:"ミーグリって？", b:"推しのアイドルと1対1で話せる、短い特別な時間。このアプリで、短い持ち時間で話す練習ができるよ！"},
   {ico:"⏱️", t:"話しかけよう", b:"持ち時間内に、下の入力欄で話しかけよう。『鉄板フレーズ』をタップでもOK。時間は短いから、手短にね！"},
   {ico:"💖", t:"機嫌に気をつけて", b:"褒めたり、推しの好きな話題を当てると好感度＆機嫌がUP♪ 同じ話の繰り返し・失礼・一方的・無言は機嫌が下がるよ。"},
   {ico:"📔", t:"エンディングを集めよう", b:"終わり方しだいで結果（エンディング）が変化。いろんな終わり方を図鑑にコンプリートしよう！"},
