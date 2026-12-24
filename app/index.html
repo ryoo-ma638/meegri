@@ -875,6 +875,8 @@ const MEMBERS = [
 // 参加枚数は自分で選べる（1枚＝約10秒）
 const TK_MIN=1, TK_MAX=20;
 function makeTicket(n){ n=Math.max(TK_MIN,Math.min(TK_MAX,n||1)); return { count:n, n:n, label:n+"枚", sub:"約"+(n*10)+"秒", sec:n*10, exp:n }; }
+// 実際の持ち時間（秒）＝枚数の秒数×難易度の倍率
+function talkSec(ticket, diff){ return Math.round(ticket.sec*(diff?diff.secMul:1)); }
 function diffLagLabel(l){ return l<0.8?"弱":(l<1.2?"標準":(l<1.6?"強め":"強")); }
 function renderDiffParams(df){
   var el=document.getElementById("diffParams"); if(!el||!df) return;
@@ -1561,7 +1563,7 @@ function buildHome(){
     state.ticketCount=Math.max(TK_MIN,Math.min(TK_MAX,state.ticketCount||1));
     state.ticket=makeTicket(state.ticketCount);
     if(document.activeElement!==tkInp) tkInp.value=state.ticketCount;
-    document.getElementById("tkSec").textContent="約"+state.ticket.sec+"秒";
+    showTalkSec();
     document.getElementById("tkMinus").disabled=(state.ticketCount<=TK_MIN);
     document.getElementById("tkPlus").disabled=(state.ticketCount>=TK_MAX);
   };
@@ -1600,6 +1602,7 @@ function buildHome(){
   function lagWord(l){ return l<0.8?"弱":(l<1.2?"標準":(l<1.6?"強め":"強")); }
   function markDiffSel(){ document.querySelectorAll("#diffs .diff").forEach(function(c){ c.classList.toggle("sel", c.dataset.key===state.diff.key); }); }
   function syncSliders(){
+    showTalkSec();
     slSec.value=state.diff.secMul; slLag.value=state.diff.lagMul; slIdle.value=(state.diff.idle/1000);
     document.getElementById("slSecVal").textContent="×"+Number(state.diff.secMul).toFixed(1);
     document.getElementById("slLagVal").textContent=lagWord(state.diff.lagMul);
@@ -1624,6 +1627,9 @@ function buildHome(){
   updateMemRow();
   updateNameReuse();
   validateHome(); // 初期は未選択なのでボタンを無効化（選択前クリックでの異常を防ぐ）
+}
+function showTalkSec(){
+  if(state.ticket) document.getElementById("tkSec").textContent="約"+talkSec(state.ticket, state.diff)+"秒";
 }
 function validateHome(){
   state.nickname=document.getElementById("nickname").value.trim();
@@ -1705,7 +1711,7 @@ function renderPrep(){
   if(s.h) html+='<div class="prep-h">'+s.h+'</div>';
   if(s.cam){ html+='<div class="prep-status off"><div class="ic">📷</div></div>'; }
   if(s.kind==="selftest"){ html+='<div class="prep-chk"><div class="spinner"></div><div class="chkrow">🎙️ 音声 <span class="ok">OK</span></div><div class="chkrow">📷 映像 <span class="ok">OK</span></div></div>'; }
-  if(s.kind==="ticket"){ var tk=state.ticket; html+='<div class="prep-bignum"><span class="pn">'+(tk?tk.count:0)+'</span><span class="pu">枚</span></div><div class="prep-p" style="text-align:center;">約'+(tk?tk.sec:0)+'秒のトークです。</div>'; }
+  if(s.kind==="ticket"){ var tk=state.ticket; html+='<div class="prep-bignum"><span class="pn">'+(tk?tk.count:0)+'</span><span class="pu">枚</span></div><div class="prep-p" style="text-align:center;">約'+(tk?talkSec(tk, state.diff):0)+'秒のトークです。</div>'; }
   if(s.kind==="camconfirm"){ var con=!!SETTINGS.cam; html+='<div class="prep-status '+(con?"on":"off")+'"><div class="ic">'+(con?"📸":"🚫")+'</div><div class="lb">カメラ：'+(con?"オン":"オフ")+'</div></div><div class="prep-p" style="text-align:center;">'+(con?'この映りで参加します。よろしいですか？':'カメラはオフのまま参加します。よろしいですか？')+'</div>'; }
   if(s.body) html+='<div class="prep-p">'+s.body+'</div>';
   if(s.input){ html+='<input class="prep-input" id="prepNick" maxlength="12" placeholder="例）りょうま / 初参加です！" />'; }
@@ -1751,7 +1757,7 @@ function startTalk(){
   // AI利用のレート制限：このセッションでAIを使えるか（オーナーは無制限／超過は台本モードへ自動切替）
   state.aiAllowed = aiCanUse();
   if(state.aiAllowed && !isOwner()) aiConsume();
-  state.durationMs = Math.round(t.sec*1000*(state.diff?state.diff.secMul:1));
+  state.durationMs = talkSec(t, state.diff)*1000;
   state.endAt = performance.now() + state.durationMs;
   state.lastSendAt = performance.now();
 
@@ -1780,7 +1786,7 @@ function startTalk(){
   if(eb){ if(state.event && EVENT[state.event]){ eb.textContent=EVENT[state.event].label; eb.style.display="block"; } else { eb.style.display="none"; } }
   document.getElementById("screen-talk").classList.toggle("rehearsal", !!state.rehearsal);
   showScreen("talk");
-  sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+t.sec+"秒）"));
+  sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+talkSec(t, state.diff)+"秒）"));
   sysMsg(state.rehearsal?"💡 本番リハーサル：時間・コンボは表示されません。最後まで集中して話そう！":"💡 持ち時間内に話しかけよう（下の鉄板フレーズのタップでもOK）");
   if(state.memory) sysMsg("🧠 "+m.name+"は前回の会話を覚えているみたい…");
   if(state.purpose) sysMsg("📝 今日は「"+state.purpose+"」をしに来た！");
@@ -2057,15 +2063,15 @@ function dexCount(){ return ENDINGS.filter(e=>DEX[e.id]).length; }
 function decideEnding(total, rank){
   const s=state;
   const clean = (s.inappropriate+s.boundary+s.repeats+s.contradictions+s.incoherent+s.oneSidedCount)===0 && !s.cutoff && s.silenceFills===0;
+  if(s.inappropriate>0) return "creep";         // 暴言と無言は、記念日より先に見る
+  if(s.exchanges===0) return "blank";
   if(s.event==="birthday") return "birthday";
   if(s.event==="xmas") return "xmas";
   if(total>=94 && clean && s.affection>=95) return "perfect";
   if(s.mood>=88 && s.affection>=82 && !s.cutoff && rank!=="D" && s.inappropriate===0) return "godtier";
-  if(s.inappropriate>0) return "creep";
   if(s.incoherent>=2) return "nazo";
   if(s.oneSidedCount>=2) return "oneway";
   if(s.mood<35) return "salt";
-  if(s.exchanges===0) return "blank";
   if(s.cutoff && s.crammed>=2) return "fastmaki";
   if(s.cutoff) return "maki";
   if(s.jealousyStrong && s.mood<62) return "caught";
@@ -2105,11 +2111,11 @@ function showResult(){
   document.getElementById("totalScore").textContent="0";
   // 自己ベスト（メンバー別・ローカル保存）
   const save = SETTINGS.saveRecords!==false;   // 「記録を残す」設定（OFF＝練習モード・保存しない）
-  const mid=state.member.id, prevBest=BEST[mid], isNewBest=!prevBest||total>prevBest.score;
+  const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest);
   if(isNewBest && save){ BEST[mid]={score:total, rank:rank}; saveBest(BEST); }
   const bl=document.getElementById("bestLine");
   if(bl) bl.innerHTML = !save ? '<div class="bestline">📝 このセッションは記録していません（練習モード）</div>'
-    : (isNewBest ? '<span class="newbest">🎉 自己ベスト更新！</span>' : '<div class="bestline">自己ベスト：'+(prevBest?prevBest.rank+'・'+prevBest.score+'点':'—')+'</div>');
+    : bestHtml(isNewBest, prevBest);
   // エンディング判定＋図鑑記録（保存ONのときだけ図鑑に追加）
   const eid=decideEnding(total, rank), ed=ENDING_MAP[eid]; state.lastEnding=eid;
   const wasNew = save && !DEX[eid];
@@ -2179,14 +2185,22 @@ function showResult(){
       countUp(document.getElementById("totalScore"), asc, 900);
       if(ev.comment) document.getElementById("idolFb").textContent="💬 "+state.member.name+"："+ev.comment;
       if(av) av.innerHTML='<div class="aiv"><b>🤖 AI講評</b><p>👍 '+esc(ev.good)+'</p><p>📈 '+esc(ev.advice)+'</p></div>';
-      if(save){ var wasNew=!prevBest||asc>prevBest.score; BEST[mid]=wasNew?{score:asc,rank:ar}:prevBest; saveBest(BEST);
-        var bl2=document.getElementById("bestLine"); if(bl2) bl2.innerHTML=wasNew?'<span class="newbest">🎉 自己ベスト更新！</span>':'<div class="bestline">自己ベスト：'+(prevBest?prevBest.rank+'・'+prevBest.score+'点':'—')+'</div>'; }
+      if(save){ var wasNew=beatsBest(asc, prevBest);
+        if(wasNew) BEST[mid]={score:asc,rank:ar}; else if(prevBest) BEST[mid]=prevBest; else delete BEST[mid];
+        saveBest(BEST);
+        var bl2=document.getElementById("bestLine"); if(bl2) bl2.innerHTML=bestHtml(wasNew, prevBest); }
       if(ar==="S"||ar==="A") spawnConfetti();
     });
   } else {
     countUp(document.getElementById("totalScore"), total, 900);
     if(rank==="S"||rank==="A") spawnConfetti();
   }
+}
+// 自己ベスト：一言も話していない回と0点は数えない
+function beatsBest(score, prev){ return state.exchanges>0 && score>0 && (!prev || score>prev.score); }
+function bestHtml(isNew, prev){
+  if(isNew) return '<span class="newbest">🎉 自己ベスト更新！</span>';
+  return '<div class="bestline">自己ベスト：'+(prev?prev.rank+'・'+prev.score+'点':'まだありません')+'</div>';
 }
 function evalItem(good, ok, title, value, tip){
   const mk = good?'<span class="mk ok">◎</span>':(ok?'<span class="mk warn">○</span>':'<span class="mk bad">△</span>');
