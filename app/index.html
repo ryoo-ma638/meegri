@@ -1920,7 +1920,7 @@ const MISSIONS=[
   { id:"fav",   text:function(m){ return "好きな話をする（"+FAVTXT[m.id]+"）"; }, done:function(){ return state.favHits>0; } },
   { id:"combo", text:function(){ return "コンボ×2を出す"; }, done:function(){ return state.maxCombo>=2; } },
   { id:"wear",  text:function(){ return "衣装か髪型をほめる"; }, done:said(/(衣装|髪|服|ヘア|リボン).*(かわい|可愛|似合|素敵|すてき|きれい|綺麗|いい)|(かわい|可愛|似合|素敵).*(衣装|髪|服|ヘア|リボン)/) },
-  { id:"pose",  text:function(){ return "ハートかピースをおねだりする"; }, done:said(/(ハート|ピース|手を振|手振)/) },
+  { id:"pose",  text:function(){ return "ハート・ピース・手ぶりをおねだりする"; }, done:said(/(ハート|ピース|手を振|手振)/) },
   { id:"name",  text:function(m){ return "「"+firstName(m)+"」と名前で呼ぶ"; }, done:function(){ const n=firstName(state.member); return state.userTexts.some(function(x){ return x.indexOf(n)>=0; }); } },
   { id:"mood",  end:true, text:function(){ return "機嫌80以上で終える"; }, done:function(){ return state.mood>=80; } }
 ];
