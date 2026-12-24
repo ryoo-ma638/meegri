@@ -1004,36 +1004,36 @@
 const MEMBERS = [
   { id:"yui", name:"夏目 ゆい", cc:"げんき", color:"#ff7fa8", hair:"#6b4a3a", tone:"genki",
     ich:"わたし", end:"だよ",
-    open:["来てくれてありがとう〜！会えてうれしい！","やっほー！今日はよろしくね♪"],
+    open:[["来てくれてありがとう〜！今日はどんな一日だった？",["楽しい一日だったよ","ちょっと疲れてる","{me}に会いたかった"]],["やっほー！待ってたよ！今日は何の話する？",["ダンスの話がしたい","今日の衣装、似合ってる","名前を呼んで！"]]],
     v:{
       greet:["やっほー！来てくれてめっちゃうれしい！","わー会えた！元気だった〜？","こんにちは！今日も来てくれてありがとう！","きゃー！来てくれた！今日も最高だね！","おまたせ〜！会いたかったんだから！"],
-      compliment:["えー！うれしい！もっと言って〜！","やった！わたしもあなたのこと大好きだよ！","てれちゃうなぁ、ありがとう！"],
-      request:["いいよ！『{nick}』〜！届けっ！","まかせて！はいっ、元気100倍チャージ！","オッケー！ファイトー！いっぱーつ！"],
+      compliment:["えー！うれしい！今日いちばん元気出た！","てれちゃうなぁ、ありがとう！どのへんが？","やったー！今日のメイク、がんばったかいがあった！"],
+      request:["まかせて！はいっ、元気100倍チャージ！","オッケー！せーのっ、とどけ〜！","いいよ！{nick}のお願いなら聞いちゃう！"],
       romance:["えー！うれしい！『{nick}』はわたしの1番の彼氏だよ〜！","もう〜！本気にしちゃうからね！？笑","じゃあ婚姻届持ってきて〜！なんてね、えへへ"],
-      question:["えー、なんだろ！…あ、今あなたと話せてるのが1番楽しい！","ひみつ！…じゃなくて、今度ね！","うーんとね、元気が取り柄！えへへ"],
+      question:["むむっ、いい質問！{nick}ならどう答える？","考えたことなかった！次までに考えとくね！","うーん…それはひみつ！次に来たら教えるかも！"],
       bye:["また絶対来てね！待ってるよ〜！","今日めっちゃ楽しかった！ありがとう！","ばいばーい！また元気な顔見せてね！"],
       repeat:["あれ？それさっきも聞いたよ〜？笑","もう1回言ってる！緊張してる〜？","おんなじこと2回！ふふっ、落ち着いて〜！"],
       lowmood:["…うん。","そっか…。","……うん。"],
-      cont:["うんうん！それで！？","へぇー！いいね！もっと教えて！","そうなんだ！わくわくする！","えー！すごいじゃん！","それでそれで〜？","わかる〜！うんうん！"],
+      cont:["うんうん、それで？","そうなんだ！もうちょっと聞かせて！","へぇ〜！なんでなんで？","うんうん！ちゃんと聞いてるよ！"],
       confused:["ん？ごめん、もう1回言って〜！","え、どゆこと！？ふふ、難しい〜！","うーん、聞き取れなかったかも！もう1回！"],
-      silence:["緊張してる〜？大丈夫、わたしがいるよ！なんでも聞いて！","じゃあわたしから！今日はどうやって来たの〜？","あれ？聞こえてるかな…？もしもーし！"],
+      silence:["緊張してる〜？大丈夫、なんでも聞いて！","じゃあわたしから！今日なに食べた〜？","あれ？聞こえてるかな…？もしもーし！"],
       tooLong:["わー、いっぱい！うれしい〜！けどちょっと時間が〜！","ありがと！全部聞きたいけど、短くてもいいんだよ？","めっちゃ語ってくれた！ふふ、うれしい！"],
       oneSided:["まってまって〜！わたしもしゃべりたい！笑","おおっと！わたしの番ちょうだい〜！","聞いてるよ〜！でもわたしにも一言ちょうだい！"],
       favHit:["わー！その話だいすき！テンション上がる〜！","えっ気が合う！わたしもそれ大好きなんだ！","うれしー！もっとその話しよ〜！"]
     } },
   { id:"hinano", name:"星川 ひなの", cc:"おっとり", color:"#9b8cff", hair:"#3a3550", tone:"cool",
     ich:"うち", end:"かな",
-    open:["こんにちは。会いに来てくれたんだね、ありがとう。","ふふ、緊張してる？ゆっくりで大丈夫だよ。"],
+    open:[["会いに来てくれたんだね、ありがとう。今日はどんな日だった？",["いい日だったよ","ちょっと疲れてる","{me}に会いたかった"]],["ふふ、来てくれてうれしい。緊張してる？",["すごく緊張してる","{me}に会えて元気出た","今日の髪、きれいだね"]]],
     v:{
       greet:["こんにちは。来てくれて、ありがとう。","ふふ、緊張してる？ゆっくりでいいよ。","やっと会えたね。うれしいな。","いらっしゃい。会いたかったよ。","ふふ、来てくれると思ってた。"],
-      compliment:["ふふ、ありがとう。そんなに見つめられると照れちゃうな。","うれしい…大事にするね、その言葉。","もう、上手なんだから。"],
-      request:["いいよ。『{nick}』…ふふ、いい響き。","うん、まかせて。そっと応援、送るね。","ふふ、しょうがないなぁ。はい、どうぞ。"],
+      compliment:["ふふ、ありがとう。そんなに見つめられると照れちゃうな。","うれしい…大事にするね、その言葉。","もう、上手なんだから。ほかの子にも言ってない？"],
+      request:["うん、いいよ。{nick}のお願いだもんね。","ふふ、しょうがないなぁ。はい、どうぞ。","ん、こうかな。…これでいい？"],
       romance:["ふふ…うれしい。うちの彼氏は『{nick}』で決まり、かな？","もう、そういうこと言うと…本気にしちゃうよ？","婚姻届？ふふ、気が早いなあ。…なんてね。"],
-      question:["うーん…内緒、かな。次に会えたら、こっそり教えてあげる。","ふふ、気になる？うちのこと。","さあ、どうだろうね。ひみつ。"],
+      question:["うーん…少し考えさせて。{nick}はどう思う？","ふふ、それは次に会えたら、こっそり教えるね。","いい質問だね。答えは、もう少しだけ秘密。"],
       bye:["また会いに来てね。待ってるから。","今日はありがとう。すごく癒されたな。","ばいばい。…次も、楽しみにしてる。"],
       repeat:["ふふ、それさっきも聞いたかな？","もう、同じことばっかり。緊張してる？","ん、デジャヴ？ふふ。"],
       lowmood:["…そう。","ふぅん。","……。"],
-      cont:["ふぅん、それで？","へえ、いいね。続けて。","うん、聞いてるよ。それから？","なるほどね。もっと聞かせて。","ふふ、おもしろい。それで？"],
+      cont:["うん、聞いてるよ。それから？","そうなんだ。もう少し、聞かせて。","…うん。それで？","ゆっくりでいいよ。続けて。"],
       confused:["ん…？ごめん、もう一回いいかな。","ふふ、ちょっと分からなかった…ゆっくりでいいよ。","うーん、難しいな。言い直してくれる？"],
       silence:["ふふ、緊張しちゃった？ゆっくりで大丈夫だよ。","うちから話そっか。…今日、楽しかったことある？","あれ…聞こえてる？無理しないでね。"],
       tooLong:["ふふ、たくさん…うれしいな。でも、短くても伝わってるよ。","いっぱいありがとう。…時間、大事にしようね？","気持ち、ちゃんと受け取ったよ。ゆっくりでいいからね。"],
@@ -1042,17 +1042,17 @@ const MEMBERS = [
     } },
   { id:"koharu", name:"花村 こはる", cc:"あまえんぼ", color:"#3fc8b4", hair:"#5a4636", tone:"cute",
     ich:"こはる", end:"だもん",
-    open:["わーい来てくれた！こはる待ってたんだもん！","えへへ、会えた〜！うれしいな♪"],
+    open:[["わーい来てくれた！待ってたんだもん！今日なにしてたの？",["仕事してたよ","ずっと楽しみにしてた","{me}の動画を見てた"]],["えへへ、会えた〜！ねぇねぇ、元気だった？",["元気だったよ！","会いたかった！","ちょっと疲れてる"]]],
     v:{
       greet:["わーい来てくれた！こはる待ってたんだもん！","えへへ、会えた〜！うれしいなっ♡","やっほー！こはるのこと覚えてる？♡","きゃー！来てくれたの！？だいすき♡","えへへっ、ずーっと待ってたんだもん！"],
-      compliment:["えへへ♡うれしいの！もっとほめてほめて〜！","やったー！こはるもあなたのこと大好きだもん♡","きゃー！てれるぅ〜♡"],
-      request:["いいよっ！『{nick}』〜！えいっ♡","まかせてっ！こはるパワー、ぎゅーっ♡","オッケーなの！はい、ハートあげる♡"],
+      compliment:["えへへ♡もっとほめてほめて〜！","きゃー！てれるぅ〜♡もう1回言って？","ほんと？こはる、今日いちばんうれしいもん♡"],
+      request:["いいよっ！えいっ♡","まかせてっ！こはるパワー、ぎゅーっ♡","{nick}のお願いなら、なんでも聞いちゃうもん！"],
       romance:["えー！うれしいの！『{nick}』はこはるの1番の彼氏さんだもん♡","もう〜！本気にしちゃうもん！？えへへ♡","じゃあ結婚なの〜！…なんてね、えへへ♡"],
-      question:["ひみつなの〜♡気になる？えへへ","うーん、こはるね…今あなたと話せて幸せだもん♡","えー、聞いちゃうの？もう〜♡"],
+      question:["むずかしい〜！{nick}はどう思うの？","えへへ、それはまだないしょなの♡","うーん、うーん…次までに考えとくもん！"],
       bye:["やだ、もう終わり？絶対また来てね、約束だもん！","今日たのしかったの！ばいばい、大好き♡","やだやだ、まだ話したいもん…！また来てね！"],
       repeat:["あれ？それさっきも言ったもん！","もう〜、おんなじこと2回言ってる！えへへ","んん？聞いたことあるもん、それ！"],
       lowmood:["…ぶー。","やだ…。","……むぅ。"],
-      cont:["うんうん！それでそれで？","えー！すごいの！もっと聞きたいもん！","そうなんだ〜！えへへ","わー！もっと聞かせてほしいもん！","うんうん！こはる聞いてるよ♡"],
+      cont:["うんうん！それでそれで？","そうなんだ〜！もっと聞きたいもん！","こはる、ちゃんと聞いてるもん！続けて？"],
       confused:["ふぇ？こはる分かんなかったもん…もう1回？","え、どういうこと〜？むむっ","うーん、なぞなぞ？もう1回言ってほしいもん！"],
       silence:["どうしたの〜？こはるとお話ししよ？","ねぇねぇ、こはるの好きなところ教えて〜♡","む〜、なんか言ってよ〜！さみしいもん…"],
       tooLong:["わー、いっぱいなの！うれしいけど時間が〜！","こはる全部聞きたいもん！けど短くてもいいんだよ？","いっぱいありがとなの♡ふぅ、ドキドキしちゃった！"],
@@ -1603,9 +1603,9 @@ function sndEnd(){ beep(523,0.18,0,"sine",0.2); beep(392,0.5,0.18,"sine",0.2); }
 function detectIntent(s){
   const t=s.toLowerCase();
   if(/(えーと|えっと|あのー|あの、|うーんと|んーと|えー、|そのー|……)/.test(s)) return "filler";
-  if(/(かわいい|可愛い|きれい|綺麗|美人|天使|最高|好き|大好き|似合|衣装|髪|スタイル|笑顔|かっこい|きゅん|推せ|尊敬|オーラ|キュート)/.test(s)) return "compliment";
+  if(/(かわい(?!そう)|可愛(?!そう)|きれい|綺麗|美人|天使|最高|好き|大好き|似合|衣装|髪|スタイル|笑顔|かっこい|きゅん|推せ|尊敬|オーラ|キュート)/.test(s)) return "compliment";
   if(/(おめでと|出演|ドラマ|映画|センター|選抜|卒業|誕生日|アンダー|表紙|主演|合格|受賞)/.test(s)) return "congrats";
-  if(/(して|ください|くれない|呼んで|あだ名|釣って|応援|コメント|ピース|手振|手を振|ハート|お願い)/.test(s)) return "request";
+  if(/(して(?!る|た|い[るま])|ください|くれない|呼んで|あだ名|釣って|応援|コメント|ピース|手振|手を振|ハート|お願い|(やって|言って|書いて|撮って)(?!る|た|い))/.test(s)) return "request";
   if(/(こんにち|はじめまして|やっほ|こんばん|おはよう|どうも|やあ|ちわ|ちは|ハロー|よろしく)/.test(s)) return "greet";
   if(/(またね|また来る|また[0-9０-９]+部|また会|ありがとう|楽しかった|バイバイ|ばいばい|じゃあね)/.test(s)) return "bye";
   if(/(\?|？|どう|好きな|最近|元気|何|なに|どこ|いつ|だれ|誰)/.test(s)) return "question";
@@ -1632,7 +1632,7 @@ const RX_ROMANCE=/(付き合って|付き合お|結婚し|彼氏にして|彼女
 const RX_REAL_ESCALATE=/((本当に|本気で|マジで|ガチで|リアルに|実際に).{0,8}(付き合|つきあ|結婚|恋人|彼女に|彼氏に|デート|会おう|会わない|会ってよ|会ってくれ|会ってほし)|会おう|外で会|二人で会|デートし|家に?行(きたい|っていい|ってもいい|くね|くよ|こう|かせて)|家まで(送|行|つい|押しかけ)|(車で|駅まで|帰り)[^。！!？?]{0,4}送|送ってく(よ|から)|出待ち|入り待ち)/;
 const RX_SEE_YOU=/(また|次回?も?|今度も|ここで|ライブで|握手会で)会おう/g;   // 別れのあいさつは数えない
 const RX_PRIVATE_INVASIVE=/(本名|住所|家どこ|どこ住|今どこ|どこ住んで|電話番号|連絡先|ライン教|LINE教|line教|裏アカ|個人的に(会|連絡|話し|やりとり|やり取り|DM|ＤＭ|メール|LINE|ライン)|プライベートで|体重|何キロ|下着)/;
-const RX_PRIVATE_LIGHT=/(彼氏いる|彼氏できた|彼氏は|好きなタイプ|好きな人|休みの日|休日|趣味は|好きな食べ物|何歳|身長)/;
+const RX_PRIVATE_LIGHT=/(彼氏いる|彼氏できた|彼氏は|好きなタイプ|好きな人|何歳|身長|体型)/;
 
 // 入力を解析（実際のミーグリで起こり得る事象をルール判定）。※AI不使用。Phase2でGeminiに置換すると文脈的な矛盾・詮索もより精密に。
 // 辻褄が合わない/意味不明な入力か（日本語ゼロ・同字連打など）。※深い文脈整合はPhase2のGeminiで。
@@ -1647,7 +1647,7 @@ function isIncoherent(s){
 function analyze(text){
   const intent=detectIntent(text||"");
   const n=norm(text);
-  const repeat = state.userTexts.some(t=>{ const mm=norm(t); return mm.length>=2 && (mm===n || (n.length>=4 && (mm.includes(n)||n.includes(mm)))); });
+  const repeat = !/^(うん|はい|そう(だ[よね])?|ありがとう|ほんと)$/.test(n) && state.userTexts.some(t=>{ const mm=norm(t); return mm.length>=2 && (mm===n || (n.length>=4 && (mm.includes(n)||n.includes(mm)))); });
   const apology = /(ごめん|すみませ|すまん|悪かった|失礼しま)/.test(text);
   const insult = NG_INSULT.test(text) || RX_INSULT_IN_CONTEXT.test(text);
   const physical = RX_PHYSICAL.test(text);
@@ -1703,7 +1703,7 @@ const DEFAULT_V = {
   physical:["えっ…そ、それはダメだよ…！","ちょ、ちょっと…それは困っちゃう…！","そ、そういうのは…ごめんなさい…。"],
   apology:["ううん、気にしてないよ。ありがとね。","ふふ、大丈夫。仕切り直そっ？","ちゃんと謝れるの偉い！もう平気だよ♪"],
   confused:["ん？ごめん、もう一回言ってくれる…？","え、どういうこと…？ふふ、ちょっと難しいな。","うーん、ちょっと分からなかった…！ゆっくりでいいよ？"],
-  silence:["緊張してる？大丈夫、ゆっくりでいいよ。何でも話してね！","じゃあわたしから話すね。今日はどうやって来たの？","あれ、聞こえてるかな…？無理しないでね。"],
+  silence:["緊張してる？大丈夫、ゆっくりでいいよ。何でも話してね！","じゃあわたしから話すね。今日はなに食べた？","あれ、聞こえてるかな…？無理しないでね。"],
   tooLong:["わー、いっぱい！うれしい…けど、もう少し短くても伝わるよ？","ふふ、たくさんありがとう！時間が足りなくなっちゃう〜！","気持ち伝わったよ！…次はぎゅっと短くしてみよ？"],
   oneSided:["ふふ、ちょっと待って〜！わたしもお話したいな？","お、おおっと！わたしの番もちょうだい？笑","聞いてる聞いてる！でも、わたしにもしゃべらせて〜？"],
   favHit:["わー、その話大好き！うれしいなぁ！","えっ、それ好きなの！？気が合うね！","わかってくれてうれしい…！もっと聞かせて！"],
@@ -1711,9 +1711,164 @@ const DEFAULT_V = {
 // 返事で呼ぶ名前：「名前／目的」の名前だけ。空なら「きみ」
 function callNick(){ return (state.callName!=null?state.callName:parseName(state.nickname).name)||"きみ"; }
 // メンバー固有→無ければ共通。{nick}は呼び名に置換。
+// 共通の台詞の「わたし」を、その人の言い方（うち、こはる）に替える
+function asIch(t, m){ return (m && m.ich) ? t.replace(/わたし/g, m.ich) : t; }
 function vline(m, type){
-  const pool = (m && m.v && m.v[type]) || DEFAULT_V[type] || DEFAULT_V.cont;
-  return pick(pool).replace(/\{nick\}/g, callNick());
+  const own = m && m.v && m.v[type], pool = own || DEFAULT_V[type] || DEFAULT_V.cont;
+  const t = pick(pool).replace(/\{nick\}/g, callNick());
+  return own ? t : asIch(t, m);
+}
+
+/* ---- 台本：話の中身に合う返事 ----
+   TOPICS は上から順に当てる。say は人ごとの台詞（最後が？なら、次の発言を答えとして受ける）、sg は返しの候補。
+   kind: "q"＝質問の時だけ／"s"＝質問ではない時だけ。{nick}＝呼ばれたい名前、{me}＝推しの名前、{x}＝相手の言葉。 */
+const RX_ASK=/[？?]|何|なに|どこ|いつ|どんな|どう|だれ|誰|教えて/;
+const FAV_TALK={
+  yui:[
+    { re:/(ダンス|踊)/, say:["えっ、気が合う！いま新曲の振りを覚えてる途中なの。どんなダンスが好き？","ダンスの話だいすき！サビでくるって回る所が難しいんだ〜。踊ったことある？"], sg:["かっこいい系が好き","ちょっと踊ってみて！","{me}のダンスが一番"] },
+    { re:/ライブ/, say:["ライブ！あの景色がいちばん好きなの。いつもどのあたりで見てる？","ライブの日はね、朝から心臓ばくばくなの。{nick}の声、ちゃんと届いてるよ！"], sg:["後ろの方かな","ペンライト振るね！","何の曲やるの？"] },
+    { re:/./, say:["わかる！体を動かすと元気が出るよね。何をするのが好き？","いいね〜！わたしは朝に走ってるんだ。きつい日もあるけどね！"], sg:["サッカー！","見るほうが好き","今度走ってみる"] } ],
+  hinano:[
+    { re:/映画/, say:["映画、いいよね。うちは夜にひとりで見るのが好き。最近なにを見た？","映画の帰り道って、少しだけ世界が変わって見えるよね。どんなのが好き？"], sg:["アクションかな","泣ける映画","{me}のおすすめは？"] },
+    { re:/(カフェ|紅茶|コーヒー)/, say:["喫茶店、好きなんだ。いつも窓のそばに座るの。お砂糖は入れるほう？","うちは紅茶かな。湯気を見てると落ち着くの。{nick}はどっち派？"], sg:["コーヒー派！","紅茶が好き","お砂糖は多め"] },
+    { re:/猫/, say:["猫…！目が合うと、その場から動けなくなるの。飼ってる？","ふふ、猫の話ならずっとできるよ。どんな子が好き？"], sg:["飼ってるよ","黒猫が好き","{me}も猫っぽい"] },
+    { re:/(月|静か)/, say:["月、きれいだよね。帰り道につい見上げちゃう。よく見るの？","静かな夜、好きなんだ。{nick}は、夜は何してる？"], sg:["たまに見るよ","音楽を聴いてる","{me}の動画を見てる"] },
+    { re:/./, say:["本、好きなの？うちは短いお話を少しずつ読んでる。どんなのを読むの？","ふふ、いいね。うちは雨の音を聞きながら読むのが好き。おすすめ、ある？"], sg:["ミステリーかな","漫画が多いかな","{me}のおすすめは？"] } ],
+  koharu:[
+    { re:/(動物|うさぎ|犬)/, say:["動物だいすき！こはるはうさぎがいちばんなの。飼ってる？","わぁ〜、もふもふの話！触ると元気になるもん。何の動物が好き？"], sg:["犬が好き","飼ってるよ！","{me}もうさぎっぽい"] },
+    { re:/ぬいぐるみ/, say:["ぬいぐるみ！こはるのお部屋、うさぎの子が5匹いるの。名前つけてくれる？","ぬいぐるみと一緒に寝てるの、ないしょだもん…あっ、言っちゃった！"], sg:["もちちゃんは？","うちにもいるよ","かわいすぎる"] },
+    { re:/./, say:["甘いの好きなの！？こはる、プリンなら3個いけるもん。何がいちばん好き？","えへへ、昨日クッキー焼いたの。ちょっと焦げちゃったもん。食べてくれる？"], sg:["チョコが好き","ケーキかな","食べたい！"] } ]
+};
+const TOPICS=[
+  // --- お願い（言われたことをその場でやる）---
+  { id:"heart", re:/ハート/, emo:"happy", aff:9, say:{ yui:["いくよ〜、はいっ、ハート！ちゃんと届いた？","特大ハート、画面いっぱいに送っとくね！"], hinano:["こう…かな。はい、ハート。{nick}にだけだよ？","ふふ、少し照れるけど…どうぞ。"], koharu:["ぎゅーってして…はい、ハート♡うけとって？","こはるのハート、落とさないでね♡"] }, sg:["受け取った！","もう一回！","お返しのハート"] },
+  { id:"peace", re:/ピース/, emo:"happy", aff:9, say:{ yui:["ピース！一緒にやって〜、せーのっ！","いえーい、ピース！元気出た？"], hinano:["ピース。…これで合ってる？","ふふ、はい、ピース。"], koharu:["ぴーす！こはるの得意なやつだもん！","ぴーすぴーす！まねっこして？"] }, sg:["ピース！","かわいい！","次はハートで！"] },
+  { id:"wave", re:/手を?振/, emo:"happy", aff:9, say:{ yui:["ぶんぶんっ！ちゃんと見えてる〜？","おーい！こっちこっち！振り返してくれる？"], hinano:["こう？…ひらひら。見えてる？","ふふ、小さく振るね。{nick}に見えるくらい。"], koharu:["ばいばいじゃないもん、こんにちはの手だもん！見えた？","ぶんぶん〜！こはるのこと見つけた？"] }, sg:["見えてるよ！","振り返すね！","元気もらった"] },
+  { id:"wink", re:/ウイ?ンク/, emo:"wink", aff:9, say:{ yui:["えいっ、ウインク！…できてた？"], hinano:["…ぱちん。もう、1回だけだよ？"], koharu:["ぱちっ☆ りょうめつぶっちゃったかも！"] }, sg:["最高！","もう一回！","できてたよ"] },
+  { id:"maycall", re:/呼んで(も)?(いい|良い)/, emo:"happy", aff:7, say:{ yui:["もちろん！いっぱい呼んで〜！わたしは『{nick}』って呼ぶね！"], hinano:["うん、いいよ。…呼ばれるの、待ってるね。"], koharu:["いいよっ！いま呼んで？ほら、はやくはやく♡"] }, sg:["{me}！","うれしい！","これからよろしくね"] },
+  { id:"nick", re:/(あだ名|ニックネーム)/, emo:"think", aff:9, say:{ yui:["うーん、じゃあ『{nick}隊長』！どう？"], hinano:["そうだな…『{nick}先生』。落ち着いた感じ、しない？"], koharu:["えっとね、『{nick}たん』なの！いい？"] }, sg:["気に入った！","ちょっと照れる","ずっとそれで呼んで"] },
+  { id:"call", re:/(名前.{0,4}(呼|よん|よび)|呼んで|よんで)/, emo:"shy", aff:9, say:{ yui:["『{nick}』〜！…へへ、呼ぶとうれしくなるね！もう1回？"], hinano:["『{nick}』。…ふふ、いい響き。もう1回、呼ぼうか？"], koharu:["『{nick}』♡『{nick}』♡ えへへ、何回でも呼ぶもん！"] }, sg:["もう1回お願い！","うれしすぎる","{me}！"] },
+  { id:"love", re:/(好きって(言|い)|大好きって)/, emo:"shy", aff:9, say:{ yui:["え〜、いくよ？…だいすき！今の、聞こえた？"], hinano:["…一度しか言わないよ。すき。"], koharu:["だーいすき♡ もうおなかいっぱい？"] }, sg:["聞こえた！","もう一回！","こちらこそ"] },
+  { id:"show", re:/(踊って|踊ってみ|見せて|回って|歌って)/, emo:"happy", aff:8, say:{ yui:["いくよ、せーのっ、くるっ！…画面からはみ出ちゃった！","えっ、ここで？ちゃっちゃっちゃっ、はいっ！"], hinano:["ここで？…ふふ、少しだけね。はい、おしまい。","らら…。うん、続きはライブで聴いて？"], koharu:["えいっ、くるりん！…目がまわったもん〜","らんらん♪ …えへへ、続きはライブなの！"] }, sg:["すごい！","もう一回見たい","ライブ行くね！"] },
+  { id:"sign", re:/サイン/, emo:"happy", aff:8, say:{ yui:["はいっ、『{nick}へ』って書いたよ！…画面じゃ渡せないか！"], hinano:["さらさら…はい。心の中に、しまっておいて。"], koharu:["かきかき…はい、うさぎの絵もつけたもん♡"] }, sg:["宝物にする","字がかわいい","ありがとう！"] },
+  { id:"talk", re:/(なんか|何か|なにか).*(話して|しゃべって|喋って)/, emo:"happy", aff:6, say:{ yui:["じゃあね、昨日の話！レッスンの帰りに虹が出てたの！見た？"], hinano:["じゃあ…今朝の話。窓を開けたら、知らない鳥が鳴いてたの。何の鳥だと思う？"], koharu:["えっとね、今朝ね、くつ下が左右ちがってたの！…笑わないで？"] }, sg:["いい話だね","もっと聞きたい","それでどうしたの？"] },
+  { id:"support", re:/応援して(る|ます|い)/, emo:"happy", aff:7, say:{ yui:["その言葉でもう1曲踊れる！ほんとにありがとう！","ちゃんと届いてるよ。だからがんばれるんだ！"], hinano:["ありがとう。その一言、帰ってからも思い出すと思う。","…うん。背中、押してもらった気がする。"], koharu:["うれしいの〜！こはる、もっとがんばるもん！","えへへ、いちばん近くで見ててね♡"] }, sg:["ずっと見てるよ","次のライブ行くね","無理しないでね"] },
+  { id:"cheer", re:/(応援|励まし|元気(を)?(ちょうだい|ください|出して|わけて)|よしよし|ほめて|褒めて)/, emo:"happy", aff:8, say:{ yui:["まかせて！フレー、フレー、{nick}！いま何をがんばってるの？","{nick}ならできる！わたしが保証する！"], hinano:["うん。{nick}は、ちゃんとやれてるよ。いま何をがんばってるの？","大丈夫。うちが見てるから、いつも通りでね。"], koharu:["がんばれがんばれ〜♡ なにをがんばってるの？","よしよし、えらいの！こはるが花まるあげるもん！"] }, sg:["仕事だよ","テスト勉強！","元気出た！"] },
+  { id:"tsuri", re:/釣って/, emo:"wink", aff:9, say:{ yui:["今日は{nick}しか見えてないよ！…釣れた？"], hinano:["…ねえ。帰らないでって言ったら、困る？"], koharu:["こはるのこと、いちばんにしてくれなきゃやだもん♡"] }, sg:["釣られた！","心臓に悪い","もう一回！"] },
+  // --- 相手の話 ---
+  { id:"hbd", re:/誕生日.*おめでと|おめでと.*誕生日/, emo:"happy", aff:9, say:{ yui:["ありがとう〜！覚えててくれたの、うれしすぎる！"], hinano:["ありがとう。…いちばんうれしい言葉かも。"], koharu:["わーい！ケーキより先にもらっちゃったもん♡"] }, sg:["いい一年にしてね","ケーキ食べた？","来年も言うね"] },
+  { id:"mybday", re:/誕生日/, kind:"s", not:/(いつ|ゆい|ひなの|こはる|きみの|君の|あなたの)/, emo:"surprised", aff:6, say:{ yui:["えーっ、おめでとう！先にお祝いしちゃう！ほしいものある？"], hinano:["お誕生日なんだ。おめでとう。どんなふうに過ごすの？"], koharu:["おめでとうなの〜！ケーキ選んであげるもん！何味がいい？"] }, sg:["ケーキ！","{me}に会えたら十分","のんびりするよ"] },
+  { id:"herbday", re:/誕生日/, emo:"happy", aff:5, say:{ yui:["7月7日！七夕だから覚えやすいでしょ。{nick}はいつ？"], hinano:["11月8日だよ。少し肌寒くなる頃。{nick}は？"], koharu:["3月3日、ひなまつりなの！{nick}はいつ？"] }, sg:["覚えておくね！","お祝いしに来るね","実は来月なんだ"] },
+  { id:"first", re:/(はじめまして|初めまして|初参加|初めて(来|の)|はじめて(来|の)|今日が初)/, emo:"happy", aff:5, say:{ yui:["はじめまして！来てくれてうれしい！わたしのこと、どこで知ってくれたの？"], hinano:["はじめまして。会えてうれしいな。どうして、うちを選んでくれたの？"], koharu:["はじめましてなの！こはるのこと、どこで見つけてくれたの？"] }, sg:["動画で見つけた","笑顔が好きで","友だちに聞いて"] },
+  { id:"regular", re:/(いつも来|常連|久しぶり|ひさしぶり|前も来|前回も|また来た)/, emo:"happy", aff:6, say:{ yui:["ちゃんと覚えてるよ！また来てくれてうれしい！元気だった？"], hinano:["また会えたね。顔を見ると、ほっとするよ。元気だった？"], koharu:["おかえりなの♡ずっと待ってたもん！元気だった？"] }, sg:["元気だったよ！","会いたかった！","ちょっと疲れてる"] },
+  { id:"herwork", re:/(レッスン|練習|仕事|リハ).*(大変|どう|楽しい|きつ|ある)/, kind:"q", emo:"normal", aff:6, say:{ yui:["今日は3時間踊りっぱなし！大変だけど、できた時がいちばん楽しいの！"], hinano:["大変な日もあるよ。でも、終わったあとの静かな時間が好きなんだ。"], koharu:["ねむい日もあるけど、がんばってるもん！ほめてくれる？"] }, sg:["えらい！","無理しないでね","何がいちばん大変？"] },
+  { id:"exam", re:/(受験|試験|テスト|就活|面接|検定|オーディション)/, emo:"surprised", aff:6, say:{ yui:["応援する！わたしもオーディションの前は手が震えてた。いつなの？"], hinano:["大事な日があるんだね。{nick}なら、いつも通りで大丈夫。いつ？"], koharu:["こはるパワー、ぎゅーって送るもん！いつなの？"] }, sg:["来週だよ","がんばるね！","もう一回応援して！"] },
+  { id:"sad", re:/(振られ|ふられ|フラれ|失恋|つらい|辛い|悲し|落ち込|泣い|失敗|ダメだった|最悪)/, kind:"s", emo:"sad", aff:6, say:{ yui:["そっか…。話してくれてありがとう。今日はわたしが元気をわける番だね！"], hinano:["…そうだったんだね。ここでは、無理に笑わなくていいよ。"], koharu:["むぎゅーってしてあげたいもん…。こはるがついてるの！"] }, sg:["ちょっと元気出た","聞いてくれてありがとう","{me}がいてよかった"] },
+  { id:"otsu", re:/(おつかれ|お疲れ)/, emo:"happy", aff:7, say:{ yui:["ありがとう！{nick}もおつかれさま！いまの、いちばん効いた！"], hinano:["ありがとう。…その一言で、肩の力が抜けた。"], koharu:["えへへ、{nick}もおつかれさまなの！えらいえらい♡"] }, sg:["無理しないでね","ハートして！","今日は何してた？"] },
+  { id:"tired", re:/(仕事|バイト|残業|会社|学校|大学|課題|レポート|疲れ|つかれ|眠|ねむ|しんど|大変|忙し)/, emo:"normal", aff:5, say:{ yui:["おつかれさま！そんな日に来てくれてありがとう。このあとはゆっくりできる？","がんばってるんだね！えらい！今日は早く寝ちゃお？"], hinano:["おつかれさま。ちゃんと休めてる？","がんばってたんだね。…今日はここで、少し休んでいって。"], koharu:["えらいの！こはるがよしよしするもん。ごほうびは何にする？","むー、無理しちゃだめだもん。ちゃんと寝てる？"] }, sg:["{me}を見て元気出た","もう休めるよ","よしよしして！"] },
+  { id:"place", re:/(から来|から参加|から見てる|に住んで|出身)/, emo:"surprised", aff:5, say:{ yui:["えっ、遠くからありがとう！そっちは何がおいしいの？"], hinano:["そこから来てくれたんだ。今の時期は、どんな景色？"], koharu:["わぁ〜、こはる行ってみたいもん！おすすめの場所ある？"] }, sg:["ラーメンがおいしい","海がきれいだよ","ライブで来てほしい"] },
+  { id:"cold", re:/(寒|さむい|雪)/, emo:"normal", aff:5, say:{ yui:["ほんと寒いよね！わたし、レッスン着の下に2枚着てる。あったかくしてる？"], hinano:["寒いね。手、冷えてない？温かいもの、飲んでね。"], koharu:["ぶるぶるなの〜。こはる、毛布から出られないもん！"] }, sg:["あったかくしてるよ","{me}も風邪ひかないで","鍋が食べたい"] },
+  { id:"hot", re:/(暑|あつい)/, emo:"normal", aff:5, say:{ yui:["暑いよね〜！アイス3本目に手が伸びそう。水分とってる？"], hinano:["暑いね。日陰、ちゃんと選んで歩いてね。"], koharu:["とけちゃう〜！こはる、アイスになりたいもん。"] }, sg:["水飲んでるよ","アイス食べたい","{me}も気をつけて"] },
+  { id:"rain", re:/(雨|台風)/, emo:"normal", aff:5, say:{ yui:["雨だとちょっとしょんぼりするよね。でも会えたから今日は晴れ！"], hinano:["雨の音、けっこう好きなんだ。濡れなかった？"], koharu:["髪がくるんってなっちゃうの〜。{nick}は濡れなかった？"] }, sg:["大丈夫だったよ","雨、わりと好き","会えて晴れた！"] },
+  { id:"nervous", re:/(緊張|ドキドキ|どきどき)/, emo:"happy", aff:5, say:{ yui:["わかる！わたしも最初はガチガチだったよ。せーので深呼吸、すーはー！"], hinano:["ふふ、うちも少し緊張してる。おそろいだね。ゆっくりでいいよ。"], koharu:["こはるもドキドキなの！{nick}に聞こえちゃうかも！"] }, sg:["落ち着いてきた","{me}も緊張するの？","会えてうれしい"] },
+  { id:"miss", re:/(会いたかった|会えて|楽しみにして|待ってた|会いに来た)/, emo:"shy", aff:7, say:{ yui:["わたしも！昨日の夜からそわそわしてた！","やったー！同じ気持ちだったんだ！"], hinano:["…うちも。来てくれる気がしてたんだ。","ふふ、そう言ってもらえると、がんばって起きた甲斐があるな。"], koharu:["こはるのほうが会いたかったもん！","えへへ、カレンダーに丸つけてたの♡"] }, sg:["今日の衣装、似合ってる","最近どうしてた？","名前を呼んで！"] },
+  // --- ほめる ---
+  { id:"hair", re:/(髪|ヘア|リボン|ツインテ|前髪|ボブ)/, emo:"shy", aff:9, say:{ yui:["気づいてくれた！？今日は自分で結んだの。リボン、曲がってない？"], hinano:["ありがとう。毎晩ちゃんと手入れしてるんだ。長いほうが好き？"], koharu:["えへへ、くるんってなってるのがポイントなの！短いほうが好き？"] }, sg:["すごく似合ってる！","今の髪が好き","毎日見たいくらい"] },
+  { id:"dress", re:/(衣装|服|ドレス)/, emo:"happy", aff:9, say:{ yui:["ありがとう！えりの所がお気に入りなの。どこが好き？"], hinano:["ありがとう。袖がね、ふわっとしてるの。気に入ってくれた？"], koharu:["かわいいでしょ〜！くるって回るともっとかわいいもん。見たい？"] }, sg:["色が似合ってる","リボンがかわいい","回って見せて！"] },
+  { id:"smile", re:/(笑顔|笑って)/, emo:"happy", aff:9, say:{ yui:["ほんと？じゃあ今日はずっと笑ってる！{nick}も笑って！"], hinano:["…そう言われると、うまく笑えないかも。ふふ、今のはどう？"], koharu:["にこ〜っ♡ 今のは{nick}だけの笑顔なの！"] }, sg:["今のすごくよかった","つられて笑った","元気出た！"] },
+  { id:"voice", re:/(声|歌が|歌う|歌、)/, emo:"shy", aff:8, say:{ yui:["歌をほめられるの、いちばんうれしい！どの曲が好き？"], hinano:["歌も声も、ほめてもらえるとうれしい。…もっと話そうか。"], koharu:["こはるの声すき？じゃあいっぱいしゃべるもん〜！"] }, sg:{ yui:["元気な曲が好き","ゆっくりした曲","全部好き！"], hinano:["声も好きだよ","ライブで聴きたい","歌ってみて！"], koharu:["もっと聞きたい","ライブで聴きたい","歌ってみて！"] } },
+  { id:"heard", re:/(新曲|曲|歌).*(聴いた|聞いた|聴いて|よかった|良かった|最高|好き|ループ|リピート)/, emo:"happy", aff:9, say:{ yui:["聴いてくれたの！？うれしい！どのへんが好き？"], hinano:["聴いてくれたんだ。…いちばん残ってるのは、どこ？"], koharu:["わーい！いっぱい練習したの！いっしょに歌える？"] }, sg:["サビが最高！","毎日聴いてる","ライブで聴きたい"] },
+  { id:"livego", re:/(ライブ|コンサート|イベント).*(行く|行き|申し込|応募|当たった|当選|参加)/, emo:"surprised", aff:9, say:{ yui:["来てくれるの！？絶対見つけるから、ペンライト振ってね！"], hinano:["来てくれるんだ。…その日は、{nick}の席に向けて歌うね。"], koharu:["やったー！こはるのこと、ちゃんと見ててね♡"] }, sg:["全力で振るね！","楽しみすぎる","何の曲やるの？"] },
+  { id:"saw", re:/(動画|配信|ブログ|ライブ|MV|ドラマ|雑誌|写真集|ステージ).*(見た|みた|観た|見て|読んだ|行った|よかった|良かった|最高)/, emo:"surprised", aff:9, say:{ yui:["見てくれたの！？やったー！どこがいちばんよかった？"], hinano:["見てくれたんだ。…どの場面が残ってる？"], koharu:["えーっ、見てくれたの！？こはる、ちゃんとかわいかった？"] }, sg:["笑顔の所！","最後の表情","何回も見た！"] },
+  // --- 推しへの質問 ---
+  { id:"song", re:/(新曲|振り付け|振付|歌詞|MV|曲)/, emo:"happy", aff:6, say:{ yui:["新曲ね、サビの振りがすっごくかわいいの！一緒に踊ってくれる？"], hinano:["次の曲、静かに始まるんだ。最初の一音、聴いていてほしいな。"], koharu:["新しい曲ね、ジャンプするところがあるの！一緒にとんでくれる？"] }, sg:["全部覚えるね！","ライブで聴きたい","振りを見せて！"] },
+  { id:"color", re:/(何色|なに色|好きな色|色が好き|色は)/, kind:"q", emo:"happy", aff:6, say:{ yui:["ピンク！客席がピンクになると泣きそうになるの。{nick}は何色？"], hinano:["紫かな。夜の空みたいで落ち着くの。{nick}は何色？"], koharu:["ミント色！チョコミントも好きだもん。{nick}は何色？"] }, sg:["青が好き","同じ色が好き！","ペンライトその色にする"] },
+  { id:"food", re:/(食べ物|食べもの|何食べ|なに食べ|何が食べ|ごはん|ご飯|お昼|料理)/, kind:"q", emo:"happy", aff:6, say:{ yui:["からあげ！ライブの前は山もり食べるよ。{nick}は何が好き？"], hinano:["オムライスかな。喫茶店の、薄い卵のが好き。{nick}は？"], koharu:["プリンなの！…ごはんじゃないって言わないで〜。{nick}は？"] }, sg:["ラーメンが好き","カレーかな","今度食べてみるね"] },
+  { id:"like", re:/(何|なに|どれ|どっち)が(一番|いちばん)?(好き|すき)/, emo:"happy", aff:6, say:{ yui:["踊ることと、からあげと、ここで話す時間！{nick}は？"], hinano:["静かな夜と、温かい紅茶。{nick}は？"], koharu:["プリンと、うさぎと、{nick}とのおしゃべり♡ {nick}は？"] }, sg:["{me}が好き！","音楽かな","寝ること"] },
+  { id:"reco", re:/(おすすめ|オススメ|お勧め)/, emo:"happy", aff:6, say:{ yui:["朝の散歩！空気がおいしくて、なんでもできそうになるよ！"], hinano:["寝る前に、短いのをひとつだけ。…それが、うちのおすすめ。"], koharu:["プリンは固めがいちばんなの！…まじめな話だもん！"] }, sg:["やってみるね！","さすが{me}","ほかにもある？"] },
+  { id:"holiday", re:/(休みの日|休日|お休み|オフの日|オフは|趣味)/, emo:"happy", aff:6, say:{ yui:["だいたい踊ってる！あとは友だちとバドミントン。{nick}は何してる？"], hinano:["喫茶店で本を読んでるよ。気づくと夕方なの。{nick}は？"], koharu:["お菓子をつくるの！こないだはクッキーを焦がしちゃったもん。{nick}は？"] }, sg:["ゲームしてる","散歩かな","真似してみるね"] },
+  { id:"recent", re:/(ハマって|はまって|最近)/, kind:"q", emo:"happy", aff:6, say:{ yui:["新曲の振りを覚えてる！足がもうぱんぱん〜。{nick}は最近どう？"], hinano:["寝る前に短い映画を見るのが続いてるよ。{nick}は、最近どう？"], koharu:["うさぎの動画ばっかり見てるの！{nick}はなに見てる？"] }, sg:{ yui:["元気だよ！","仕事をがんばってる","音楽ばかり聴いてる"], hinano:["元気だよ","仕事をがんばってる","音楽ばかり聴いてる"], koharu:["猫の動画かな","ゲームの動画！","{me}の動画！"] } },
+  { id:"good", re:/いい(こと|事).*(あった|ある)/, emo:"happy", aff:6, say:{ yui:["さっきあったよ！{nick}が来てくれた！{nick}は？"], hinano:["うん。いま、{nick}と話してること。…{nick}は？"], koharu:["あった〜！おやつのプリン、1個おまけしてもらったの！{nick}は？"] }, sg:["{me}に会えたこと","これから起きるかも","おいしい物を食べた"] },
+  { id:"remember", re:/(覚えて|おぼえて)/, kind:"q", emo:"happy", aff:6, say:{ yui:["もちろん！{nick}でしょ？ちゃんと覚えてるよ！"], hinano:["うん、{nick}。…忘れないよ。"], koharu:["{nick}なの！こはる、記憶力いいんだもん！"] }, sg:["うれしすぎる！","名前を呼んで！","また来るね！"] },
+  { id:"today", re:/(今日|さっき|昨日|きのう|朝).*(何|なに|どう)/, kind:"q", emo:"normal", aff:6, say:{ yui:["朝からダンスのレッスン！足がぷるぷる〜。{nick}は何してた？"], hinano:["朝に少し歩いて、それからずっと{nick}を待ってたよ。{nick}は？"], koharu:["二度寝して、メイクして、ここに来たの！{nick}は？"] }, sg:["仕事してたよ","ずっと楽しみにしてた","寝てた！"] },
+  { id:"health", re:/(元気(だった|ですか|してた|かな|[？?])|調子)/, emo:"happy", aff:5, say:{ yui:["元気だよ！いま会えてもっと元気になった！{nick}は？"], hinano:["うん、元気。{nick}の声を聞けたから、なおさら。{nick}は？"], koharu:["元気いっぱいなの！{nick}は？"] }, sg:["元気だよ！","ちょっと疲れてる","会えて元気出た"] },
+  { id:"dream", re:/(夢|目標)/, emo:"normal", aff:7, say:{ yui:["大きいステージで、いちばん後ろの席まで手を振ること！見に来てくれる？"], hinano:["眠る前に聴いてもらえる歌を、ひとつ残すこと。…変かな？"], koharu:["みんなをにこにこにすること！あと、プリンのお店もやりたいもん！"] }, sg:["絶対見に行く！","素敵な夢だね","応援してる！"] },
+  { id:"thanks", re:/(ありがと|感謝)/, emo:"happy", aff:5, say:{ yui:["こっちこそ！来てくれるから、がんばれるんだよ！"], hinano:["ううん、うちのほうこそ。来てくれてありがとう。"], koharu:["えへへ、どういたしましてなの♡"] }, sg:["また来るね！","ハートして！","最近どうしてた？"] },
+  { id:"favany", re:/好きな([^はってをがのにもと？?！!。、\s]{1,8}?)(は|って|ある|教えて|なに|何|[？?])/, x:1, emo:"think", aff:6, say:{ yui:["好きな{x}？いっぱいあって迷う〜！{nick}の好きな{x}から教えて！"], hinano:["好きな{x}…悩むな。先に{nick}のを聞いてもいい？"], koharu:["好きな{x}？えっとね〜、{nick}とおそろいがいいもん！なにが好き？"] }, sg:["秘密にしとく","ひとつに決められない","{me}と同じがいい"] }
+];
+// 相手の言葉をそのまま拾って返す（{x}に入る言葉が取れた時だけ）
+const NOUN="([一-龯々ァ-ヴーA-Za-z0-9]{1,12})";
+const JOSHI="(?:を|が|は|も|に|へ|で)?(?:めっちゃ|すごく|とても|結構|けっこう|ばっかり|ばかり|いっぱい|たくさん|一緒に)?";
+const ECHO=[
+  { re:new RegExp(NOUN+JOSHI+"飼って"), yui:"{x}飼ってるの！？いいなぁ〜！名前はなんていうの？", hinano:"{x}がいるんだ。…うらやましい。名前、聞いてもいい？", koharu:"{x}いるの！？会いたいもん！お名前は？", sg:["{me}と同じ名前！","ひみつにしとく","写真を見せたい"] },
+  { re:new RegExp(NOUN+JOSHI+"(行きたい|食べたい|見たい|やりたい|飲みたい)"), yui:"{x}、いいね！わたしもその気分になってきた！", hinano:"{x}か…いいね。うちも、少し気になる。", koharu:"{x}いいなぁ〜！こはるもまぜて？", sg:["おすすめある？","{me}は何がしたい？","最近ハマってることは？"] },
+  { re:new RegExp(NOUN+JOSHI+"(食べた|食べてき|飲んだ|飲んでき)"), yui:"{x}！いいなぁ、おなかすいてきた！おいしかった？", hinano:"{x}、いいね。どんな味だった？", koharu:"{x}いいなぁ〜！こはるにもひとくち！おいしかった？", sg:["おいしかった！","今度おすすめするね","{me}は何が好き？"] },
+  { re:new RegExp(NOUN+"(に|へ|まで)?(行った|行ってき|行ってた)"), yui:"{x}に行ったんだ！どうだった？", hinano:"{x}に行ってきたんだね。どんな景色だった？", koharu:"{x}行ったの！？いいなぁ〜、楽しかった？", sg:["楽しかった！","写真いっぱい撮った","{me}にも見せたい"] },
+  { re:new RegExp(NOUN+"(に|へ|まで)?(行く|行って|旅行)"), yui:"{x}！いいなぁ、楽しんできてね！帰ってきたら話聞かせて！", hinano:"{x}に行くんだ。気をつけてね。お土産話、待ってる。", koharu:"{x}いいなぁ！こはるもかばんに入れてって〜！", sg:["話しに来るね！","楽しみ！","{me}は行ったことある？"] },
+  { re:new RegExp(NOUN+JOSHI+"(見た|みた|観た|読んだ|聴いた|聞いた)"), yui:"{x}！気になってた！どこがよかった？", hinano:"{x}、いいね。どの場面が残ってる？", koharu:"{x}！こはるも気になってたもん！おもしろかった？", sg:["最後が最高だった","おもしろかった！","{me}も見てほしい"] },
+  { re:new RegExp(NOUN+JOSHI+"(買った|もらった|当たった)"), yui:"{x}！いいもの手に入れたね！もう使った？", hinano:"{x}か。大事にしてる顔、してるね。", koharu:"{x}いいなぁ！こはるにも見せて〜！", sg:["お気に入りだよ","大事にしてる","今度見せるね"] },
+  { re:new RegExp(NOUN+JOSHI+"(始めた|はじめた|やってる|やってた|してる|してた|ハマってる|練習|作った|作って)"), yui:"{x}やってるの？かっこいい！きっかけは何だったの？", hinano:"{x}、続けてるんだね。どんなところが楽しい？", koharu:"{x}やってるの！？すごいの！こはるにも教えて？", sg:["なんとなく始めた","難しいけど楽しい","{me}もやってみる？"] },
+  { re:new RegExp(NOUN+JOSHI+"(?:(?:見|作|読|聴|聞|す|や|弾|歌|食べ|描|書)[くるむ]の?が)?(大?好き|だいすき|推し|趣味)"), yui:"{x}が好きなんだ！覚えとくね！どこが好き？", hinano:"{x}、好きなんだね。どんなところに惹かれたの？", koharu:"{x}すきなの！？こはるもすきになりたいもん！どこがすき？", sg:["全部かな","話すと長くなるよ","{me}は何が好き？"] },
+  { re:new RegExp(NOUN+JOSHI+"(楽しかった|うれしかった|嬉しかった|最高だった|よかった)"), yui:"{x}楽しかったんだ！聞いてるだけでわくわくする！", hinano:"{x}、いい時間だったんだね。顔がやわらかいもん。", koharu:"{x}いいなぁ〜！こはるもまぜてほしかったもん！", sg:["今度は一緒にね","{me}は最近どう？","また行きたい"] },
+  { re:new RegExp(NOUN+"(?:を|が)?(した(?!い)|しました|できた)"), yui:"{x}！？えっ、もっとくわしく聞きたい！", hinano:"{x}…そうなんだ。どんな気持ち？", koharu:"{x}なの！？びっくりだもん！それでそれで？", sg:["いろいろあったよ","すっきりしてる","がんばるね！"] }
+];
+const NOT_NOUN=/^(人|日|時|事|話|中|前|後|朝|夜|昼|家|一人|二人|友達|私|僕|俺|自分|一緒|全部|本当|大|超|実|今|何|毎日|普通|最高|元気)$/;
+const LEAD_WORDS=/^(今日|昨日|一昨日|明日|最近|今朝|今度|来週|先週|来月|先月|毎日|実際|私|僕|俺)+/;
+// 聞いたことに答えてくれた時の受け方。{x}が取れない時は plain
+const GOT={
+  yui:{ x:["{x}なんだ！覚えとくね！","{x}、いいね〜！わたしも気になってきた！"], plain:["そっかそっか！話してくれてうれしい！","へぇ〜！いいこと聞いちゃった！"], turn:["わたしのことも聞いて！","次は{nick}が聞く番だよ！"] },
+  hinano:{ x:["{x}なんだね。覚えておくね。","{x}か…ふふ、{nick}らしいかも。"], plain:["そうなんだ。教えてくれてありがとう。","ふふ、そっか。話してくれてうれしいな。"], turn:["うちのことも、聞いて？","次は、{nick}が聞いて？"] },
+  koharu:{ x:["{x}なの！こはる、ちゃんと覚えたもん♡","{x}〜！こはるもすきになっちゃう♡"], plain:["そうなんだ〜！教えてくれてありがとなの♡","えへへ、こはるだけに教えてくれたの？"], turn:["こんどはこはるに聞いて〜！","次は{nick}の番なの！"] }
+};
+const BACK={ yui:["わたし？わたしはね、{nick}と同じがいいな！","わたし？うーん、日によって変わる！今日は{nick}に合わせる！"], hinano:["うち？…ふふ、{nick}と同じ、かな。","うちはね、まだ迷ってるところ。"], koharu:["こはる？こはるは{nick}とおそろいがいいもん！","こはるはね〜、ぜんぶすきなの！"] };
+const ASK_SG=["好きな色は？","休みの日は何してる？","最近ハマってることは？","将来の夢は？","今日は何してた？","好きな食べ物は？"];
+
+function fill(t, m, x){ return String(t).replace(/\{nick\}/g, callNick()).replace(/\{me\}/g, firstName(m)).replace(/\{x\}/g, x||""); }
+// まだ言っていない台詞を1つ選ぶ。全部言っていたら null
+function freshLine(list){
+  const used=state.usedLines||(state.usedLines={}), left=list.filter(function(t){ return !used[t]; });
+  if(!left.length) return null;
+  const t=pick(left); used[t]=1; return t;
+}
+// 「ラーメンが好き」「青かな」から「ラーメン」「青」を取り出す
+function answerWord(text){
+  const w=String(text).replace(/[\s、。！!？?…〜♪♡笑wｗ]/g,"").replace(/^(名前|たぶん|最近|今|今日)は/,"").replace(/^(うん|えっと|私は|わたしは|僕は|ぼくは|俺は|おれは|やっぱり?)+/,"")
+    .replace(/(が|は|も|を|派)?(一番|いちばん)?(大好き|好き|すき|かな|だよ|だね|だな|です|ます|なんだ|とか|かも|がいい|が多い|だ|よ|ね)+$/,"");
+  return (w.length>=1 && w.length<=10 && !/(て|た|る|い|こと|けど|から|ない|の|ん)$/.test(w) && /[一-龯々ァ-ヴーA-Za-z0-9]/.test(w) && !NOT_NOUN.test(w)) ? w : "";
+}
+function echoOf(text, m){
+  for(let i=0;i<ECHO.length;i++){
+    const e=ECHO[i], hit=e.re.exec(text); if(!hit) continue;
+    const x=hit[1].replace(LEAD_WORDS,"");
+    if(!x || /^[A-Za-z0-9ァ-ヴー]$/.test(x) || NOT_NOUN.test(x) || MEMBERS.some(function(o){ return o.name.indexOf(x)>=0; })) continue;
+    const t=freshLine([e[m.id]]); if(!t) continue;
+    return { text:fill(t,m,x), emotion:"surprised", aff:6, mood:3, sg:e.sg, ask:/？$/.test(t)?"echo":"" };
+  }
+  return null;
+}
+// 話の中身に合う返事を探す。無ければ null（呼び出し元が、いつもの相づちへ進む）
+function talkReply(text, m, a){
+  if(!MEMBERS.some(function(o){ return o.id===m.id; })) return null;
+  const isQ=RX_ASK.test(text), asked=state.ask, made=function(t, x, emo, aff, sg, id){ return { text:fill(t,m,x), emotion:emo, aff:aff, mood:3, sg:(sg && !Array.isArray(sg))?sg[m.id]:sg, ask:/？$/.test(t)?id:"" }; };
+  if(new RegExp("^("+firstName(m)+"(ちゃん)?|そっち|あなた|君|きみ)は(どう)?[？?]?$").test(text.trim())){ const t=freshLine(BACK[m.id]); if(t) return made(t,"","shy",6,ASK_SG,""); }
+  for(let i=0;i<TOPICS.length;i++){
+    const p=TOPICS[i], hit=p.re.exec(text);
+    if(!hit || (p.kind==="q" && !isQ) || (p.kind==="s" && isQ) || (p.not && p.not.test(text)) || (asked===p.id && !isQ)) continue;
+    if(a.favTopic && !p.x && /^(song|tired|holiday|recent|today|voice)$/.test(p.id)) continue;   // 好きな話は、下の専用の返事を優先する
+    if(p.id==="thanks" && state.almostShown) continue;
+    const t=freshLine(p.say[m.id]); if(t) return made(t, p.x?hit[1]:"", p.emo, p.aff, p.sg, p.id);
+  }
+  if(!isQ && /飼って/.test(text)){ const e=echoOf(text, m); if(e){ if(a.favTopic) e.aff=12; return e; } }
+  if(a.favTopic){
+    const f=FAV_TALK[m.id].filter(function(o){ return o.re.test(text); });
+    for(let i=0;i<f.length;i++){ const t=freshLine(f[i].say); if(t) return made(t,"","happy",12,f[i].sg,"fav"); }
+    return null;
+  }
+  if(asked && !isQ && text.length<34){
+    const g=GOT[m.id], x=answerWord(text), t=freshLine(x?g.x:g.plain)||freshLine(g.plain);
+    if(t) return { text:fill(t+(state.almostShown?"":(freshLine(g.turn)||"")),m,x), emotion:"happy", aff:6, mood:4, sg:ASK_SG, ask:"" };
+  }
+  return isQ ? null : echoOf(text, m);
 }
 
 function generateReply(text, m, a){
@@ -1738,6 +1893,8 @@ function generateReply(text, m, a){
   if(a.incoherent)    return {text:vline(m,"confused"),      emotion:"think",   aff:0,  mood:-3};
   // --- 機嫌が低いと塩対応（先に挽回しないと盛り上がらない） ---
   if(state.mood<35)   return {text:vline(m,"lowmood"),       emotion:"annoyed", aff:1,  mood:2};
+  // --- 話の中身に合う返事（お願い・質問・相手の話・好きな話題）---
+  const tk=talkReply(text, m, a); if(tk) return tk;
   // --- 推しの好きな話題が刺さった（推しを分かってる度）---
   if(a.favTopic)      return {text:vline(m,"favHit"),        emotion:"happy",   aff:12, mood:8};
   // 時間帯の挨拶（おはよう / こんばんは）
@@ -2074,7 +2231,7 @@ function startRehearsal(){
    ============================================================ */
 function startTalk(){
   const m=state.member, t=state.ticket;
-  Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
+  Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
   state.callId++;
   disarmLeave();
   state.event = detectEvent(m);
@@ -2122,10 +2279,11 @@ function startTalk(){
     else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
   }
   // アイドルの第一声（イベント日＞前回の続き＞通常）
-  const openLine = (state.event && EVENT[state.event]) ? EVENT[state.event].open
+  const ev=state.event && EVENT[state.event], first=pick(m.open);
+  const openLine = ev ? asIch(ev.open, m)
                   : state.memory ? ((state.callName?state.callName+"、":"")+"おかえり！また会いに来てくれたんだね、うれしい〜！")
-                  : pick(m.open);
-  idolSay(openLine, "happy", 0, 0, 700);
+                  : first[0];
+  idolSay(openLine, "happy", 0, 0, 700, (ev || state.memory) ? null : { sg:first[1], ask:"open" });
 
   clearInterval(state.idleTimer);
   state.idleTimer = setInterval(checkIdle, 1000); // 無言の検知
@@ -2247,6 +2405,7 @@ function handFor(reply, said){
   return "";
 }
 // 沈黙（無言）対応：一定時間ユーザーが話さないとアイドルから話しかける（段階的にエスカレート）
+const SILENCE_SG={ yui:["ラーメン食べた！","まだ食べてない","{me}は何を食べた？"], hinano:["{me}に会えたこと","おいしい物を食べた","これから作る"], koharu:["笑顔が好き！","声が好き！","ぜんぶ！"] };
 function vsilence(m, tier){
   const pool = (m && m.v && m.v.silence) || DEFAULT_V.silence;
   return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, callNick());
@@ -2264,7 +2423,7 @@ function checkIdle(){
     state.silentTotal += idle;
     state.lastActivityAt = performance.now();
     const emo = tier>=2 ? "sad" : (tier===1 ? "normal" : "happy");
-    idolSay(vsilence(state.member, tier), emo, 0, (tier>=2?-3:0), 500);
+    idolSay(vsilence(state.member, tier), emo, 0, (tier>=2?-3:0), 500, tier===1 ? { sg:SILENCE_SG[state.member.id], ask:"open" } : null);
   }
 }
 // ---- 顔アニメ：まばたき & 口パク（リップシンク）----
@@ -2306,8 +2465,10 @@ function startFaceAnim(){ clearTimeout(blinkTimer); scheduleBlink(); }
 function stopFaceAnim(){ clearTimeout(blinkTimer); clearInterval(mouthTimer); clearTimeout(faceState.handTimer); faceState.blink=false; faceState.mouth=0; faceState.hand=""; }
 let restTimer=0;
 // 返答の表示＋好感度/機嫌/コンボ反映（台本もAIも共通でここに集約）
-function finishIdolReply(text, emotion, aff, mood){
+function finishIdolReply(text, emotion, aff, mood, r){
   if(!state.running) return; // 時間切れ後は喋らない
+  state.ask=(r && r.ask)||"";   // 推しが聞いたことを覚えておき、次の発言を答えとして受ける
+  state.say=((r && r.sg)||[]).map(function(t){ return fill(t, state.member); });
   if(aff) state.affection=clamp(state.affection+aff);
   if(mood) state.mood=clamp(state.mood+mood);
   state.minMood=Math.min(state.minMood==null?70:state.minMood, state.mood);
@@ -2359,24 +2520,26 @@ function showTyping(){
 // 通信ラグの倍率を掛けた待ち時間（ミリ秒）
 function lagged(ms){ return Math.round(ms*(state.diff?state.diff.lagMul:1)); }
 // 第一声・沈黙うめ（台本）
-function idolSay(text, emotion, aff, mood, lag){
+function idolSay(text, emotion, aff, mood, lag, r){
   const lagMs=lagged(lag!=null?lag:900+Math.random()*1600);
   clearNow();
   const t=showTyping(), call=state.callId;
-  setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood); }, lagMs);
+  setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood,r); }, lagMs);
 }
 // ユーザー発言への返答：Gemini優先、失敗/未接続/暴言は台本にフォールバック
 // 関係性のフォールバック反応（AIが使えない時用。浮気＝やきもち／一途＝大喜び）
 function jealousReply(jeal, m){
   var n=jeal.name;
   if(jeal.intensity==="strong"){
-    return { text: pick(["え…"+n+"に会ってきたの？うーん、ちょっとショックかも…。", n+"の方がいいの…？わたし、妬けちゃうな…。", "他の子の話されると、さすがに寂しいよ…？"]), emotion:"sad", aff:-6, mood:-13 };
+    return { text: asIch(pick(["え…"+n+"に会ってきたの？うーん、ちょっとショックかも…。", n+"の方がいいの…？わたし、妬けちゃうな…。", "他の子の話されると、さすがに寂しいよ…？"]), m), emotion:"sad", aff:-6, mood:-13 };
   }
-  return { text: pick(["むむっ、いま"+n+"の名前出した？妬けちゃうな〜！", n+"も気になるんだ？ふふ、妬いちゃうぞ♡", "あれ〜、わたしだけじゃないの？"]), emotion:"annoyed", aff:-1, mood:-5 };
+  return { text: asIch(pick(["むむっ、いま"+n+"の名前出した？妬けちゃうな〜！", n+"も気になるんだ？ふふ、妬いちゃうぞ♡", "あれ〜、わたしだけじゃないの？"]), m), emotion:"annoyed", aff:-1, mood:-5 };
 }
 function loyaltyReply(m){
-  return { text: pick(["えっ…そんなこと言ってくれるの？うれしすぎる…！", "わたしだけって…もう、大好き！ずっと一緒だよ♡", "そんな風に想ってくれて、ほんとに幸せ…ありがとう！"]), emotion:"happy", aff:9, mood:8 };
+  return { text: asIch(pick(["えっ…そんなこと言ってくれるの？うれしすぎる…！", "わたしだけって…もう、大好き！ずっと一緒だよ♡", "そんな風に想ってくれて、ほんとに幸せ…ありがとう！"]), m), emotion:"happy", aff:9, mood:8 };
 }
+// AIの返事に続ける候補。聞かれたら答え、そうでなければこちらから聞く
+function sayAfter(text){ return /[？?]\s*$/.test(text) ? ["うん、そうだよ！","{me}はどう？","くわしく話すね"] : []; }
 async function respond(text, a){
   const m=state.member, call=state.callId;
   const t=showTyping();
@@ -2385,11 +2548,11 @@ async function respond(text, a){
   else if(state.loyalty) r=loyaltyReply(m);
   const abuse=(a.category==="insult"||a.category==="physical");
   const t0=performance.now();
-  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai) r=ai; }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.sg=sayAfter(ai.text); } }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
   if(el<wait) await sleep(wait-el);
   t.remove();
-  if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood);
+  if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood, r);
 }
 function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
