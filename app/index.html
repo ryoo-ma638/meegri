@@ -466,6 +466,12 @@
   #screen-talk.rehearsal .hypewrap{ visibility:hidden; }
   .rehbadge{ display:inline-block; background:#e4f7ef; color:#2bb189; font-size:11px; font-weight:800; padding:5px 12px; border-radius:20px; margin-bottom:8px; }
 
+  /* 抜ける道と返事待ち */
+  .leavebtn{ flex:0 0 auto; min-height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.45); background:transparent; color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .leavebtn.armed{ background:#c22a62; border-color:#c22a62; }
+  .qcancel{ width:auto; min-width:140px; margin-top:18px; }
+  .typing em{ font-style:normal; font-size:12px; color:var(--muted); margin-left:8px; }
+
   /* 「あと少しです」右上表示 */
   .almost{ position:absolute; top:34px; right:12px; font-size:11px; font-weight:800; color:#fff; background:rgba(231,89,91,.94);
     padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(-5px); transition:.3s; pointer-events:none; z-index:5;
@@ -678,6 +684,7 @@
       <div class="q-status" id="qStatus">通信テスト中…</div>
       <div class="q-big" id="qBig"></div>
       <div class="q-sub" id="qSub"></div>
+      <button class="btn ghost qcancel" id="queueCancel">やめる</button>
     </div>
   </section>
 
@@ -699,6 +706,7 @@
       <div class="sig"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:14px"></i></div>
       <div class="who" id="callWho">meegri（練習）</div>
       <div class="rec">● 録画禁止</div>
+      <button class="leavebtn" id="leaveBtn">退出</button>
     </div>
     <div class="timerbar" id="timerbar"><div id="timerfill"></div></div>
     <div class="talkmain">
@@ -1172,6 +1180,7 @@ const EVENT = {
    ============================================================ */
 const state = {
   member:null, ticket:null, nickname:"", diff:null,
+  queueId:0, callId:0,
   // talk中
   running:false, endAt:0, durationMs:0, raf:0,
   exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0,
@@ -1505,7 +1514,7 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
 async function aiReply(text, m){
   var favtxt={yui:"ダンス・スポーツ・ライブ",hinano:"本・映画・カフェ・猫",koharu:"スイーツ・お菓子・動物"}[m&&m.id]||"";
-  var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500);
+  var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ member:{ name:m.name, persona:m.cc, ich:m.ich, end:m.end, fav:favtxt },
@@ -1516,7 +1525,7 @@ async function aiReply(text, m){
     clearTimeout(to);
     if(!res.ok) return null;
     var j=await res.json();
-    if(!j || !j.reply) return null;       // {error:...} 等は null → 台本フォールバック
+    if(!j || !j.reply || call!==state.callId) return null;       // {error:...} や、退出した通話の返事は捨てる
     HISTORY.push({role:"user",text:text}); HISTORY.push({role:"idol",text:String(j.reply)});
     if(HISTORY.length>16) HISTORY.splice(0,HISTORY.length-16);
     return { text:String(j.reply).slice(0,140),
@@ -1643,6 +1652,7 @@ function validateHome(){
    ============================================================ */
 function startQueue(){
   audio(); // ユーザー操作で AudioContext 起動
+  const id=++state.queueId;
   showScreen("queue");
   const m=state.member;
   document.getElementById("queueAv").innerHTML=renderFace("normal",m);
@@ -1650,10 +1660,12 @@ function startQueue(){
   st.textContent="通信テスト中…"; big.textContent=""; sub.textContent="";
   let pos = 6 + Math.floor(Math.random()*8);   // 待ち人数
   setTimeout(()=>{
+    if(id!==state.queueId) return;
     st.textContent=m.name+"さんの列にいます";
     sub.textContent="まもなくあなたの番です";
     const tick=()=>{
-      if(pos<=0){ startCountdown(); return; }
+      if(id!==state.queueId) return;
+      if(pos<=0){ startCountdown(id); return; }
       big.textContent="現在 "+pos+" 番目";
       sub.textContent="待ち時間 約 "+Math.max(1,Math.ceil(pos*0.7))+" 分";
       pos -= (1+Math.floor(Math.random()*3));
@@ -1662,11 +1674,17 @@ function startQueue(){
     tick();
   }, 1100);
 }
-function startCountdown(){
+function cancelQueue(){
+  state.queueId++; state.rehearsal=false;
+  const big=document.getElementById("qBig"); big.className="q-big"; big.textContent="";
+  buildHome(); showScreen("home");
+}
+function startCountdown(id){
   const big=document.getElementById("qBig"), st=document.getElementById("qStatus"), sub=document.getElementById("qSub");
   st.textContent="まもなく開始！"; sub.textContent="";
   let n=3;
   const step=()=>{
+    if(id!==state.queueId) return;
     if(n<=0){ big.className="q-big"; big.textContent=""; startTalk(); return; }
     big.className="countdown"; big.textContent=n; sndCountdown(n);
     n--; setTimeout(step, 900);
@@ -1735,11 +1753,12 @@ function startRehearsal(){
   state.rehearsal=true;
   try{ audio(); }catch(e){}   // ユーザー操作のうちにAudioContextを起動
   // 本番同様、待機列の前に「本人確認中…」を一瞬挟む
+  var id=++state.queueId;
   showScreen("queue");
   var st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub");
   document.getElementById("queueAv").innerHTML=renderFace("normal", state.member);
   st.textContent="本人確認中…"; big.textContent="🪪"; sub.textContent="身分証を確認しています";
-  setTimeout(function(){ startQueue(); }, 1600);
+  setTimeout(function(){ if(id===state.queueId) startQueue(); }, 1600);
 }
 
 /* ============================================================
@@ -1748,6 +1767,8 @@ function startRehearsal(){
 function startTalk(){
   const m=state.member, t=state.ticket;
   Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
+  state.callId++;
+  disarmLeave();
   state.event = detectEvent(m);
   HISTORY.length=0;
   // 前回の続き（覚えている）設定：トグルONかつ記憶があれば読み込む
@@ -1950,20 +1971,25 @@ function finishIdolReply(text, emotion, aff, mood){
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
   updateHype(); if(state.hype>=100){ state.hype=55; hypeBurst(); }
   state.busy=false; state.lastActivityAt=performance.now();
+  updateSendBtn();
+}
+function updateSendBtn(){
+  document.getElementById("sendBtn").disabled = state.busy || !document.getElementById("talkInput").value.trim();
 }
 function showTyping(){
   state.busy=true;
+  updateSendBtn();
   document.getElementById("lagLabel").classList.add("show");
   setFace("think");
   const c=document.getElementById("chat");
-  const t=document.createElement("div"); t.className="typing"; t.innerHTML="<span></span><span></span><span></span>";
+  const t=document.createElement("div"); t.className="typing"; t.innerHTML="<span></span><span></span><span></span><em>返事を待っています</em>";
   c.appendChild(t); c.scrollTop=c.scrollHeight; return t;
 }
 // 第一声・沈黙うめ（台本・固定ラグ）
 function idolSay(text, emotion, aff, mood, lag){
   const lagMs=(lag!=null?lag:Math.round((900+Math.random()*1600)*(state.diff?state.diff.lagMul:1)));
-  const t=showTyping();
-  setTimeout(function(){ t.remove(); finishIdolReply(text,emotion,aff,mood); }, lagMs);
+  const t=showTyping(), call=state.callId;
+  setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood); }, lagMs);
 }
 // ユーザー発言への返答：Gemini優先、失敗/未接続/暴言は台本にフォールバック
 // 関係性のフォールバック反応（AIが使えない時用。浮気＝やきもち／一途＝大喜び）
@@ -1978,18 +2004,18 @@ function loyaltyReply(m){
   return { text: pick(["えっ…そんなこと言ってくれるの？うれしすぎる…！", "わたしだけって…もう、大好き！ずっと一緒だよ♡", "そんな風に想ってくれて、ほんとに幸せ…ありがとう！"]), emotion:"happy", aff:9, mood:8 };
 }
 async function respond(text, a){
-  const m=state.member;
+  const m=state.member, call=state.callId;
   const t=showTyping();
   let r=generateReply(text, m, a);
   if(state.jealousy) r=jealousReply(state.jealousy, m);       // 関係性のフォールバック（AIが成功すれば上書き）
   else if(state.loyalty) r=loyaltyReply(m);
   const abuse=(a.category==="insult"||a.category==="physical");
   const t0=performance.now();
-  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } state.aiThinking=false; if(ai) r=ai; }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(!abuse && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai) r=ai; }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0;
   if(el<800) await sleep(800-el+Math.random()*500);
   t.remove();
-  finishIdolReply(r.text, r.emotion, r.aff, r.mood);
+  if(call===state.callId) finishIdolReply(r.text, r.emotion, r.aff, r.mood);
 }
 function submitText(text){
   text=(text||"").trim(); if(!text) return;
@@ -2023,8 +2049,32 @@ function submitText(text){
   document.getElementById("sendBtn").disabled=true;
   respond(text, a);
 }
+let leaveTimer=0;
+function disarmLeave(){
+  clearTimeout(leaveTimer);
+  const b=document.getElementById("leaveBtn"); b.classList.remove("armed"); b.textContent="退出";
+}
+// 「退出」は1回だけ確認する。結果も記録も残さずにホームへ戻る
+function onLeave(){
+  if(!state.running) return;
+  const b=document.getElementById("leaveBtn");
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent="もう一度で退出";
+    leaveTimer=setTimeout(disarmLeave, 3000);
+    return;
+  }
+  disarmLeave();
+  state.running=false; state.callId++; state.busy=false; state.aiThinking=false;
+  cancelAnimationFrame(state.raf);
+  clearInterval(state.idleTimer);
+  stopMic(false); tts.stop(); stopCamera(); stopFaceAnim();
+  document.getElementById("almostDone").classList.remove("show");
+  document.getElementById("lagLabel").classList.remove("show");
+  buildHome(); showScreen("home");
+}
 function endTalk(){
   if(!state.running) return;
+  disarmLeave();
   state.running=false;
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
@@ -2486,7 +2536,7 @@ function toggleMic(){
         if(e.results[i].isFinal) state.micFinal+=tr; else interim+=tr;
       }
       input.value = state.micFinal + interim;        // ★自動送信しない。喋った内容を入力欄にためる
-      document.getElementById("sendBtn").disabled=!input.value.trim();
+      updateSendBtn();
       state.lastActivityAt=performance.now();
     };
     recog.onerror=function(ev){ if(ev && (ev.error==="no-speech"||ev.error==="aborted")) return; stopMic(false); };
@@ -2527,6 +2577,8 @@ function init(){
   buildHome();
   document.getElementById("goQueue").onclick=()=>{ state.rehearsal=false; startQueue(); };
   document.getElementById("goRehearsal").onclick=openPrep;
+  document.getElementById("queueCancel").onclick=cancelQueue;
+  document.getElementById("leaveBtn").onclick=onLeave;
   document.getElementById("prepBack").onclick=()=>{ if(prepI>0){ prepI--; renderPrep(); } else { buildHome(); showScreen("home"); } };
   document.getElementById("prepSkip").onclick=()=>{ prepI=PREP_SLIDES.length-1; renderPrep(); };
   document.getElementById("memToggle").onclick=()=>{ state.useMemory=!state.useMemory; updateMemRow(); };
@@ -2548,7 +2600,7 @@ function init(){
   };
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
   document.getElementById("talkInput").addEventListener("keydown",e=>{ if(isImeKey(e)) return; if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
-  document.getElementById("talkInput").addEventListener("input",e=>{ document.getElementById("sendBtn").disabled=!e.target.value.trim(); state.typingUntil=performance.now()+1300; });
+  document.getElementById("talkInput").addEventListener("input",e=>{ updateSendBtn(); state.typingUntil=performance.now()+1300; });
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted; if(tts.muted) tts.stop();
     var mb=document.getElementById("muteBtn");
