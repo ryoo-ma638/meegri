@@ -261,16 +261,16 @@
   @keyframes avshake{ 0%,100%{ transform:translateX(-50%); } 25%{ transform:translateX(calc(-50% - 9px)) rotate(-1.2deg); } 55%{ transform:translateX(calc(-50% + 8px)) rotate(1deg); } 80%{ transform:translateX(calc(-50% - 4px)); } }
 
   /* 上：誰と、何部の何枚、残り何秒。その下に次のお題を1つ */
-  .callbar{ position:absolute; top:0; left:0; right:0; z-index:7; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:calc(12px + env(safe-area-inset-top)) 12px 0; }
+  .callbar{ position:absolute; top:0; left:0; right:0; z-index:7; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 10px; padding:calc(12px + env(safe-area-inset-top)) 12px 0; }
   .who-ic{ flex:0 0 auto; width:42px; height:42px; border-radius:12px; overflow:hidden; background:color-mix(in srgb, var(--mc) 40%, #fff); }
   .who-ic .art{ width:62px; height:78px; margin:-8px 0 0 -10px; }
-  .callbar .who{ flex:1; min-width:0; font-weight:800; font-size:16px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  .callbar .who{ min-width:0; font-weight:800; font-size:16px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 6px rgba(0,0,0,.5); }
   .callbar .who small{ display:block; font-size:12px; font-weight:400; }
   .timeleft{ flex:0 0 auto; display:flex; align-items:center; gap:3px; height:44px; padding:0 16px; border-radius:22px; background:#fff; color:#a01350; font-size:15px; font-weight:800; }
   .timeleft b{ min-width:1.15em; text-align:center; font:900 26px/1 var(--display); font-variant-numeric:tabular-nums; }
   .timeleft.urgent{ background:#d3143f; color:#fff; animation:beat .7s ease-in-out infinite; }
   @keyframes beat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
-  .mchip{ flex:0 1 auto; max-width:100%; font-size:13px; font-weight:700; line-height:1.4; background:rgba(20,8,28,.62); border-radius:14px; padding:6px 12px; }
+  .mchip{ grid-column:1 / -1; justify-self:start; font-size:13px; font-weight:700; line-height:1.4; background:rgba(20,8,28,.62); border-radius:14px; padding:6px 12px; }
   .mchip:empty{ display:none; }
   .mchip.pop{ background:#ffd45e; color:#3a2200; animation:mpop .5s cubic-bezier(.2,1.5,.4,1); }
   @keyframes mpop{ 0%{ transform:scale(.8); } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
@@ -372,6 +372,7 @@
     .stage .av{ top:calc(78px + env(safe-area-inset-top)); }
     .talkside{ gap:9px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
     .chat{ min-height:104px; gap:13px; } .msg.idol{ font-size:17px; padding:10px 15px; }
+    .msg.idol.xl, #screen-talk.kb .msg.idol.xl{ font-size:13.5px; line-height:1.42; padding:9px 13px; } .chat:has(.idol.now.xl) .msg.me{ display:none; }
     .micbtn{ height:58px; } .pens{ bottom:224px; height:66px; }
     .moresheet{ bottom:calc(80px + env(safe-area-inset-bottom)); }
   }
@@ -972,7 +973,6 @@ function relProfiles(mid){
   out.sort(function(a,b){ return b.oshido-a.oshido; });
   return out;
 }
-function relBest(mid){ var p=relProfiles(mid); return p.length?p[0]:null; }
 function resetRel(){ REL={}; saveRelStore(REL); }
 function deleteProfile(key){ forgetMemKey(key); if(REL[key]){ delete REL[key]; saveRelStore(REL); } }  // その名前の記憶＋推し度を消す
 // 記録のある“全人物”（会話メモリMEM ∪ 推し度REL）を1件ずつ一覧（削除UI用）。会話を覚えていない人物も推し度があれば出す。
@@ -1071,12 +1071,12 @@ function detectEvent(m){
   return null;
 }
 const EVENT = {
-  birthday:{ label:"🎂 Happy Birthday!", led:"HAPPY BIRTHDAY", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂" },
-  xmas:    { label:"🎄 Merry Christmas", led:"MERRY XMAS",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄" },
-  valentine:{label:"💝 Happy Valentine", led:"VALENTINE",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！" },
-  halloween:{label:"🎃 Halloween", led:"HALLOWEEN",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃" },
-  newyear: { label:"🎍 あけおめ", led:"HAPPY NEW YEAR",          open:"あけましておめでとう！今年もよろしくね🎍" },
-  tanabata:{ label:"🎋 七夕", led:"TANABATA",             open:"短冊に何お願いした？わたしは…ナイショ✨" },
+  birthday:{ led:"HAPPY BIRTHDAY", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂" },
+  xmas:    { led:"MERRY XMAS",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄" },
+  valentine:{ led:"VALENTINE",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！" },
+  halloween:{ led:"HALLOWEEN",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃" },
+  newyear: { led:"HAPPY NEW YEAR",          open:"あけましておめでとう！今年もよろしくね🎍" },
+  tanabata:{ led:"TANABATA",             open:"短冊に何お願いした？わたしは…ナイショ✨" },
 };
 
 /* ============================================================
@@ -1600,7 +1600,8 @@ function talkReply(text, m, a){
     return null;
   }
   if(asked && !isQ && text.length<34){
-    const g=GOT[m.id], x=answerWord(text), t=freshLine(x?g.x:g.plain)||freshLine(g.plain);
+    const g=GOT[m.id], x=answerWord(text), e=x?null:echoOf(text, m); if(e) return e;
+    const t=freshLine(x?g.x:g.plain)||freshLine(g.plain);
     if(t) return { text:fill(t+(state.almostShown?"":(freshLine(g.turn)||"")),m,x), emotion:"happy", aff:6, mood:4, sg:ASK_SG, ask:"" };
   }
   return isQ ? null : echoOf(text, m);
@@ -2089,7 +2090,7 @@ function sysMsg(text){ addMsg("sys", text); }
 function notice(text){ sysMsg(text); if(!isWide()) toast(text); }
 function logLine(who, text){ (state.log||(state.log=[])).push({who:who, text:String(text)}); }
 function meMsg(text){ logLine("me", text); clearNow(); addMsg("me now", text); }
-function idolMsg(text){ logLine("idol", text); clearNow(".idol"); addMsg("idol now"+(String(text).length>46?" long":""), text); }
+function idolMsg(text){ logLine("idol", text); clearNow(".idol"); addMsg("idol now"+(String(text).length>80?" long xl":String(text).length>46?" long":""), text); }
 function isWide(){ return !!(window.matchMedia && window.matchMedia("(min-width:760px)").matches); }
 // 機嫌と盛り上がりは数字で出さず、客席のペンライトの勢い（0〜3）と、推しの普段の顔で見せる
 function updateCrowd(){
@@ -2173,6 +2174,15 @@ function handFor(reply, said){
 }
 // 沈黙（無言）対応：一定時間ユーザーが話さないとアイドルから話しかける（段階的にエスカレート）
 const SILENCE_SG={ yui:["ラーメン食べた！","まだ食べてない","{me}は何を食べた？"], hinano:["{me}に会えたこと","おいしい物を食べた","これから作る"], koharu:["笑顔が好き！","声が好き！","ぜんぶ！"] };
+// それでも黙っている時は、推しが自分の話をして、答えやすい質問で終える
+function selfTalk(m){
+  const ids=["talk","today","recent","holiday","food"];
+  for(let i=0;i<ids.length;i++){
+    const p=TOPICS.find(function(t){ return t.id===ids[i]; }), t=p.say[m.id] && freshLine(p.say[m.id]);
+    if(t) return { text:fill(t,m), sg:Array.isArray(p.sg)?p.sg:p.sg[m.id], ask:p.id };
+  }
+  return null;
+}
 function vsilence(m, tier){
   const pool = (m && m.v && m.v.silence) || DEFAULT_V.silence;
   return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, callNick());
@@ -2189,6 +2199,8 @@ function checkIdle(){
     state.silenceFills++;
     state.silentTotal += idle;
     state.lastActivityAt = performance.now();
+    const own = state.silenceFills>3 ? selfTalk(state.member) : null;
+    if(own){ idolSay(own.text, "normal", 0, -3, 500, own); return; }
     const emo = tier>=2 ? "sad" : (tier===1 ? "normal" : "happy");
     idolSay(vsilence(state.member, tier), emo, 0, (tier>=2?-3:0), 500, tier===1 ? { sg:SILENCE_SG[state.member.id], ask:"open" } : null);
   }
@@ -2306,7 +2318,7 @@ function loyaltyReply(m){
   return { text: asIch(pick(["えっ…そんなこと言ってくれるの？うれしすぎる…！", "わたしだけって…もう、大好き！ずっと一緒だよ♡", "そんな風に想ってくれて、ほんとに幸せ…ありがとう！"]), m), emotion:"happy", aff:9, mood:8 };
 }
 // AIの返事に続ける候補。聞かれたら答え、そうでなければこちらから聞く
-function sayAfter(text){ return /[？?]\s*$/.test(text) ? ["うん、そうだよ！","{me}はどう？","くわしく話すね"] : []; }
+function sayAfter(text){ return /[？?]\s*$/.test(text) ? ["そうだよ！","{me}はどう？","くわしく話すね"] : []; }
 // 発言の種類。同じ種類ばかり続けていないかを見る（ふつうのおしゃべりは数えない）
 function kindOf(text, a){
   const isQ=RX_ASK.test(text);

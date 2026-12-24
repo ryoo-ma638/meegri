@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const loadApp = require("./load-app");
 
-const app = loadApp(["analyze", "generateReply", "state", "MEMBERS", "TOPICS", "FAV_TALK", "ECHO", "SAY", "ASK_SG", "SILENCE_SG", "fill"]);
+const app = loadApp(["analyze", "generateReply", "state", "MEMBERS", "TOPICS", "FAV_TALK", "ECHO", "SAY", "ASK_SG", "SILENCE_SG", "fill", "selfTalk"]);
 const { state, MEMBERS } = app;
 
 function reset(m, more = {}) {
@@ -25,12 +25,21 @@ for (const m of MEMBERS) {
     state.ask = reply("何色が好き？").ask;
     assert.ok(state.ask, "聞き返している");
     assert.match(reply("青が好き").text, /青/);
+    reset(m, { ask: "holiday" });
+    assert.match(reply("家でゲームしてるよ").text, /ゲーム/);
   });
 
   test(m.name + "：同じ話を続けても、同じ台詞を返さない", () => {
     reset(m);
     const lines = ["ハートして！", "ハートください", "ハートお願い"].map((t) => reply(t).text);
     assert.strictEqual(new Set(lines.slice(0, 2)).size, 2);
+  });
+
+  test(m.name + "：黙り続けても、同じ台詞をくり返さず質問を振る", () => {
+    reset(m);
+    const lines = [1, 2, 3, 4].map(() => app.selfTalk(m));
+    assert.strictEqual(new Set(lines.map((l) => l.text)).size, 4);
+    for (const l of lines) assert.ok(l.sg.length === 3 && /[？?]/.test(l.text), l.text);
   });
 
   test(m.name + "：返しの候補は、どれを押しても減点されない", () => {
