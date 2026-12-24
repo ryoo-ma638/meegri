@@ -109,48 +109,10 @@
   .bars i:nth-child(4){height:100%; animation-delay:.45s;}
   @keyframes wave{0%,100%{opacity:.35;}50%{opacity:1;}}
 
-  /* ---- talk ---- */
-  #screen-talk{padding:0;}
-  .callbar{
-    background:#1d1320; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px;
-  }
-  .callbar .who{font-weight:700; font-size:14px; flex:1;}
-  .callbar .rec{font-size:10px; color:#ff9db7; border:1px solid #ff9db7; border-radius:20px; padding:2px 8px;}
-  .callbar .sig{display:flex; gap:3px; align-items:flex-end; height:14px;}
-  .callbar .sig i{width:4px; background:#7CFC9A; border-radius:1px;}
-  .timerbar{height:6px; background:#3a2b33; position:relative;}
-  .timerbar > div{height:100%; width:100%; background:linear-gradient(90deg,#7CFC9A,#ffe06b); transition:width .25s linear;}
-  .timerbar.warn > div{background:linear-gradient(90deg,#ffb347,#e7595b);}
-  .stage{
-    background:linear-gradient(180deg,#2a1c25,#43303b); color:#fff; text-align:center;
-    padding:14px 10px 10px; position:relative;
-  }
-  .stage .av{width:150px; height:172px; margin:0 auto; filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));}
-  .stage .nick{font-size:12px; color:#ffd1e0; margin-top:2px; min-height:16px;}
-  .moodwrap{display:flex; align-items:center; gap:6px; justify-content:center; margin-top:5px; font-size:10px; color:#ffd1e0;}
-  .moodbar{width:120px; height:6px; background:rgba(255,255,255,.18); border-radius:3px; overflow:hidden;}
-  .moodbar > div{height:100%; width:70%; background:#7CFC9A; transition:width .35s ease, background .35s;}
-  .lag{position:absolute; top:10px; left:12px; font-size:10px; color:#ffd76b; opacity:0; transition:.2s;}
-  .lag.show{opacity:1;}
-  .timeleft{position:absolute; top:10px; right:12px; font-size:13px; font-weight:800; color:#fff;}
-  .chat{flex:1; overflow-y:auto; padding:14px; background:var(--bg); display:flex; flex-direction:column; gap:9px;}
-  .msg{max-width:80%; padding:9px 13px; border-radius:16px; font-size:14px; line-height:1.6; animation:fade .25s ease; word-break:break-word;}
-  .msg.idol{align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:5px;}
-  .msg.me{align-self:flex-end; background:linear-gradient(180deg,#ff90b3,var(--pink)); color:#fff; border-bottom-right-radius:5px;}
-  .msg.sys{align-self:center; background:transparent; color:var(--muted); font-size:11px;}
   .typing{align-self:flex-start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 15px;}
   .typing span{display:inline-block; width:7px; height:7px; margin:0 1px; background:var(--pink); border-radius:50%; animation:blink 1.2s infinite;}
   .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
   @keyframes blink{0%,60%,100%{opacity:.25; transform:translateY(0);}30%{opacity:1; transform:translateY(-3px);}}
-
-  .chips{display:flex; gap:7px; overflow-x:auto; padding:9px 12px 0; background:var(--bg);}
-  .chip{white-space:nowrap; border:1.5px solid var(--line); background:#fff; color:var(--pink-deep);
-    border-radius:20px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; flex:0 0 auto;}
-  .chip:active{background:var(--pink-soft);}
-  .inputrow{display:flex; gap:8px; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); background:var(--bg); align-items:center;}
-  .inputrow input{flex:1;}
-  .sendbtn{border:none; background:var(--fill); color:#fff; font-weight:800; border-radius:14px; padding:0 18px; height:46px; cursor:pointer; font-size:14px;}
-  .mute{border:none; background:#fff; border:2px solid var(--line); border-radius:12px; width:46px; height:46px; cursor:pointer; font-size:18px;}
 
   /* ---- result ---- */
   .scorecard{background:var(--card); border-radius:22px; padding:22px; box-shadow:var(--shadow); text-align:center; margin-top:6px;}
@@ -166,9 +128,6 @@
   .actions{display:flex; gap:10px; margin-top:18px;}
 
   /* ---- liveness & polish ---- */
-  .timeleft.urgent{animation:beat .55s ease-in-out infinite; color:#ffb0bd;}
-  @keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
-  .moodwrap .moodface{font-size:13px; min-width:16px; text-align:center;}
   /* difficulty selector */
   .diffs{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
   .diff{flex:1; background:var(--card); border:2px solid transparent; border-radius:14px; padding:9px 4px; text-align:center; cursor:pointer; box-shadow:var(--shadow); font-size:12px; font-weight:700; color:var(--ink); transition:.15s;}
@@ -187,11 +146,6 @@
   .sendbtn:disabled{background:#e9dde2; color:#6f5e67; cursor:not-allowed;}
 
   /* ---- events / hype / endings / dex / modal ---- */
-  .evbanner{position:absolute; top:8px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.18); color:#fff; font-size:11px; font-weight:700; padding:3px 12px; border-radius:20px; z-index:4;}
-  .hypewrap{display:flex; align-items:center; gap:6px; justify-content:center; margin-top:5px; font-size:11px; color:#ffd1e0;}
-  .hypebar{width:120px; height:6px; background:rgba(255,255,255,.18); border-radius:3px; overflow:hidden;}
-  .hypebar > div{height:100%; width:0%; background:linear-gradient(90deg,#ffb347,#ff5b7a); transition:width .3s;}
-  .hypewrap .combo{font-weight:800; color:#ffd76b; min-width:56px; text-align:left;}
   .heart{position:absolute; bottom:24px; font-size:20px; pointer-events:none; animation:rise 1.6s ease-out forwards; z-index:6;}
   @keyframes rise{0%{transform:translateY(0) scale(.6); opacity:0;}15%{opacity:1;}100%{transform:translateY(-150px) scale(1.2); opacity:0;}}
   .endingcard{background:linear-gradient(180deg,#fff,#fff6fa); border:2px dashed var(--line); border-radius:16px; padding:14px; margin-bottom:14px;}
@@ -254,19 +208,7 @@
   .btn:active{ transform:translateY(2px); box-shadow:0 4px 12px rgba(255,94,142,.4); }
   .btn.ghost{ background:rgba(255,255,255,.86); color:var(--brand-ink); }
 
-  .callbar{ background:linear-gradient(180deg,#241526,#190f1c); }
-  .stage{ background:radial-gradient(125% 85% at 50% 0%, color-mix(in srgb, var(--mc) 30%, #2a1c25), #211520 72%); }
-  .stage::after{ content:""; position:absolute; top:36px; left:50%; transform:translateX(-50%); width:160px; height:160px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--mc) 55%, transparent), transparent 66%); filter:blur(7px); pointer-events:none; z-index:0; }
-  .stage .av{ filter:drop-shadow(0 8px 18px color-mix(in srgb, var(--mc) 55%, rgba(0,0,0,.4))); }
-  .stage .av,.stage .nick,.stage .moodwrap,.stage .hypewrap{ position:relative; z-index:1; }
-  .stage .timeleft,.stage .lag{ z-index:4; }
-  .stage{ padding-top:36px; }
 
-  .msg{ box-shadow:0 3px 10px rgba(180,120,140,.12); }
-  .msg.idol{ box-shadow:0 4px 14px rgba(180,120,140,.16); }
-  .msg.me{ background:var(--fill); box-shadow:0 6px 16px rgba(255,94,142,.3); }
-  .chip{ box-shadow:0 3px 8px rgba(232,93,134,.1); }
-  .inputrow{ box-shadow:0 -6px 18px rgba(232,93,134,.08); }
 
   .scorecard{ background:linear-gradient(180deg,#ffffff,#fff4f9); border:1px solid #ffe1ec; }
   .rank{ animation:rankpop .7s cubic-bezier(.2,1.3,.4,1) both; }
@@ -341,37 +283,10 @@
   #app::before,#app::after{ opacity:.32; }
 
   /* ---- camera self-view (WebGL beautify) ---- */
-  .campip{ position:absolute; right:10px; bottom:10px; width:84px; height:108px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.55); box-shadow:0 4px 14px rgba(0,0,0,.45); z-index:3; background:#1a0f1d; animation:pop2 .3s ease; }
-  .campip canvas{ width:100%; height:100%; display:block; }
-  .campip .camlabel{ position:absolute; left:5px; bottom:3px; font-size:9px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.7); }
   .mute.on{ background:var(--pink); color:#fff; border-color:var(--pink); }
   .aiv{ background:linear-gradient(180deg,#f5f1ff,#fff); border:1px solid #e3d8ff; border-radius:14px; padding:12px 14px; margin:10px 0 2px; text-align:left; animation:itemin .4s both; }
   .aiv b{ font-size:13px; color:#6a4bc8; } .aiv p{ font-size:12px; color:var(--ink); margin:5px 0 0; line-height:1.7; }
   .ailoading{ font-size:12px; color:var(--muted); margin:10px 0; }
-
-  /* ============ TALK: 2カラム化（PC＝推しの顔が常時見える）＋ 操作ボタン刷新 ============ */
-  /* 共通（スマホ縦＝従来どおりの縦積み） */
-  .talkmain{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
-  .talkside{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
-  .stage{ flex:0 0 auto; }
-  .chat{ min-height:0; }
-
-  /* 操作ボタン（🎙️話す / 🔊声 / 📷カメラ）を色＋ラベルで明確に区別 */
-  .ctrlrow{ display:flex; gap:8px; padding:8px 12px 0; background:var(--bg); }
-  .ctrlbtn{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; border:2px solid var(--line);
-    background:#fff; border-radius:14px; padding:8px 4px 6px; cursor:pointer; font-family:inherit; transition:.15s;
-    position:relative; overflow:hidden; }
-  .ctrlbtn .ci{ font-size:19px; line-height:1; }
-  .ctrlbtn .cl{ font-size:10.5px; font-weight:800; letter-spacing:.02em; }
-  .ctrlbtn:active{ transform:translateY(1px); }
-  .ctrlbtn.cmic{ border-color:#ffb3c8; color:var(--brand-ink); }
-  .ctrlbtn.cmic .ci::after{ }
-  .ctrlbtn.cmic.on{ background:var(--fill); border-color:#c22a62; color:#fff; animation:recpulse 1s infinite; }
-  @keyframes recpulse{ 0%,100%{ box-shadow:0 3px 12px rgba(255,79,116,.5); } 50%{ box-shadow:0 3px 22px rgba(255,79,116,.9); } }
-  .ctrlbtn.cvoice{ border-color:#c7b6ff; color:#7a5bd8; background:linear-gradient(180deg,#fbf9ff,#fff); }
-  .ctrlbtn.cvoice.on{ background:#efe9ff; border-color:#a98fff; color:#5e42b8; }
-  .ctrlbtn.ccam{ border-color:#8fe0d3; color:#17766a; background:linear-gradient(180deg,#f6fffd,#fff); }
-  .ctrlbtn.ccam.on{ background:linear-gradient(180deg,#17766a,#12665b); border-color:#12665b; color:#fff; box-shadow:0 3px 14px rgba(34,185,166,.5); }
 
   /* ホーム：カメラON/OFF 確認トグル */
   .camtoggle{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -414,30 +329,6 @@
   .slider{ -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:3px; background:linear-gradient(90deg,#ffd6e3,#ff9ec0); outline:none; cursor:pointer; }
   .slider::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--pink); cursor:pointer; box-shadow:0 2px 7px rgba(232,93,134,.45); }
   .slider::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--pink); cursor:pointer; box-shadow:0 2px 7px rgba(232,93,134,.45); }
-
-  /* PC（横幅760px以上）：通話画面を 2カラムの“ビデオ通話”レイアウトに */
-  @media (min-width:760px){
-    body:has(#screen-talk.active) #app{ max-width:1060px; height:100vh; min-height:100vh; box-shadow:0 0 90px rgba(232,93,134,.2); }
-    #screen-talk{ height:100vh; }
-    .talkmain{ flex-direction:row; }
-    .stage{ flex:1.18 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:44px 20px 26px; }
-    .stage .av{ width:300px; height:360px; max-height:52vh; }
-    .stage::after{ top:calc(50% - 20px); transform:translate(-50%,-50%); width:300px; height:300px; }
-    .stage .nick{ font-size:14px; }
-    .stage .moodbar, .stage .hypebar{ width:160px; }
-    .talkside{ flex:.9 1 0; min-width:330px; border-left:1px solid var(--line); background:var(--bg);
-      box-shadow:-10px 0 28px rgba(232,93,134,.06); }
-    .chat{ padding:18px 18px; }
-    .campip{ width:120px; height:150px; right:14px; bottom:14px; }
-    .timeleft{ font-size:15px; }
-  }
-
-  /* スマホ：通話画面を画面の高さに固定し、会話の欄だけをスクロールさせる */
-  @media (max-width:759px){
-    #screen-talk{ height:100vh; height:100dvh; min-height:0; }
-  }
-  /* とても背の低いスマホは顔を少し小さくして、会話の欄を残す */
-  @media (max-width:759px) and (max-height:600px){ .stage .av{ width:112px; height:128px; } }
 
   /* ============ 本番リハーサル（実践モード）: オンライン特典会風のグリーン基調 ============ */
   #screen-prep{ padding:0; background:#ffffff; color:#2a2a2a; height:100vh; height:100dvh; min-height:0; }
@@ -487,21 +378,134 @@
 
   .aitext{ font-size:13px; line-height:1.85; margin:0 0 12px; text-align:left; }
   /* 抜ける道と返事待ち */
-  .leavebtn{ flex:0 0 auto; min-height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.45); background:transparent; color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .qcancel{ width:auto; min-width:140px; margin-top:18px; }
+
+
+  /* ============ 通話（ビデオ通話の形） ============ */
+  #screen-talk{ padding:0; position:relative; overflow:hidden; background:#1b1119; color:#fff; height:100vh; height:100dvh; min-height:0; }
+  .talkmain{ flex:1 1 auto; min-height:0; position:relative; }
+  .stage{ position:absolute; inset:0; overflow:hidden; text-align:center;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--mc) 42%, #43303c), color-mix(in srgb, var(--mc) 20%, #24171f) 70%, #1b1119); }
+  .room{ position:absolute; inset:0; pointer-events:none; }
+  .room svg{ width:100%; height:100%; display:block; }
+  .room .bulb{ animation:twinkle 3.2s ease-in-out infinite; }
+  .room .bulb:nth-of-type(3n){ animation-delay:-1.1s; }
+  .room .bulb:nth-of-type(3n+1){ animation-delay:-2.2s; }
+  @keyframes twinkle{ 0%,100%{opacity:.95;} 50%{opacity:.5;} }
+  .stage .av{ position:absolute; left:50%; top:calc(128px + env(safe-area-inset-top)); height:56%; width:auto; aspect-ratio:4/5; transform:translateX(-50%); z-index:1;
+    filter:drop-shadow(0 10px 22px rgba(20,8,16,.45));
+    -webkit-mask-image:linear-gradient(#000 84%, transparent); mask-image:linear-gradient(#000 84%, transparent); }
+  .stage .av .art{ width:100%; height:100%; display:block; }
+  .stage .av.bump{ animation:avbump .5s ease; }
+  .stage .av.shake{ animation:avshake .45s ease; }
+  @keyframes avbump{ 0%,100%{ transform:translateX(-50%); } 30%{ transform:translateX(-50%) translateY(-18px) scale(1.04); } 60%{ transform:translateX(-50%) translateY(3px); } }
+  @keyframes avshake{ 0%,100%{ transform:translateX(-50%); } 25%{ transform:translateX(calc(-50% - 9px)) rotate(-1.2deg); } 55%{ transform:translateX(calc(-50% + 8px)) rotate(1deg); } 80%{ transform:translateX(calc(-50% - 4px)); } }
+
+  /* 上の帯 */
+  .timerbar{ position:absolute; top:0; left:0; right:0; height:5px; background:rgba(0,0,0,.35); z-index:8; }
+  .timerbar > div{ height:100%; width:100%; background:linear-gradient(90deg,#7CFC9A,#ffe06b); transition:width .25s linear; }
+  .timerbar.warn > div{ background:linear-gradient(90deg,#ffb347,#ff5b5e); }
+  .callbar{ position:absolute; top:0; left:0; right:0; z-index:7; display:flex; align-items:center; gap:10px;
+    padding:calc(12px + env(safe-area-inset-top)) 12px 18px; background:linear-gradient(180deg, rgba(14,6,12,.82), transparent); }
+  .callbar .who{ flex:1; min-width:0; font-weight:800; font-size:15px; text-align:left; white-space:nowrap; line-height:1.3; }
+  .callbar .who small{ display:block; font-size:12px; font-weight:400; color:#f1dbe4; }
+  .callbar .rec{ flex:0 0 auto; font-size:12px; color:#ffd0dc; white-space:nowrap; }
+  .callbar .sig{ flex:0 0 auto; display:flex; gap:3px; align-items:flex-end; height:14px; }
+  .callbar .sig i{ width:4px; background:#7CFC9A; border-radius:1px; }
+  .leavebtn{ flex:0 0 auto; min-height:34px; padding:0 13px; border-radius:17px; border:1px solid rgba(255,255,255,.45); background:rgba(0,0,0,.25); color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .leavebtn.armed{ background:#c22a62; border-color:#c22a62; }
-  .callbar .who{ min-width:0; white-space:nowrap; }
-  .callbar .who small{ display:block; font-size:12px; font-weight:400; }
-  .callbar .rec, .callbar .sig{ flex:0 0 auto; white-space:nowrap; }
   .callbar:has(.leavebtn.armed) .rec{ display:none; }
   @media (max-width:359px){ .callbar .rec{ display:none; } }
-  .qcancel{ width:auto; min-width:140px; margin-top:18px; }
-  .typing em{ font-style:normal; font-size:12px; color:var(--muted); margin-left:8px; }
 
-  /* 「あと少しです」右上表示 */
-  .almost{ position:absolute; top:34px; right:12px; font-size:11px; font-weight:800; color:#fff; background:rgba(184,40,58,.96);
-    padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(-5px); transition:.3s; pointer-events:none; z-index:5;
-    box-shadow:0 3px 12px rgba(231,89,91,.5); white-space:nowrap; }
+  /* 残り時間・機嫌・盛り上がり */
+  .meters{ position:absolute; left:10px; top:calc(62px + env(safe-area-inset-top)); z-index:4; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+  .moodwrap,.hypewrap{ display:flex; align-items:center; gap:6px; font-size:12px; color:#ffe4ee; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
+  .moodbar,.hypebar{ width:74px; height:6px; background:rgba(255,255,255,.22); border-radius:3px; overflow:hidden; }
+  .moodbar > div{ height:100%; width:70%; background:#7CFC9A; transition:width .35s ease, background .35s; }
+  .hypebar > div{ height:100%; width:0%; background:linear-gradient(90deg,#ffb347,#ff5b7a); transition:width .3s; }
+  .moodwrap .moodface{ font-size:13px; min-width:16px; }
+  .hypewrap .combo{ font-weight:800; color:#ffd76b; }
+  .hypewrap .combo:empty{ display:none; }
+  .stage .nick{ font-size:12px; color:#ffd1e0; background:rgba(14,6,12,.5); border-radius:12px; padding:3px 9px; }
+  .stage .nick:empty{ display:none; }
+  .timeleft{ position:absolute; top:calc(62px + env(safe-area-inset-top)); right:10px; z-index:4; min-width:62px; font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; background:rgba(14,6,12,.55); border-radius:14px; padding:4px 10px; }
+  .timeleft.urgent{ animation:beat .55s ease-in-out infinite; color:#ffb0bd; }
+  @keyframes beat{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.14);} }
+  .evbanner{ background:rgba(255,255,255,.22); font-size:12px; font-weight:700; padding:3px 10px; border-radius:12px; white-space:nowrap; }
+  .lag{ position:absolute; top:calc(178px + env(safe-area-inset-top)); left:12px; font-size:12px; color:#ffd76b; opacity:0; transition:.2s; z-index:4; }
+  .lag.show{ opacity:1; }
+  .almost{ position:absolute; top:calc(98px + env(safe-area-inset-top)); right:10px; font-size:12px; font-weight:800; color:#fff; background:rgba(184,40,58,.96);
+    padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(-5px); transition:.3s; pointer-events:none; z-index:5; white-space:nowrap; }
   .almost.show{ opacity:1; transform:none; animation:beat 1.1s ease-in-out infinite; }
+
+  /* 右側の丸ボタン（声・カメラ） */
+  .sidebtns{ position:absolute; right:10px; top:calc(136px + env(safe-area-inset-top)); z-index:5; display:flex; flex-direction:column; gap:10px; }
+  .ctrlbtn{ display:flex; flex-direction:column; align-items:center; gap:3px; border:none; background:none; padding:0; color:#fff; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .ctrlbtn .ci{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(14,6,12,.55); border:1px solid rgba(255,255,255,.28); transition:.15s; }
+  .ctrlbtn svg{ width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .ctrlbtn:active .ci{ transform:scale(.92); }
+  .ctrlbtn .cut{ display:none; }
+  .ctrlbtn.cvoice.on .ci{ background:#fff; color:#5e42b8; }
+  .ctrlbtn.cvoice.on .wv{ display:none; }
+  .ctrlbtn.cvoice.on .cut{ display:inline; }
+  .ctrlbtn.ccam.on .ci{ background:#1f9c8b; border-color:#8fe0d3; }
+  .ctrlbtn.cmic{ flex:0 0 auto; text-shadow:none; }
+  .ctrlbtn.cmic .ci{ background:rgba(255,255,255,.14); }
+  .ctrlbtn.cmic .cl{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .ctrlbtn.cmic.on .ci{ background:var(--fill); border-color:#ff9ec0; animation:recpulse 1s infinite; }
+  @keyframes recpulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,79,116,.35); } 50%{ box-shadow:0 0 0 8px rgba(255,79,116,.12); } }
+
+  .campip{ position:absolute; left:10px; bottom:calc(46% + 6px); width:82px; height:104px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.7); box-shadow:0 4px 14px rgba(0,0,0,.45); z-index:3; background:#1a0f1d; animation:pop2 .3s ease; }
+  .campip canvas{ width:100%; height:100%; display:block; }
+  .campip .camlabel{ position:absolute; left:5px; bottom:3px; font-size:11px; text-shadow:0 1px 2px rgba(0,0,0,.8); }
+
+  /* 下の会話と入力（映像の上に重ねる） */
+  .talkside{ position:absolute; left:0; right:0; bottom:0; height:46%; z-index:6; display:flex; flex-direction:column;
+    background:linear-gradient(180deg, transparent 0, rgba(20,9,16,.55) 30%, rgba(20,9,16,.92) 72%, #180d15); }
+  .chat{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:18px 12px 4px; display:flex; flex-direction:column; gap:7px;
+    -webkit-mask-image:linear-gradient(transparent, #000 44px); mask-image:linear-gradient(transparent, #000 44px); }
+  .chat > :first-child{ margin-top:auto; }
+  .msg{ flex:0 0 auto; max-width:82%; padding:8px 13px; border-radius:17px; font-size:14px; line-height:1.55; text-align:left; animation:msgin .28s cubic-bezier(.2,1.3,.4,1); word-break:break-word; }
+  .msg.idol{ align-self:flex-start; background:rgba(255,255,255,.95); color:var(--ink); border-bottom-left-radius:5px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .msg.me{ align-self:flex-end; background:var(--fill); color:#fff; border-bottom-right-radius:5px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .msg.sys{ align-self:center; max-width:94%; text-align:center; background:rgba(0,0,0,.42); color:#f3dde6; font-size:12px; line-height:1.5; padding:4px 11px; }
+  @keyframes msgin{ from{ opacity:0; transform:translateY(10px) scale(.92);} to{ opacity:1; transform:none;} }
+  .typing{ flex:0 0 auto; }
+  .typing em{ font-style:normal; font-size:12px; color:var(--muted); margin-left:8px; }
+  .chips{ flex:0 0 auto; display:flex; gap:7px; overflow-x:auto; padding:7px 12px 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chips .chip{ white-space:nowrap; flex:0 0 auto; border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.14); color:#fff; border-radius:20px; min-height:34px; padding:6px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .chips .chip:active{ background:var(--fill); }
+  .inputrow{ flex:0 0 auto; display:flex; gap:8px; align-items:center; padding:8px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .inputrow input[type=text]{ flex:1; min-width:0; width:auto; height:46px; border-radius:23px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.96); padding:0 16px; }
+  .sendbtn{ flex:0 0 auto; border:none; background:var(--fill); color:#fff; font-family:inherit; font-weight:800; font-size:14px; border-radius:23px; padding:0 17px; height:46px; cursor:pointer; }
+  .sendbtn:disabled{ background:rgba(255,255,255,.16); color:#d9c6cf; }
+
+  /* 通話の演出 */
+  .connecting{ position:absolute; inset:0; z-index:9; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; pointer-events:none; opacity:0; visibility:hidden; }
+  .connecting.go{ animation:connect 1.1s ease forwards; }
+  @keyframes connect{ 0%{ opacity:1; visibility:visible; background:#12080f; } 45%{ opacity:1; visibility:visible; background:rgba(18,8,15,.55); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);} 99%{ visibility:visible; } 100%{ opacity:0; visibility:hidden; background:rgba(18,8,15,0); -webkit-backdrop-filter:blur(0); backdrop-filter:blur(0);} }
+  .uchiwa{ position:absolute; z-index:5; pointer-events:none; font-weight:900; font-size:34px; color:#fff; white-space:nowrap; top:29%; left:9%;
+    -webkit-text-stroke:7px #d13a72; paint-order:stroke fill; text-shadow:0 5px 16px rgba(0,0,0,.4); animation:uchiwa 1.3s cubic-bezier(.2,1.5,.4,1) forwards; }
+  .uchiwa.right{ left:auto; right:14%; top:44%; -webkit-text-stroke-color:#c47a00; font-size:27px; }
+  @keyframes uchiwa{ 0%{ opacity:0; transform:scale(.3) rotate(-14deg);} 22%{ opacity:1; transform:scale(1.14) rotate(-7deg);} 75%{ opacity:1; transform:scale(1) rotate(-7deg);} 100%{ opacity:0; transform:translateY(-26px) rotate(-7deg);} }
+
+  @media (min-width:760px){
+    body:has(#screen-talk.active) #app{ max-width:1060px; height:100vh; min-height:100vh; box-shadow:0 0 90px rgba(232,93,134,.2); }
+    #screen-talk{ height:100vh; }
+    .talkmain{ display:flex; }
+    .stage{ position:relative; inset:auto; flex:1.25 1 0; }
+    .stage .av{ height:calc(100% - 90px); top:90px; }
+    .talkside{ position:static; height:auto; flex:.85 1 0; min-width:330px; background:#1f121c; }
+    .campip{ left:14px; bottom:14px; width:120px; height:150px; }
+  }
+  @media (max-width:759px) and (max-height:600px){
+    .talkside{ height:50%; }
+    .stage .av{ top:60px; height:56%; }
+    .campip{ display:none !important; }
+    .sidebtns{ top:104px; gap:6px; }
+  }
+
 
   /* ============ DESIGN POLISH v2（HIG / Material3 / 8ptグリッド 反映）============ */
   :root{
@@ -728,35 +732,39 @@
 
   <!-- ============ TALK ============ -->
   <section id="screen-talk" class="screen">
+    <div class="timerbar" id="timerbar"><div id="timerfill"></div></div>
     <div class="callbar">
       <div class="sig"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:14px"></i></div>
       <div class="who" id="callWho">meegri（練習）</div>
       <div class="rec">● 録画禁止</div>
       <button class="leavebtn" id="leaveBtn">退出</button>
     </div>
-    <div class="timerbar" id="timerbar"><div id="timerfill"></div></div>
     <div class="talkmain">
       <div class="stage">
-        <div class="evbanner" id="evBanner" style="display:none"></div>
+        <div class="room" aria-hidden="true"><svg viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="rmLamp"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><radialGradient id="rmGlow"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g fill="#fff" opacity=".09"><path d="M0 0h70c-8 140 10 260-6 390-8 80 12 160 4 230H0z"/><path d="M18 0h14c-6 150 8 300-4 560h-10c10-230-6-400 0-560z"/><path d="M46 0h10c-6 160 6 290-4 500h-7c8-190-5-340 1-500z"/></g><g opacity=".22"><rect x="86" y="70" width="120" height="96" rx="6" fill="#0d0816"/><path d="M146 70v96M86 118h120" stroke="#fff" stroke-width="3"/><circle cx="176" cy="94" r="9" fill="#fff3c8"/></g><g fill="#140a11" opacity=".34"><rect x="262" y="250" width="113" height="9" rx="2"/><rect x="262" y="352" width="113" height="9" rx="2"/></g><g opacity=".4"><rect x="276" y="206" width="16" height="44" rx="2" fill="#ffd2e0"/><rect x="295" y="214" width="14" height="36" rx="2" fill="#bfe3ff"/><rect x="312" y="200" width="18" height="50" rx="2" fill="#ffe6a8"/><circle cx="353" cy="234" r="16" fill="#e8c2a0"/><circle cx="342" cy="219" r="7" fill="#e8c2a0"/><circle cx="364" cy="219" r="7" fill="#e8c2a0"/><rect x="280" y="312" width="42" height="40" rx="4" fill="#fff" opacity=".7"/><circle cx="301" cy="330" r="9" fill="#ff9ec0"/><path d="M340 352v-22c0-20 24-20 24 0v22z" fill="#bfe8c8"/></g><ellipse cx="300" cy="120" rx="150" ry="150" fill="url(#rmGlow)"/><ellipse cx="40" cy="430" rx="110" ry="110" fill="url(#rmGlow)" opacity=".6"/><path d="M0 140q60 52 140 48t120 8q70 2 115-52" fill="none" stroke="#2a1720" stroke-width="1.6" opacity=".55"/><circle class="bulb" cx="14" cy="150" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="52" cy="172" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="92" cy="184" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="134" cy="188" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="176" cy="182" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="220" cy="190" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="262" cy="196" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="304" cy="186" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="342" cy="170" r="9" fill="url(#rmLamp)"/><circle class="bulb" cx="368" cy="152" r="9" fill="url(#rmLamp)"/></svg></div>
         <div class="lag" id="lagLabel">📶 通信ラグ…</div>
         <div class="timeleft" id="timeLeft">0.0s</div>
         <div class="almost" id="almostDone">⏳ あと少しです</div>
         <div class="av" id="talkAv"></div>
-        <div class="nick" id="talkNick"></div>
-        <div class="moodwrap"><span>機嫌</span><div class="moodbar"><div id="moodfill"></div></div><span class="moodface" id="moodFace">😊</span></div>
-        <div class="hypewrap"><span>🔥</span><div class="hypebar"><div id="hypefill"></div></div><span class="combo" id="comboLabel"></span></div>
+        <div class="meters">
+          <div class="moodwrap"><span>機嫌</span><div class="moodbar"><div id="moodfill"></div></div><span class="moodface" id="moodFace">😊</span></div>
+          <div class="hypewrap"><span>🔥</span><div class="hypebar"><div id="hypefill"></div></div><span class="combo" id="comboLabel"></span></div>
+          <div class="nick" id="talkNick"></div>
+          <div class="evbanner" id="evBanner" style="display:none"></div>
+        </div>
+        <div class="sidebtns">
+          <button class="ctrlbtn cvoice" id="muteBtn" title="アイドルの声 ON/OFF"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.500-3.500H4z"/><path class="wv" d="M15.500 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/><path class="cut" d="M16 9.5l5 5M21 9.500l-5 5"/></svg></span><span class="cl">声</span></button>
+          <button class="ctrlbtn ccam" id="camBtn" title="カメラ ON/OFF（自分の顔・端末内のみ）"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12.500" height="10" rx="2"/><path d="M15.500 11l5.500-3v8l-5.500-3z"/></svg></span><span class="cl">カメラ</span></button>
+        </div>
         <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
+        <div class="connecting" id="connecting" aria-hidden="true">つながりました</div>
       </div>
       <div class="talkside">
         <div class="chat" id="chat"></div>
         <div class="chips" id="chips"></div>
-        <div class="ctrlrow">
-          <button class="ctrlbtn cmic" id="micBtn" title="マイクで話す（音声入力）"><span class="ci">🎙️</span><span class="cl">話す</span></button>
-          <button class="ctrlbtn cvoice" id="muteBtn" title="アイドルの声 ON/OFF"><span class="ci">🔊</span><span class="cl">声</span></button>
-          <button class="ctrlbtn ccam" id="camBtn" title="カメラ ON/OFF（自分の顔・端末内のみ）"><span class="ci">📷</span><span class="cl">カメラ</span></button>
-        </div>
         <div class="inputrow">
-          <input type="text" id="talkInput" maxlength="60" placeholder="🎙️で話す→もう一度🎙️で送信／入力はEnter" autocomplete="off" />
+          <button class="ctrlbtn cmic" id="micBtn" title="マイクで話す（音声入力）" aria-label="マイクで話す"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span><span class="cl">話す</span></button>
+          <input type="text" id="talkInput" maxlength="60" placeholder="話しかける" autocomplete="off" />
           <button class="sendbtn" id="sendBtn">送信</button>
         </div>
       </div>
@@ -1925,7 +1933,8 @@ function startTalk(){
   document.getElementById("screen-talk").classList.toggle("rehearsal", !!state.rehearsal);
   showScreen("talk");
   sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+talkSec(t, state.diff)+"秒）"));
-  sysMsg(state.rehearsal?"💡 本番リハーサル：時間・コンボは表示されません。最後まで集中して話そう！":"💡 持ち時間内に話しかけよう（下の鉄板フレーズのタップでもOK）");
+  if(state.rehearsal) sysMsg("💡 本番リハーサル：時間・コンボは表示されません。最後まで集中して話そう！");
+  const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
   if(state.memory) sysMsg("🧠 "+m.name+"は前回の会話を覚えているみたい…");
   if(state.purpose) sysMsg("📝 今日は「"+state.purpose+"」をしに来た！");
   if(!state.aiAllowed) sysMsg(SETTINGS.aiConsent===true ? "💬 本日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、今回は台本モードで進みます。" : "💬 台本モードで進みます（AI会話は設定でオンにできます）。");
@@ -2020,6 +2029,21 @@ function floatFx(aff){
 }
 function flashStage(){ var s=document.querySelector(".stage"); if(!s) return; var o=document.createElement("div"); o.className="stageflash"; s.appendChild(o); setTimeout(function(){ o.remove(); }, 550); }
 function bumpAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); setTimeout(function(){ a.classList.remove("bump"); }, 470); }
+function shakeAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); setTimeout(function(){ a.classList.remove("shake"); }, 470); }
+// うちわ風の大きな文字。機嫌やコンボが上がった瞬間だけ出す
+function uchiwa(text, right){
+  var stage=document.querySelector(".stage"); if(!stage) return;
+  var u=document.createElement("div"); u.className="uchiwa"+(right?" right":""); u.textContent=text;
+  stage.appendChild(u); setTimeout(function(){ u.remove(); }, 1350);
+}
+// 話の中身に合わせた手ぶり（ハート／ピース／手を振る）。当てはまらなければ出さない
+function handFor(reply, said){
+  var both=String(said||"")+"／"+String(reply||"");
+  if(/ピース/.test(both)) return "peace";
+  if(/(ハート|大好き|♡|愛して)/.test(both)) return "heart";
+  if(/(手を振|手振|またね|また来|ばいばい|バイバイ)/.test(both)) return "wave";
+  return "";
+}
 // 沈黙（無言）対応：一定時間ユーザーが話さないとアイドルから話しかける（段階的にエスカレート）
 function vsilence(m, tier){
   const pool = (m && m.v && m.v.silence) || DEFAULT_V.silence;
@@ -2087,15 +2111,18 @@ function finishIdolReply(text, emotion, aff, mood){
   if(mood) state.mood=clamp(state.mood+mood);
   updateMoodMeter();
   state.minMood=Math.min(state.minMood==null?70:state.minMood, state.mood);
-  if(aff){ floatFx(aff); if(aff>=8) bumpAvatar(); if(aff<0) flashStage(); }
+  if(aff){ floatFx(aff); if(aff>=5) bumpAvatar(); if(aff<0){ flashStage(); shakeAvatar(); } }
+  if(aff>=8) uchiwa("キュン！");
   setFace(emotion||"normal");
+  const hand=handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   const d=document.createElement("div"); d.className="msg idol"; d.textContent=text;
   c.appendChild(d); c.scrollTop=c.scrollHeight;
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+22); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
-  updateHype(); if(state.hype>=100){ state.hype=55; hypeBurst(); }
+  updateHype(); if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
+  if(state.hype>=100){ state.hype=55; hypeBurst(); }
   state.busy=false; state.lastActivityAt=performance.now();
   updateSendBtn();
 }
@@ -2755,7 +2782,6 @@ function init(){
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted; if(tts.muted) tts.stop();
     var mb=document.getElementById("muteBtn");
-    mb.querySelector(".ci").textContent = tts.muted?"🔇":"🔊";
     mb.querySelector(".cl").textContent = tts.muted?"ミュート":"声";
     mb.classList.toggle("on", tts.muted);
   };
