@@ -575,6 +575,31 @@
   .repo-detail{ margin-top:10px; text-align:left; }
   .btn.repo-save{ width:100%; margin-top:10px; min-height:46px; }
 
+  /* ============ ホーム：推しを大きく ============ */
+  #screen-home .members{ display:flex; gap:7px; align-items:stretch; }
+  #screen-home .member{ position:relative; flex:1 1 0; min-width:0; height:196px; padding:0; overflow:hidden; border:3px solid transparent; border-radius:18px;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--mc) 62%, #fff), color-mix(in srgb, var(--mc) 24%, #fff)); transition:flex-grow .35s cubic-bezier(.2,1.2,.4,1), border-color .2s, box-shadow .2s; }
+  #screen-home .member.sel{ flex-grow:1.65; border-color:var(--mc); transform:none; }
+  #screen-home .member:hover{ transform:none; }
+  #screen-home .member .av{ position:absolute; left:50%; bottom:40px; width:auto; height:150px; aspect-ratio:4/5; margin:0; transform:translateX(-50%); background:none; transition:height .35s cubic-bezier(.2,1.2,.4,1); }
+  #screen-home .member.sel .av{ height:164px; }
+  #screen-home .member .av .art{ width:100%; height:100%; display:block; }
+  #screen-home .member .mlabel{ position:absolute; left:0; right:0; bottom:0; min-height:44px; padding:4px 3px 5px; background:rgba(255,255,255,.93); display:flex; flex-direction:column; justify-content:center; line-height:1.35; }
+  #screen-home .member .nm{ white-space:nowrap; font-size:13px; }
+  #screen-home .member .cc{ margin:0; }
+  #screen-home .member .m-oshi{ position:absolute; top:6px; left:0; right:0; font-size:12px; font-weight:800; color:var(--brand-ink); text-shadow:0 0 4px #fff, 0 0 4px #fff; }
+  #screen-home .member .best{ top:auto; bottom:48px; left:6px; z-index:2; background:#fff3c4; border-radius:9px; padding:0 6px; }
+  #screen-home .member.sel::after{ z-index:2; top:7px; right:7px; }
+  @media (max-height:700px){
+    #screen-home .member{ height:160px; }
+    #screen-home .member .av, #screen-home .member.sel .av{ height:126px; bottom:38px; }
+  }
+  /* 小さすぎた文字 */
+  .newtag, .endingcard .endmeta, .bestline, .howto, .hint{ font-size:12px; }
+  .dp, .item .tx p{ font-size:12px; }
+  .dexcard .dexdesc, .dexcard .dexmeta{ font-size:12px; }
+  @media (max-width:359px){ #screen-home .member .nm{ white-space:normal; word-break:keep-all; } #screen-home .member .cc{ display:none; } }
+
   /* ============ DESIGN POLISH v2（HIG / Material3 / 8ptグリッド 反映）============ */
   :root{
     --fs-caption:13px; --fs-body:16px; --fs-title:20px; --fs-headline:26px; --fs-display:38px;
@@ -723,7 +748,7 @@
 
     <!-- ① 相手をえらぶ -->
     <div class="hcard">
-      <div class="hcard-h"><span class="hi">💗</span>① 相手をえらぶ</div>
+      <div class="hcard-h">推しをえらぶ</div>
       <div class="members" id="members"></div>
       <label class="field-label" for="nickname">呼ばれたい名前</label>
       <input type="text" id="nickname" maxlength="28" placeholder="例）そら ／ ドラマの話に来たよ" />
@@ -732,7 +757,7 @@
 
     <!-- ② チケット -->
     <div class="hcard">
-      <div class="hcard-h"><span class="hi">🎟️</span>② チケット・部</div>
+      <div class="hcard-h">枚数と部</div>
       <div class="stepper">
         <button class="stepbtn" id="tkMinus" aria-label="枚数を減らす">−</button>
         <div class="stepval"><span class="tkrow"><input type="number" id="tkInput" min="1" max="20" value="2" inputmode="numeric" aria-label="参加枚数" />枚</span><small id="tkSec">約20秒</small></div>
@@ -743,7 +768,7 @@
 
     <!-- ③ むずかしさ -->
     <div class="hcard">
-      <div class="hcard-h"><span class="hi">🎚️</span>③ むずかしさ</div>
+      <div class="hcard-h">むずかしさ</div>
       <div class="diffs" id="diffs"></div>
       <button class="disclosure" id="diffMore" aria-expanded="false"><span class="caret">▸</span>詳細（自分で調整）</button>
       <div class="diffsliders" id="diffSliders" hidden>
@@ -1757,7 +1782,7 @@ function buildHome(){
     const badge=BEST[m.id]?'<div class="best">★'+BEST[m.id].rank+'</div>':'';
     var rb=relBest(m.id), tier=rb?oshidoTier(rb.oshido):null;
     var oshi = (rb && rb.sessions>0) ? '<div class="m-oshi">'+'❤️'.repeat(tier.hearts)+' Lv.'+tier.lv+'</div>' : '';
-    d.innerHTML=badge+'<div class="av">'+renderFace("happy",m)+'</div><div class="nm">'+m.name+'</div><div class="cc">'+m.cc+'</div>'+oshi;
+    d.innerHTML='<div class="av">'+renderFace("happy",m)+'</div>'+badge+oshi+'<div class="mlabel"><div class="nm">'+m.name+'</div><div class="cc">'+m.cc+'</div></div>';
     d.onclick=()=>{ state.member=m; setBgTint(m.color); document.querySelectorAll(".member").forEach(x=>x.classList.remove("sel")); d.classList.add("sel"); validateHome(); updateMemRow(); updateNameReuse(); };
     mc.appendChild(d);
   });
