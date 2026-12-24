@@ -125,7 +125,7 @@
     background:linear-gradient(180deg,#2a1c25,#43303b); color:#fff; text-align:center;
     padding:14px 10px 10px; position:relative;
   }
-  .stage .av{width:140px; height:140px; margin:0 auto; filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));}
+  .stage .av{width:150px; height:172px; margin:0 auto; filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));}
   .stage .nick{font-size:12px; color:#ffd1e0; margin-top:2px; min-height:16px;}
   .moodwrap{display:flex; align-items:center; gap:6px; justify-content:center; margin-top:5px; font-size:10px; color:#ffd1e0;}
   .moodbar{width:120px; height:6px; background:rgba(255,255,255,.18); border-radius:3px; overflow:hidden;}
@@ -166,8 +166,6 @@
   .actions{display:flex; gap:10px; margin-top:18px;}
 
   /* ---- liveness & polish ---- */
-  .stage .av{animation:float 3.6s ease-in-out infinite;}
-  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
   .timeleft.urgent{animation:beat .55s ease-in-out infinite; color:#ffb0bd;}
   @keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
   .moodwrap .moodface{font-size:13px; min-width:16px; text-align:center;}
@@ -215,6 +213,23 @@
   .modalbox{background:#fff; border-radius:22px; padding:22px; width:100%; max-width:360px; max-height:88vh; max-height:88dvh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); animation:pop2 .3s ease;}
   .modalh{font-size:18px; margin:0 0 4px; color:var(--pink-deep); text-align:center;}
   .toast{position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:#3a2b33; color:#fff; font-size:13px; padding:11px 18px; border-radius:24px; z-index:200; box-shadow:0 8px 24px rgba(0,0,0,.3); animation:pop2 .3s ease;}
+
+  /* ---- 推しの絵の動き（呼吸・首のかしげ・髪のゆれ・手ぶり） ---- */
+  .art{ display:block; overflow:visible; }
+  .art .c-head{ transform-origin:120px 180px; animation:headsway 5.6s ease-in-out infinite; }
+  .art .c-body{ transform-origin:120px 300px; animation:breathe 3.4s ease-in-out infinite; }
+  .art .c-tail{ animation:tailsway 4.2s ease-in-out infinite; }
+  .art .c-tail.tl{ transform-origin:72px 80px; } .art .c-tail.tr{ transform-origin:168px 80px; animation-delay:-2.1s; }
+  .art .c-spark{ animation:spark 1.1s ease-in-out infinite; }
+  .art .g-wave{ transform-origin:200px 262px; animation:handwave .42s ease-in-out infinite alternate; }
+  .art .g-pop{ transform-origin:190px 280px; animation:handpop .34s cubic-bezier(.2,1.5,.4,1) both; }
+  .art .g-heart{ transform-origin:172px 182px; animation:handpop .4s .12s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes headsway{ 0%,100%{transform:rotate(-1.4deg);} 50%{transform:rotate(1.6deg) translateY(1px);} }
+  @keyframes breathe{ 0%,100%{transform:scale(1,1);} 50%{transform:scale(1.008,1.018);} }
+  @keyframes tailsway{ 0%,100%{transform:rotate(-1.8deg);} 50%{transform:rotate(2.2deg);} }
+  @keyframes spark{ 0%,100%{opacity:.35;} 50%{opacity:1;} }
+  @keyframes handwave{ from{transform:rotate(-9deg);} to{transform:rotate(12deg);} }
+  @keyframes handpop{ from{transform:translateY(46px) scale(.6); opacity:0;} to{transform:none; opacity:1;} }
 
   /* ============ DESIGN ENHANCEMENT ============ */
   :root{ --mc:#ff7fa8; }
@@ -406,7 +421,7 @@
     #screen-talk{ height:100vh; }
     .talkmain{ flex-direction:row; }
     .stage{ flex:1.18 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:44px 20px 26px; }
-    .stage .av{ width:248px; height:248px; }
+    .stage .av{ width:300px; height:360px; max-height:52vh; }
     .stage::after{ top:calc(50% - 20px); transform:translate(-50%,-50%); width:300px; height:300px; }
     .stage .nick{ font-size:14px; }
     .stage .moodbar, .stage .hypebar{ width:160px; }
@@ -422,7 +437,7 @@
     #screen-talk{ height:100vh; height:100dvh; min-height:0; }
   }
   /* とても背の低いスマホは顔を少し小さくして、会話の欄を残す */
-  @media (max-width:759px) and (max-height:600px){ .stage .av{ width:112px; height:112px; } }
+  @media (max-width:759px) and (max-height:600px){ .stage .av{ width:112px; height:128px; } }
 
   /* ============ 本番リハーサル（実践モード）: オンライン特典会風のグリーン基調 ============ */
   #screen-prep{ padding:0; background:#ffffff; color:#2a2a2a; height:100vh; height:100dvh; min-height:0; }
@@ -940,12 +955,6 @@ const FAV = {
   hinano: /((^|[^日基根見脚台標])本(?!当|気|番|人|日|物|命|格|音|心|店|社|部|来|体|年)|読書|小説|絵本|漫画|映画|カフェ|紅茶|コーヒー|静か|猫|お月|月見|満月|三日月|月明|月夜|月が(綺麗|きれい|好き|出)|月を見)/,
   koharu: /(スイーツ|ケーキ|甘い|お菓子|プリン|チョコ|動物|うさぎ|犬|ぬいぐるみ)/,
 };
-// 見た目の個性（髪型・髪色・髪飾り・瞳の大きさ）でしっかり差別化
-const STYLE = {
-  yui:    { hair:"twin", hairCol:"#a3673c", acc:"twinbow", accCol:"#ff6fa3", eye:1.06 },
-  hinano: { hair:"long", hairCol:"#2c2740", acc:"star",    accCol:"#c3b2ff", eye:0.9  },
-  koharu: { hair:"bob",  hairCol:"#8a5430", acc:"topbow",  accCol:"#5fd0c0", eye:1.24 },
-};
 // 自己ベスト（ローカル保存）
 const BEST_KEY="meegri_best_v1";
 function loadBest(){ try{ return JSON.parse(localStorage.getItem(BEST_KEY))||{}; }catch(e){ return {}; } }
@@ -1227,108 +1236,179 @@ function showScreen(name){
 }
 
 /* ============================================================
-   3. アイドルの顔（インラインSVG・表情差分）
-   emotion: normal | happy | shy | surprised | think | sad
-   ※本物の立ち絵にしたい時は、この関数を <img src> に差し替えるだけ。
+   3. 推しの絵（インラインSVG）
+   renderFace(emotion, m, opts) … 全身（胸から上）の絵を返す。
+   faceParts(emotion, m, opts)  … 表情の部分だけ。通話中はここだけ差し替えて、体の動きを止めない。
    ============================================================ */
+const LOOK = {
+  yui:    { style:"twin", hair:"#b06d42", hair2:"#8a4c29", line:"#5e3018", shine:"#f2c29a", iris:"#8a3f52", iris2:"#ff86ab", ribbon:"#ff5f97", dress:"#ff86ad", dress2:"#e75c8b", eye:1.0,  droop:0 },
+  hinano: { style:"long", hair:"#3b3357", hair2:"#2a2440", line:"#181329", shine:"#8d80c2", iris:"#3d3170", iris2:"#a993ff", ribbon:"#b7a4ff", dress:"#a795f5", dress2:"#8270d6", eye:0.9,  droop:-1.5 },
+  koharu: { style:"bob",  hair:"#94592f", hair2:"#77421f", line:"#502a12", shine:"#e6b085", iris:"#245f66", iris2:"#4fd3c1", ribbon:"#3fc8b4", dress:"#6fd9c8", dress2:"#3fb3a2", eye:1.1,  droop:2 },
+};
+function lookOf(m){ return LOOK[m&&m.id] || LOOK.yui; }
+let artSeq=0;
+
+// ---- 表情 ----
+function faceParts(emotion, m, opts){
+  opts=opts||{};
+  const L=lookOf(m), E=L.eye, ink="#33202a";
+  const EY=123, LX=97, RX=143;
+  const gid=opts.gid||"iris0";
+  // 開いた目。side は外側の向き（左目=-1、右目=+1）
+  function openEye(cx, side, o){
+    o=o||{};
+    const w=13.6*E*(o.w||1), h=17*E*(o.h||1), dx=o.dx||0, dy=o.dy||0, lid=o.lid||0, t=o.tilt||0;
+    const top=EY-h, clip="c"+(++artSeq);
+    const white="M"+(cx-w)+" "+(EY+1)+" C"+(cx-w)+" "+(EY-h*1.05)+" "+(cx+w)+" "+(EY-h*1.05)+" "+(cx+w)+" "+(EY+1)+" C"+(cx+w)+" "+(EY+h*1.02)+" "+(cx-w)+" "+(EY+h*1.02)+" "+(cx-w)+" "+(EY+1)+" Z";
+    const lidY=top+h*2*lid;
+    let s='<clipPath id="'+clip+'"><path d="'+white+'"/></clipPath>';
+    s+='<path d="'+white+'" fill="#fff"/>';
+    s+='<g clip-path="url(#'+clip+')">';
+    s+='<ellipse cx="'+(cx+dx)+'" cy="'+(EY+1.5+dy)+'" rx="'+(10.6*E*(o.iris||1))+'" ry="'+(14.6*E*(o.iris||1))+'" fill="url(#'+gid+')" stroke="'+ink+'" stroke-width="1.2"/>';
+    s+='<ellipse cx="'+(cx+dx)+'" cy="'+(EY+1+dy)+'" rx="'+(4.6*E*(o.iris||1))+'" ry="'+(6.2*E*(o.iris||1))+'" fill="#1d0f18"/>';
+    s+='<path d="M'+(cx-w)+' '+(top-6)+' H'+(cx+w)+' V'+(top+5.5)+' Q'+cx+' '+(top+10)+' '+(cx-w)+' '+(top+5.5)+' Z" fill="#3a2040" opacity=".22"/>';
+    s+='<circle cx="'+(cx+dx-4.2)+'" cy="'+(EY-4.5+dy)+'" r="'+(4.1*E)+'" fill="#fff"/>';
+    s+='<circle cx="'+(cx+dx+4)+'" cy="'+(EY+7+dy)+'" r="'+(2*E)+'" fill="#fff" opacity=".9"/>';
+    if(o.wet) s+='<ellipse cx="'+cx+'" cy="'+(EY+h-2)+'" rx="'+(w*0.8)+'" ry="4" fill="#bfe4ff" opacity=".9"/>';
+    if(lid>0) s+='<path d="M'+(cx-w-2)+' '+(top-8)+' H'+(cx+w+2)+' V'+(lidY+side*t)+' L'+(cx-w-2)+' '+(lidY-side*t)+' Z" fill="#ffe3d0"/>';
+    s+='</g>';
+    // 上まつげ（目尻を少しはねる）
+    const out=cx+side*(w+1), inn=cx-side*(w-0.5);
+    s+= lid>0
+      ? '<path d="M'+inn+' '+(lidY-t)+' Q'+cx+' '+(lidY-1.5)+' '+out+' '+(lidY+t)+' l'+(side*3)+' -1.2" stroke="'+ink+'" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M'+inn+' '+(EY-h*0.5)+' C'+(cx-side*w*0.55)+' '+(top-3)+' '+(cx+side*w*0.6)+' '+(top-3)+' '+out+' '+(EY-h*0.46)+' l'+(side*3.2)+' '+(1.6)+'" stroke="'+ink+'" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(!lid) s+='<path d="M'+(cx-w*0.55)+' '+(top-6)+' Q'+cx+' '+(top-9)+' '+(cx+w*0.6)+' '+(top-5.5)+'" stroke="'+L.line+'" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".55"/>';
+    s+='<path d="M'+(cx-w*0.4)+' '+(EY+h*0.86)+' Q'+cx+' '+(EY+h*0.98)+' '+(cx+w*0.45)+' '+(EY+h*0.84)+'" stroke="'+ink+'" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>';
+    return s;
+  }
+  const arc=function(cx){ const w=13.5*E; return '<path d="M'+(cx-w)+' '+(EY+5)+' Q'+cx+' '+(EY-11)+' '+(cx+w)+' '+(EY+5)+'" stroke="'+ink+'" stroke-width="4.4" fill="none" stroke-linecap="round"/>'; };
+  const shut=function(cx){ const w=13.5*E; return '<path d="M'+(cx-w)+' '+(EY+2)+' Q'+cx+' '+(EY+10)+' '+(cx+w)+' '+(EY+2)+'" stroke="'+ink+'" stroke-width="4" fill="none" stroke-linecap="round"/>'; };
+  const both=function(o){ return openEye(LX,-1,o)+openEye(RX,1,o); };
+  let eyes;
+  if(opts.blink) eyes=shut(LX)+shut(RX);
+  else switch(emotion){
+    case "happy": eyes=arc(LX)+arc(RX); break;
+    case "shy": eyes=both({dx:-4,dy:4,iris:.96,h:.96}); break;
+    case "surprised": eyes=both({h:1.14,iris:.82}); break;
+    case "think": eyes=both({dx:4,dy:-5,tilt:L.droop}); break;
+    case "sad": eyes=both({lid:.2,tilt:4,dy:2,wet:true}); break;
+    case "annoyed": eyes=both({lid:.4,dx:4,tilt:0}); break;
+    case "angry": eyes=both({lid:.24,tilt:-4.5}); break;
+    case "wink": eyes=openEye(LX,-1,{tilt:L.droop})+arc(RX); break;
+    default: eyes=both({tilt:L.droop});
+  }
+  // まゆ
+  const brow=function(x1,y1,cy,x2,y2){ return '<path d="M'+x1+' '+y1+' Q'+((x1+x2)/2)+' '+cy+' '+x2+' '+y2+'" stroke="'+L.line+'" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>'; };
+  let brows;
+  switch(emotion){
+    case "surprised": brows=brow(86,88,81,108,86)+brow(132,86,81,154,88); break;
+    case "sad": brows=brow(86,97,92,108,90)+brow(132,90,92,154,97); break;
+    case "angry": brows=brow(86,89,91,108,99)+brow(132,99,91,154,89); break;
+    case "annoyed": brows=brow(86,95,94,108,96)+brow(132,96,94,154,95); break;
+    case "think": brows=brow(86,94,90,108,94)+brow(132,90,83,154,89); break;
+    default: brows=brow(86,93,88,108,91)+brow(132,91,88,154,93);
+  }
+  // 口
+  const lip="#c9486b", MY=152;
+  const line=function(d,w){ return '<path d="'+d+'" stroke="'+lip+'" stroke-width="'+(w||2.8)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; };
+  const opened=function(w,h){ return '<path d="M'+(120-w)+' '+(MY-3)+' Q120 '+(MY-1)+' '+(120+w)+' '+(MY-3)+' Q'+(120+w*0.7)+' '+(MY+h)+' 120 '+(MY+h)+' Q'+(120-w*0.7)+' '+(MY+h)+' '+(120-w)+' '+(MY-3)+' Z" fill="#9c2f4e" stroke="'+lip+'" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="120" cy="'+(MY+h-3.2)+'" rx="'+(w*0.55)+'" ry="3" fill="#ff93a8"/>'; };
+  let mouth;
+  if(opts.mouth) mouth=opened(opts.mouth>1?10:7.5, opts.mouth>1?12:7);
+  else switch(emotion){
+    case "happy": case "wink": mouth=opened(13,12); break;
+    case "surprised": mouth='<ellipse cx="120" cy="'+(MY+3)+'" rx="5.5" ry="7" fill="#9c2f4e" stroke="'+lip+'" stroke-width="1.6"/>'; break;
+    case "shy": mouth=line("M110 "+(MY+1)+" q5 4 10 0 q5 -4 10 0",2.4); break;
+    case "sad": mouth=line("M110 "+(MY+5)+" Q120 "+(MY-5)+" 130 "+(MY+5)); break;
+    case "annoyed": mouth=line("M112 "+(MY+3)+" Q117 "+(MY-1)+" 121 "+(MY+2)+" Q125 "+(MY+4)+" 128 "+(MY+1)); break;
+    case "angry": mouth=line("M108 "+(MY+6)+" Q120 "+(MY-6)+" 132 "+(MY+6),3); break;
+    case "think": mouth=line("M116 "+(MY+2)+" Q122 "+(MY-1)+" 128 "+MY,2.4); break;
+    default: mouth=line("M109 "+(MY-1)+" Q120 "+(MY+9)+" 131 "+(MY-1));
+  }
+  // ほお
+  const red=emotion==="shy"?.75:(emotion==="angry"||emotion==="annoyed"||emotion==="sad")?0:(emotion==="happy"||emotion==="wink")?.55:.34;
+  let cheek='';
+  if(red){
+    cheek='<ellipse cx="85" cy="142" rx="11" ry="6" fill="#ff6f97" opacity="'+red+'"/><ellipse cx="155" cy="142" rx="11" ry="6" fill="#ff6f97" opacity="'+red+'"/>';
+    if(emotion==="shy") cheek+='<path d="M80 139l-3 6M87 139l-3 6M94 139l-3 6M152 139l-3 6M159 139l-3 6M166 139l-3 6" stroke="#e0486f" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>';
+  }
+  // 漫符
+  let mark='';
+  if(emotion==="angry") mark='<g stroke="#e8435f" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M178 62q6 4 0 9M192 60q-6 4 0 9M181 56q4 6 9 0M181 77q4-6 9 0"/></g>';
+  else if(emotion==="annoyed") mark='<path d="M184 88q9 13 0 18q-9-5 0-18z" fill="#9bd3ff" stroke="#5aa9e0" stroke-width="1.4"/>';
+  else if(emotion==="surprised") mark='<g fill="#ffb12b"><path d="M188 52l7 2-7 22-4-1z"/><circle cx="182" cy="84" r="3.2"/></g>';
+  else if(emotion==="think") mark='<g fill="#cfc7d4"><circle cx="180" cy="74" r="3"/><circle cx="191" cy="68" r="4"/><circle cx="204" cy="60" r="5"/></g>';
+  else if(emotion==="happy"||emotion==="wink") mark='<g class="c-spark" fill="#ffd45e"><path d="M42 70l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M198 58l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4z"/></g>';
+  else if(emotion==="sad") mark='<path d="M157 134q6 10 0 14q-6-4 0-14z" fill="#9bd3ff" opacity=".95"/>';
+  return { eyes:eyes, brows:brows, mouth:mouth, cheek:cheek, mark:mark };
+}
+
+// ---- 手ぶり ----
+function handShape(m){
+  const L=lookOf(m), skin="#ffe3d0", edge="#d9967c";
+  const palm='<g fill="'+skin+'" stroke="'+edge+'" stroke-width="1.8" stroke-linejoin="round">';
+  const sleeve=function(d){ return '<path d="'+d+'" fill="'+L.dress+'" stroke="'+L.dress2+'" stroke-width="2"/>'; };
+  return {
+    wave: '<g class="g-wave">'+sleeve("M180 300 L184 240 Q196 226 214 236 L228 300 Z")+palm+'<path d="M184 238 Q178 222 182 208 L181 186 Q186 180 190 187 L192 204 L194 178 Q199 172 203 179 L202 204 L208 182 Q214 178 216 186 L211 208 L220 195 Q227 193 226 201 Q220 222 213 236 Q200 246 184 238 Z"/></g></g>',
+    heart: '<g class="g-pop">'+sleeve("M168 300 L156 252 Q164 236 184 240 L212 300 Z")+palm+'<path d="M160 254 Q150 236 160 224 L176 222 Q188 232 184 246 Q174 258 160 254 Z"/><path d="M164 226 L152 206 Q154 198 162 201 L174 222 Z"/><path d="M172 222 L184 202 Q192 200 193 208 L182 228 Z"/></g><path class="g-heart" d="M172 197 C154 183 156 168 166 168 C170 168 172 171 172 174 C172 171 175 168 179 168 C189 168 190 183 172 197 Z" fill="#ff4f83" stroke="#fff" stroke-width="2.5"/></g>',
+    peace: '<g class="g-pop">'+sleeve("M176 300 L174 250 Q188 236 204 246 L224 300 Z")+palm+'<path d="M176 250 Q170 234 180 224 L170 186 Q175 179 181 185 L190 218 L198 183 Q205 178 208 186 L202 224 Q214 230 210 246 Q196 262 176 250 Z"/></g></g>',
+  };
+}
+
 function renderFace(emotion, m, opts){
   opts=opts||{};
-  const color=(m&&m.color)||"#ff7fa8", skin="#ffe6d2", iris="#5b3a2e", lip="#d4607c";
-  const stl=(m&&STYLE[m.id])||{hair:"long",hairCol:(m&&m.hair)||"#6b4a3a",acc:"topbow",accCol:color,eye:1.05};
-  const hair=stl.hairCol, ES=stl.eye||1.05, aC=stl.accCol||color;
-  const Lx=39, Rx=61, ey=54;
-  // --- 瞳パーツ ---
-  function eo(cx,extra){ const r=(extra||1)*ES;
-    return '<ellipse cx="'+cx+'" cy="'+ey+'" rx="'+(6*r)+'" ry="'+(7.6*r)+'" fill="#fff"/>'
-      +'<ellipse cx="'+cx+'" cy="'+(ey+1)+'" rx="'+(4.6*r)+'" ry="'+(6*r)+'" fill="'+iris+'"/>'
-      +'<ellipse cx="'+cx+'" cy="'+(ey+3)+'" rx="'+(4.3*r)+'" ry="'+(3*r)+'" fill="'+color+'" opacity=".5"/>'
-      +'<circle cx="'+cx+'" cy="'+(ey+1)+'" r="'+(2.3*r)+'" fill="#241310"/>'
-      +'<circle cx="'+(cx-1.7)+'" cy="'+(ey-1.8)+'" r="'+(1.8*r)+'" fill="#fff"/>'
-      +'<circle cx="'+(cx+1.6)+'" cy="'+(ey+3.6)+'" r="0.9" fill="#fff" opacity=".75"/>'
-      +'<path d="M'+(cx-6.4)+' '+(ey-4.6)+' Q'+cx+' '+(ey-7.8)+' '+(cx+6.4)+' '+(ey-4.6)+'" stroke="#241310" stroke-width="2.3" fill="none" stroke-linecap="round"/>'; }
-  function ar(cx){ return '<path d="M'+(cx-6)+' '+(ey+1.5)+' Q'+cx+' '+(ey-6)+' '+(cx+6)+' '+(ey+1.5)+'" stroke="#241310" stroke-width="2.7" fill="none" stroke-linecap="round"/>'; }
-  function cl(cx){ return '<path d="M'+(cx-6)+' '+ey+' Q'+cx+' '+(ey+4)+' '+(cx+6)+' '+ey+'" stroke="#241310" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; }
-  function fl(cx){ return '<line x1="'+(cx-6)+'" y1="'+(ey-1)+'" x2="'+(cx+6)+'" y2="'+(ey-1)+'" stroke="#241310" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="'+cx+'" cy="'+(ey+2)+'" rx="3" ry="2" fill="'+iris+'" opacity=".5"/>'; }
-  function sd(cx){ return '<path d="M'+(cx-6)+' '+(ey-2)+' Q'+cx+' '+(ey+4)+' '+(cx+6)+' '+(ey-2)+'" stroke="#241310" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+(ey+1)+'" r="2" fill="'+iris+'"/>'; }
-  const bA='<path d="M'+(Lx-5)+' 44 Q'+Lx+' 42.3 '+(Lx+5)+' 44" stroke="'+hair+'" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M'+(Rx-5)+' 44 Q'+Rx+' 42.3 '+(Rx+5)+' 44" stroke="'+hair+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
-  const bSad='<path d="M'+(Lx-5)+' 43 Q'+Lx+' 46 '+(Lx+5)+' 45.5" stroke="'+hair+'" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M'+(Rx-5)+' 45.5 Q'+Rx+' 46 '+(Rx+5)+' 43" stroke="'+hair+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
-  const bAng='<path d="M'+(Lx-5)+' 43 L'+(Lx+5)+' 47" stroke="'+hair+'" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M'+(Rx+5)+' 43 L'+(Rx-5)+' 47" stroke="'+hair+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  let eyes, brows=bA, mouth, blush="", extra="";
-  if(opts.blink){ eyes=cl(Lx)+cl(Rx); }
-  else switch(emotion){
-    case "happy": eyes=ar(Lx)+ar(Rx); break;
-    case "shy": eyes=ar(Lx)+ar(Rx); break;
-    case "surprised": eyes=eo(Lx,1.12)+eo(Rx,1.12); break;
-    case "think": eyes=cl(Lx)+eo(Rx); break;
-    case "sad": eyes=sd(Lx)+sd(Rx); brows=bSad; break;
-    case "annoyed": eyes=fl(Lx)+fl(Rx); brows=''; break;
-    case "angry": eyes=eo(Lx)+eo(Rx); brows=bAng; break;
-    default: eyes=eo(Lx)+eo(Rx);
-  }
-  if(opts.mouth) mouth='<ellipse cx="50" cy="68" rx="4" ry="5.2" fill="'+lip+'"/><ellipse cx="50" cy="69.6" rx="2.3" ry="2.4" fill="#ff8fa3"/>';
-  else switch(emotion){
-    case "happy": mouth='<path d="M42 66 Q50 76 58 66 Z" fill="'+lip+'"/><path d="M45 67.5 Q50 70.5 55 67.5" fill="#ff97ad"/>'; break;
-    case "surprised": mouth='<ellipse cx="50" cy="68.5" rx="3.6" ry="4.6" fill="'+lip+'"/>'; break;
-    case "shy": mouth='<path d="M46 67.5 Q50 70 54 67.5" stroke="'+lip+'" stroke-width="2" fill="none" stroke-linecap="round"/>'; break;
-    case "sad": mouth='<path d="M44 70.5 Q50 65.5 56 70.5" stroke="'+lip+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'; break;
-    case "annoyed": mouth='<path d="M45 69 Q50 67.5 55 69" stroke="'+lip+'" stroke-width="2" fill="none" stroke-linecap="round"/>'; break;
-    case "angry": mouth='<path d="M43 70.5 Q50 65.5 57 70.5" stroke="'+lip+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; break;
-    case "think": mouth='<path d="M46 68 Q49 66.6 53 68.4" stroke="'+lip+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>'; break;
-    default: mouth='<path d="M45.5 67 Q50 71 54.5 67" stroke="'+lip+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  }
-  if(emotion==="shy") blush='<ellipse cx="31" cy="62" rx="6.2" ry="3.7" fill="#ff8aa6" opacity=".62"/><ellipse cx="69" cy="62" rx="6.2" ry="3.7" fill="#ff8aa6" opacity=".62"/>';
-  else if(!(emotion==="angry"||emotion==="annoyed"||emotion==="sad")) blush='<ellipse cx="32" cy="62.5" rx="5.5" ry="3.2" fill="#ff9bb0" opacity=".42"/><ellipse cx="68" cy="62.5" rx="5.5" ry="3.2" fill="#ff9bb0" opacity=".42"/>';
-  if(emotion==="happy") extra='<text x="12" y="30" font-size="11" fill="#ffd76b">✦</text><text x="83" y="40" font-size="9" fill="#ffd76b">✦</text>';
-  else if(emotion==="surprised") extra='<text x="80" y="33" font-size="13" font-weight="bold" fill="'+color+'">!</text>';
-  else if(emotion==="think") extra='<text x="78" y="42" font-size="12" fill="#b9b9b9">…</text>';
-  else if(emotion==="angry") extra='<text x="73" y="33" font-size="14">💢</text>';
-  else if(emotion==="annoyed") extra='<ellipse cx="80" cy="46" rx="2.4" ry="3.8" fill="#9bd3ff"/>';
-  else if(emotion==="sad") extra='<ellipse cx="'+(Rx+5)+'" cy="60" rx="1.8" ry="3" fill="#9bd3ff" opacity=".9"/>';
-  const HL="#ffffff";
-  // ---- 髪型・髪飾り（メンバー別）----
-  let back, fringe, locks, acc;
-  if(stl.hair==="twin"){
-    back='<path d="M50 9 C27 9 19 30 20 54 C21 72 26 82 31 86 L35 64 C31 50 33 34 50 28 C67 34 69 50 65 64 L69 86 C74 82 79 72 80 54 C81 30 73 9 50 9 Z" fill="'+hair+'"/>'
-      +'<path d="M21 40 C7 47 6 68 13 86 C17 75 21 67 30 63 C25 55 24 46 29 41 Z" fill="'+hair+'"/>'
-      +'<path d="M79 40 C93 47 94 68 87 86 C83 75 79 67 70 63 C75 55 76 46 71 41 Z" fill="'+hair+'"/>';
-    fringe='<path d="M25 44 C24 24 36 15 50 15 C64 15 76 24 75 44 C68 30 60 31 56 38 C54 31 46 31 44 38 C40 31 32 30 25 44 Z" fill="'+hair+'"/>';
-    locks='<path d="M26 44 C23 52 24 62 27 70 L33 68 C30 60 30 52 32 46 Z" fill="'+hair+'"/><path d="M74 44 C77 52 76 62 73 70 L67 68 C70 60 70 52 68 46 Z" fill="'+hair+'"/>';
-    acc='<path d="M21 40 l-7 -5 0 11 z" fill="'+aC+'"/><path d="M21 40 l7 -5 0 11 z" fill="'+aC+'"/><circle cx="21" cy="40" r="2.7" fill="#fff"/><path d="M79 40 l-7 -5 0 11 z" fill="'+aC+'"/><path d="M79 40 l7 -5 0 11 z" fill="'+aC+'"/><circle cx="79" cy="40" r="2.7" fill="#fff"/>';
-  } else if(stl.hair==="bob"){
-    back='<path d="M50 9 C26 9 18 30 19 52 C20 68 25 78 30 82 L35 62 C31 48 33 34 50 28 C67 34 69 48 65 62 L70 82 C75 78 80 68 81 52 C82 30 74 9 50 9 Z" fill="'+hair+'"/>';
-    fringe='<path d="M24 47 C23 23 36 13 50 13 C64 13 77 23 76 47 C70 41 59 40 50 40 C41 40 30 41 24 47 Z" fill="'+hair+'"/>';
-    locks='<path d="M23 45 C20 56 21 70 27 80 L34 78 C28 68 28 55 31 46 Z" fill="'+hair+'"/><path d="M77 45 C80 56 79 70 73 80 L66 78 C72 68 72 55 69 46 Z" fill="'+hair+'"/>';
-    acc='<path d="M50 12 l-9 -5 0 11 z" fill="'+aC+'"/><path d="M50 12 l9 -5 0 11 z" fill="'+aC+'"/><circle cx="50" cy="12" r="3.4" fill="#fff"/>';
+  const n=++artSeq, gid="iris"+n, hg="hair"+n, dg="dress"+n;
+  const L=lookOf(m), f=faceParts(emotion, m, Object.assign({}, opts, {gid:gid})), skin="#ffe3d0", shade="#f2bfa6";
+  const hs='stroke="'+L.line+'" stroke-width="2.2" stroke-linejoin="round"';
+  const HF='fill="url(#'+hg+')" '+hs;
+  const ribbon=function(x,y,s,rot){ return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+s+')" fill="'+L.ribbon+'" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M0 0 C-10 -14 -28 -16 -28 -2 C-28 10 -12 10 0 0Z"/><path d="M0 0 C10 -14 28 -16 28 -2 C28 10 12 10 0 0Z"/><path d="M-3 3 L-14 22 L-6 20 L-3 26 L2 5Z"/><path d="M3 3 L14 22 L6 20 L3 26 L-2 5Z"/><circle r="5.5"/></g>'; };
+  let back="", tails="", front="", acc="";
+  if(L.style==="twin"){
+    back='<path d="M120 30 C70 30 56 68 60 116 C62 142 70 160 82 168 L158 168 C170 160 178 142 180 116 C184 68 170 30 120 30Z" '+HF+'/>';
+    tails='<g class="c-tail tl"><path d="M64 78 C28 82 14 122 20 162 C24 196 14 214 8 232 C30 232 46 214 50 196 C50 214 46 230 38 246 C68 236 80 202 74 164 C70 134 72 108 80 90Z" '+HF+'/><path d="M48 104 C34 136 40 170 30 204" stroke="'+L.shine+'" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/></g>'
+        +'<g class="c-tail tr"><path d="M176 78 C212 82 226 122 220 162 C216 196 226 214 232 232 C210 232 194 214 190 196 C190 214 194 230 202 246 C172 236 160 202 166 164 C170 134 168 108 160 90Z" '+HF+'/><path d="M192 104 C206 136 200 170 210 204" stroke="'+L.shine+'" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/></g>';
+    front='<path d="M66 116 C58 62 82 36 120 36 C158 36 182 62 174 116 C170 98 166 86 160 78 C157 88 150 94 140 96 C143 89 143 82 140 74 C132 88 116 96 98 97 C105 90 108 83 108 76 C100 88 90 93 82 94 C84 89 84 84 82 80 C74 90 68 102 66 116Z" '+HF+'/>'
+        +'<path d="M70 92 C62 120 62 150 70 176 C74 160 76 146 74 132 C76 142 80 148 84 152 C77 132 76 112 80 92Z" '+HF+'/><path d="M170 92 C178 120 178 150 170 176 C166 160 164 146 166 132 C164 142 160 148 156 152 C163 132 164 112 160 92Z" '+HF+'/>';
+    acc=ribbon(66,74,.82,-24)+ribbon(174,74,.82,24);
+  } else if(L.style==="long"){
+    back='<path d="M120 28 C66 28 52 74 52 130 C52 190 46 244 28 284 C54 288 74 280 82 268 C82 280 80 288 76 296 L164 296 C160 288 158 280 158 268 C166 280 186 288 212 284 C194 244 188 190 188 130 C188 74 174 28 120 28Z" '+HF+'/><path d="M66 120 C62 180 62 222 48 266 M174 120 C178 180 178 222 192 266" stroke="'+L.shine+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/>';
+    front='<path d="M66 120 C56 62 80 34 120 34 C160 34 184 62 174 120 C170 100 166 88 160 80 C160 88 154 95 146 97 C150 86 146 72 132 60 C129 76 112 93 84 101 C92 92 96 83 96 75 C84 85 72 100 66 120Z" '+HF+'/>'
+        +'<path d="M70 94 C60 140 62 182 58 222 C72 206 76 180 74 152 C76 164 80 170 84 176 C75 150 74 120 80 94Z" '+HF+'/><path d="M170 94 C180 140 178 182 182 222 C168 206 164 180 166 152 C164 164 160 170 156 176 C165 150 166 120 160 94Z" '+HF+'/>';
+    acc='<g transform="translate(164 82) rotate(12)"><path d="M0 -14 L4 -4.5 L14 -4.5 L6 2 L9 12 L0 6 L-9 12 L-6 2 L-14 -4.5 L-4 -4.5Z" fill="'+L.ribbon+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><circle cx="150" cy="68" r="3.4" fill="#fff"/>';
   } else {
-    back='<path d="M50 6 C22 6 15 32 15 60 C15 92 22 110 28 116 L34 70 C29 52 31 32 50 27 C69 32 71 52 66 70 L72 116 C78 110 85 92 85 60 C85 32 78 6 50 6 Z" fill="'+hair+'"/>';
-    fringe='<path d="M24 46 C22 22 37 13 50 13 C63 13 78 22 76 46 C72 30 57 31 53 44 L50 31 L47 44 C43 31 28 30 24 46 Z" fill="'+hair+'"/>';
-    locks='<path d="M23 44 C17 58 19 82 24 100 L31 98 C26 80 26 56 30 46 Z" fill="'+hair+'"/><path d="M77 44 C83 58 81 82 76 100 L69 98 C74 80 74 56 70 46 Z" fill="'+hair+'"/>';
-    acc='<text x="62" y="31" font-size="12" fill="'+aC+'">★</text>';
+    back='<path d="M120 28 C64 28 50 76 54 128 C56 162 58 184 76 194 C86 198 96 192 98 182 L142 182 C144 192 154 198 164 194 C182 184 184 162 186 128 C190 76 176 28 120 28Z" '+HF+'/>';
+    front='<path d="M66 114 C58 60 80 34 120 34 C160 34 182 60 174 114 C170 100 168 92 164 87 C152 95 136 99 122 97 C126 93 128 89 128 85 C116 95 98 99 80 93 C74 97 70 104 66 114Z" '+HF+'/>'
+        +'<path d="M70 90 C56 128 54 162 68 184 C74 192 86 190 88 180 C76 172 72 150 73 130 C76 140 80 146 85 150 C77 128 76 108 80 90Z" '+HF+'/><path d="M170 90 C184 128 186 162 172 184 C166 192 154 190 152 180 C164 172 168 150 167 130 C164 140 160 146 155 150 C163 128 164 108 160 90Z" '+HF+'/>';
+    acc=ribbon(150,44,.95,14);
   }
-  const body=
-    back
-    +'<path d="M22 118 C22 99 34 92 50 92 C66 92 78 99 78 118 Z" fill="'+color+'"/>'
-    +'<path d="M39 93 q3.5 6 5.5 0 q3.5 6 5.5 0 q3.5 6 5.5 0" stroke="#fff" stroke-width="2.6" fill="none"/>'
-    +'<path d="M50 99 l-7 -4 0 8 z" fill="'+HL+'"/><path d="M50 99 l7 -4 0 8 z" fill="'+HL+'"/><circle cx="50" cy="99" r="2.6" fill="'+color+'"/>'
-    +'<path d="M44 80 h12 v8 q-6 5 -12 0 z" fill="#f3cdb4"/>'
-    +'<ellipse cx="50" cy="50" rx="25" ry="28" fill="'+skin+'"/>'
-    + fringe + locks
-    +'<path d="M38 22 C45 18 55 18 62 22 C56 25 44 25 38 22 Z" fill="#fff" opacity=".2"/>'
-    + acc;
-  return '<svg viewBox="0 0 100 118" width="100%" height="100%" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg">'
-    + body + brows + eyes
-    + '<path d="M49.4 60 Q50 62.6 51.6 61" stroke="#e3b196" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
-    + mouth + blush + extra + '</svg>';
+  const shineRing='<path d="M80 64 q12 -10 24 -13 l-4 8 q12 -8 26 -9 l-3 7 q16 -1 30 10" stroke="'+L.shine+'" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';
+  const body='<g transform="translate(0 -7)"><path d="M30 300 C34 244 56 214 98 202 L108 194 Q120 204 132 194 L142 202 C184 214 206 244 210 300Z" fill="url(#'+dg+')" stroke="'+L.dress2+'" stroke-width="2"/>'
+    // ふくらんだ袖
+    +'<path d="M42 250 C36 224 56 206 82 208 C92 222 90 242 78 256 C66 262 50 260 42 250Z M198 250 C204 224 184 206 158 208 C148 222 150 242 162 256 C174 262 190 260 198 250Z" fill="'+L.dress+'" stroke="'+L.dress2+'" stroke-width="2"/>'
+    +'<path d="M46 248 q8 10 18 6 q8 10 16 0 M194 248 q-8 10 -18 6 q-8 10 -16 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    // えり
+    +'<path d="M106 196 C96 200 86 208 84 218 C96 222 110 216 120 204 C130 216 144 222 156 218 C154 208 144 200 134 196 Q120 208 106 196Z" fill="#fff" stroke="'+L.dress2+'" stroke-width="1.6"/>'
+    +'<path d="M104 236 Q120 244 136 236 M100 262 Q120 272 140 262" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/>'
+    +ribbon(120,216,.72,0)+'</g>'
+    +'<rect x="30" y="292" width="180" height="8" fill="'+L.dress2+'"/>';
+  return '<svg class="art" data-gid="'+gid+'" viewBox="0 0 240 300" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22101c"/><stop offset=".45" stop-color="'+L.iris+'"/><stop offset="1" stop-color="'+L.iris2+'"/></linearGradient>'
+    +'<linearGradient id="'+hg+'" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="'+L.hair+'"/><stop offset="1" stop-color="'+L.hair2+'"/></linearGradient>'
+    +'<linearGradient id="'+dg+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.dress+'"/><stop offset="1" stop-color="'+L.dress2+'"/></linearGradient></defs>'
+    +'<g class="c-all"><g class="c-head c-back">'+back+tails+'</g>'
+    +'<g class="c-body"><path d="M105 160 L105 190 Q120 200 135 190 L135 160Z" fill="'+skin+'"/><path d="M106 172 Q120 188 134 172 L134 166 L106 166Z" fill="'+shade+'"/>'+body+'</g>'
+    +'<g class="c-head c-front">'
+      +'<path d="M72 102 C72 62 92 46 120 46 C148 46 168 62 168 102 C168 132 160 150 146 163 C137 171 127 176 120 176 C113 176 103 171 94 163 C80 150 72 132 72 102Z" fill="'+skin+'" stroke="#e3a78d" stroke-width="1.6"/>'
+      +'<g class="f-cheek">'+f.cheek+'</g>'
+      +'<path d="M121 136 q3 4 -2 6" stroke="#dd9c84" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+      +'<g class="f-mouth">'+f.mouth+'</g>'
+      +'<g class="f-eyes">'+f.eyes+'</g>'
+      +front+shineRing+acc
+      +'<g class="f-brows">'+f.brows+'</g>'
+    +'</g></g>'
+    +'<g class="f-mark">'+f.mark+'</g>'
+    +'<g class="f-hand">'+(opts.hand?handShape(m)[opts.hand]||"":"")+'</g>'
+    +'</svg>';
 }
-function dotEye(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#3a2b33"/>'
-  + '<circle cx="'+(x-1)+'" cy="'+(y-1)+'" r="1" fill="#fff"/>';}
-function arcEye(x,y){return '<path d="M'+(x-5)+' '+(y+2)+' Q'+x+' '+(y-5)+' '+(x+5)+' '+(y+2)+'" stroke="#3a2b33" stroke-width="2.4" fill="none"/>';}
-function lineEye(x1,y,x2){return '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="#3a2b33" stroke-width="2.2"/>';}
-function sadEye(x,y){return '<path d="M'+(x-5)+' '+(y-3)+' Q'+x+' '+(y+3)+' '+(x+5)+' '+(y-1)+'" stroke="#3a2b33" stroke-width="2.2" fill="none"/>';}
-function blushes(c,o){c=c||"#ff8aa6"; o=o||0.4; return '<ellipse cx="34" cy="60" rx="6" ry="3.5" fill="'+c+'" opacity="'+o+'"/>'
-  + '<ellipse cx="66" cy="60" rx="6" ry="3.5" fill="'+c+'" opacity="'+o+'"/>';}
-function sparkle(){return '<text x="14" y="30" font-size="12" fill="#ffd76b">✦</text><text x="80" y="64" font-size="10" fill="#ffd76b">✦</text>';}
-function closedEye(x,y){return '<path d="M'+(x-5)+' '+y+' Q'+x+' '+(y+4)+' '+(x+5)+' '+y+'" stroke="#3a2b33" stroke-width="2.2" fill="none"/>';}
 
 /* ============================================================
    4. 音声合成（TTS）：ja-JP、女性声を優先、無ければフォールバック
@@ -1962,10 +2042,21 @@ function checkIdle(){
   }
 }
 // ---- 顔アニメ：まばたき & 口パク（リップシンク）----
-const faceState = { emotion:"normal", blink:false, mouth:false };
+const faceState = { emotion:"normal", blink:false, mouth:0, hand:"", handTimer:0 };
+// 通話中の絵は、表情の部分だけを差し替える（丸ごと描き直すと呼吸や首の動きが毎回止まる）
 function paintFace(){
   const el=document.getElementById("talkAv"); if(!el) return;
-  el.innerHTML=renderFace(faceState.emotion, state.member, {blink:faceState.blink, mouth:faceState.mouth});
+  const who=(state.member&&state.member.id)||"", art=el.querySelector(".art");
+  const opts={blink:faceState.blink, mouth:faceState.mouth, gid:art&&art.getAttribute("data-gid")};
+  if(el.dataset.who!==who || !art || !opts.gid){ el.dataset.who=who; el.dataset.hand=faceState.hand; el.innerHTML=renderFace(faceState.emotion, state.member, {blink:faceState.blink, mouth:faceState.mouth, hand:faceState.hand}); return; }
+  const f=faceParts(faceState.emotion, state.member, opts);
+  ["eyes","brows","mouth","cheek","mark"].forEach(function(k){ const g=el.querySelector(".f-"+k); if(g && g.innerHTML!==f[k]) g.innerHTML=f[k]; });
+  if(el.dataset.hand!==faceState.hand){ el.dataset.hand=faceState.hand; const h=el.querySelector(".f-hand"); if(h) h.innerHTML=faceState.hand?handShape(state.member)[faceState.hand]:""; }
+}
+// 手ぶり：少しの間だけ出す
+function showHand(kind, ms){
+  clearTimeout(faceState.handTimer); faceState.hand=kind||""; paintFace();
+  if(kind) faceState.handTimer=setTimeout(function(){ faceState.hand=""; paintFace(); }, ms||2200);
 }
 function setFace(emotion){ faceState.emotion=emotion; paintFace(); }
 let blinkTimer=0, mouthTimer=0;
@@ -1981,12 +2072,12 @@ function flapMouth(ms){
   clearInterval(mouthTimer);
   const end=performance.now()+(ms||1200);
   mouthTimer=setInterval(()=>{
-    if(!state.running || performance.now()>end){ clearInterval(mouthTimer); faceState.mouth=false; paintFace(); return; }
-    faceState.mouth=!faceState.mouth; paintFace();
-  }, 140);
+    if(!state.running || performance.now()>end){ clearInterval(mouthTimer); faceState.mouth=0; paintFace(); return; }
+    faceState.mouth=faceState.mouth?0:(Math.random()<0.45?2:1); paintFace();
+  }, 130);
 }
 function startFaceAnim(){ clearTimeout(blinkTimer); scheduleBlink(); }
-function stopFaceAnim(){ clearTimeout(blinkTimer); clearInterval(mouthTimer); faceState.blink=false; faceState.mouth=false; }
+function stopFaceAnim(){ clearTimeout(blinkTimer); clearInterval(mouthTimer); clearTimeout(faceState.handTimer); faceState.blink=false; faceState.mouth=0; faceState.hand=""; }
 // 返答の表示＋好感度/機嫌/コンボ反映（台本もAIも共通でここに集約）
 function finishIdolReply(text, emotion, aff, mood){
   const c=document.getElementById("chat");
