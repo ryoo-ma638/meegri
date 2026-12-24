@@ -2019,7 +2019,7 @@ async function respond(text, a){
 function submitText(text){
   text=(text||"").trim(); if(!text) return;
   if(!state.running || state.busy) return;
-  if(state.recording) stopMic(false);   // 送信時はマイクを止める（多重認識を防ぐ）
+  if(state.recording || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
   const now=performance.now();
   state.maxGap=Math.max(state.maxGap, now-state.lastSendAt); state.lastSendAt=now; state.lastActivityAt=now;
   const a=analyze(text);
@@ -2487,6 +2487,8 @@ function toggleCamera(){
   if(cam.on){ stopCamera(); return; }
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("この環境ではカメラが使えません（https/localhostで）"); return; }
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:720}, height:{ideal:960}}, audio:false}).then(function(stream){
+    // 許可の返事が通話の後に届いたら（または二重に届いたら）、すぐ止める
+    if(!state.running || cam.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
     cam.stream=stream;
     var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=stream; cam.video=v;
     v.play().catch(function(){});
@@ -2506,7 +2508,7 @@ function stopCamera(){
 }
 
 // ===== マイク（音声入力・Web Speech API。話すと文字化→自動送信。録音中はタイマー停止）=====
-let recog=null;
+let recog=null, micPending=null;   // micPending＝停止して、最後の認識結果を待っている間
 // 音声認識の定番ミスを補正（「えぐい」を発音的に「AV/エーブイ」と誤認識→そのまま送られるのを防ぐ）。
 // 必要に応じて [正規表現, 置換後] を足していけば他の聞き間違いも直せる。
 const SPEECH_FIX=[
@@ -2521,6 +2523,7 @@ function fixSpeech(s){
 function updateMicUI(){ var b=document.getElementById("micBtn"); if(b) b.classList.toggle("on", !!state.recording); }
 function toggleMic(){
   if(state.recording){ stopMic(true); return; }   // 録音中にもう一度タップ＝「言い切ったので送信」
+  if(micPending) return;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ toast("この環境では音声入力が使えません（Chrome＋localhost/https推奨）"); return; }
   if(!state.running || state.busy) return;
@@ -2538,22 +2541,39 @@ function toggleMic(){
       updateSendBtn();
       state.lastActivityAt=performance.now();
     };
-    recog.onerror=function(ev){ if(ev && (ev.error==="no-speech"||ev.error==="aborted")) return; stopMic(false); };
+    recog.onerror=function(ev){
+      if(ev && (ev.error==="no-speech"||ev.error==="aborted")) return;
+      stopMic(false);
+      var denied=ev && (ev.error==="not-allowed"||ev.error==="service-not-allowed");
+      sysMsg(denied ? "🎙️ マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "🎙️ 音声入力が止まりました。文字で入力してね");
+    };
     recog.onend=function(){ if(state.recording){ try{ recog.start(); }catch(e){} } };  // ★自分でオフにするまで聞き続ける（途中の間で切れない）
     state.recording=true; updateMicUI();
     recog.start();
     toast("🎙️ 話してね。話し終わったら🎙️をもう一度タップで送信");
   }catch(e){ state.recording=false; updateMicUI(); toast("音声入力を開始できませんでした"); }
 }
+function detachRecog(r){ r.onresult=r.onerror=r.onend=null; }
+function cancelPendingMic(){
+  if(!micPending) return;
+  var r=micPending.r; clearTimeout(micPending.timer); micPending=null;
+  detachRecog(r); try{ r.abort(); }catch(e){}
+}
 function stopMic(submit){
-  var wasRec=state.recording;
-  state.recording=false; updateMicUI();
-  if(recog){ try{ recog.onend=null; recog.stop(); }catch(e){} recog=null; }
-  if(submit && wasRec){
-    var input=document.getElementById("talkInput");
-    var fin=(input.value||"").trim();
-    if(fin) setTimeout(function(){ submitText(fin); }, 150);
-  }
+  cancelPendingMic();
+  var wasRec=state.recording, r=recog;
+  state.recording=false; recog=null; updateMicUI();
+  if(!r) return;
+  if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} return; }
+  // 最後の認識結果を受け取ってから、1回だけ送る
+  var done=function(){
+    if(!micPending || micPending.r!==r) return;
+    clearTimeout(micPending.timer); micPending=null; detachRecog(r);
+    submitText(document.getElementById("talkInput").value);
+  };
+  micPending={ r:r, timer:setTimeout(done, 1500) };   // onend が来ない端末のための保険
+  r.onerror=null; r.onend=done;
+  try{ r.stop(); }catch(e){ done(); }
 }
 function toast(msg){
   const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);

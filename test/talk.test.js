@@ -54,3 +54,63 @@ test("台本の返事は「名前／目的」の名前だけを呼ぶ", () => {
   state.nickname = ""; state.callName = "";
   assert.strictEqual(vline(m, "romance"), "『きみ』");
 });
+
+// 仮の音声認識：最後に作られた物を last に残す
+function fakeRecognition() {
+  const made = [];
+  function SR() { made.push(this); }
+  SR.prototype.start = function () {};
+  SR.prototype.stop = function () {};
+  SR.prototype.abort = function () {};
+  return { SR, last: () => made[made.length - 1] };
+}
+const heard = (text, isFinal) => ({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal })] });
+
+test("マイクは最後の認識結果を受けてから1回だけ送り、欄へ書き戻さない", async () => {
+  const sr = fakeRecognition();
+  const app = loadApp(["toggleMic", "state", "MEMBERS"], {
+    window: { addEventListener() {}, SpeechRecognition: sr.SR },
+  });
+  const { state, el } = app;
+  Object.assign(state, { running: true, busy: false, member: app.MEMBERS[0], userTexts: [], lastSendAt: 0 });
+  app.toggleMic();
+  const r = sr.last();
+  r.onresult(heard("今日も", false));
+  app.toggleMic();                               // 停止。この時点ではまだ送らない
+  assert.strictEqual(state.userTexts.length, 0);
+  r.onresult(heard("今日も可愛いね", true));      // 停止の後に届く、最後の結果
+  const end = r.onend;
+  end();
+  assert.deepStrictEqual([...state.userTexts], ["今日も可愛いね"]);
+  assert.strictEqual(el("talkInput").value, "");
+  assert.strictEqual(r.onresult, null);          // この後に結果が届いても欄は変わらない
+  end();
+  assert.strictEqual(state.userTexts.length, 1);
+  state.running = false; state.callId++;
+});
+
+test("マイクが拒否されたら案内を出す", () => {
+  const sr = fakeRecognition();
+  const app = loadApp(["toggleMic", "state"], { window: { addEventListener() {}, SpeechRecognition: sr.SR } });
+  Object.assign(app.state, { running: true, busy: false });
+  app.toggleMic();
+  sr.last().onerror({ error: "not-allowed" });
+  assert.strictEqual(app.state.recording, false);
+  assert.match(app.el("chat").children.at(-1).textContent, /許可されていません/);
+});
+
+test("通話の後に届いたカメラの許可は、すぐ止める", async () => {
+  let allow;
+  let stopped = false;
+  const stream = { getTracks: () => [{ stop: () => { stopped = true; } }] };
+  const { toggleCamera, state, cam } = loadApp(["toggleCamera", "state", "cam"], {
+    navigator: { mediaDevices: { getUserMedia: () => new Promise((resolve) => { allow = resolve; }) } },
+  });
+  state.running = true;
+  toggleCamera();
+  state.running = false;                         // 返事を待つ間に通話が終わる
+  allow(stream);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(cam.on, false);
+});
