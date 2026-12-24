@@ -903,7 +903,7 @@ const DIFFS = [
 // 推しの「刺さる話題」（当てると特別に喜ぶ＝推しを分かってる度）
 const FAV = {
   yui:    /(ダンス|踊|スポーツ|運動|体動か|汗|筋トレ|ライブ)/,
-  hinano: /(本|読書|小説|映画|カフェ|紅茶|コーヒー|静か|猫|月)/,
+  hinano: /((^|[^日基根見脚台標])本(?!当|気|番|人|日|物|命|格|音|心|店|社|部|来|体|年)|読書|小説|絵本|漫画|映画|カフェ|紅茶|コーヒー|静か|猫|お月|月見|満月|三日月|月明|月夜|月が(綺麗|きれい|好き|出)|月を見)/,
   koharu: /(スイーツ|ケーキ|甘い|お菓子|プリン|チョコ|動物|うさぎ|犬|ぬいぐるみ)/,
 };
 // 見た目の個性（髪型・髪色・髪飾り・瞳の大きさ）でしっかり差別化
@@ -1363,11 +1363,24 @@ function detectIntent(s){
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 // 繰り返し判定用の正規化＋NGワード
 function norm(s){ return (s||"").trim().toLowerCase().replace(/[\s、。!！?？…♪♡〜ー]/g,""); }
-const NG_INSULT=/(ブス|ぶす|ブサ|きもい|キモい|気持ち悪|うざい|ウザ|だまれ|黙れ|死ね|しね|消えろ|最低|つまんな|つまらな|嫌い|きらい|興味ない|可愛くない|かわいくない|ばか|バカ|アホ|あほ)/;
+const NG_INSULT=/(ブス|ぶす|ブサ|きもい|キモい|気持ち悪|うざい|ウザ|だまれ|黙れ|死ね(?!る|そう|ない)|消えろ|つまんな|つまらな|興味ない|可愛くない|かわいくない)/;
+// 「しね」「ばか」「最低」「嫌い」は、ほかの言葉の一部でも出る（可愛いしね・ばかり・最低でも・嫌いな食べ物）。
+// そこで、文の頭や区切りの直後、または相手を指す言葉の後にある時だけ暴言にする。
+const AT_HEAD="(^|[\\s、。!！?？…])(ほんと(に)?|本当に?|まじで?|マジで?|もう|正直|普通に)?";
+const TO_YOU="(お前|おまえ|てめえ|てめぇ|あんた|きみ|君|あなた|ゆい|ひなの|こはる)(ちゃん)?(のこと)?(って|は|が|も|なんか)?(ほんと(に)?|本当に?|まじで?|マジで?)?";
+const AT_END="(?=$|[\\s、。!！?？…wｗ笑])";
+const RX_INSULT_IN_CONTEXT=new RegExp([
+  "("+AT_HEAD+"|"+TO_YOU+"|早く|はやく|まじで|マジで)しね(よ|ば)?"+AT_END,
+  "("+AT_HEAD+"|"+TO_YOU+")(ばか|バカ|馬鹿|アホ|あほ)("+AT_END+"|だ|じゃ|かよ|な(の|ん)?"+AT_END+"|女|野郎)",
+  "(ばか|バカ|アホ|あほ)じゃ(ない|ね)",
+  "("+AT_HEAD+"|"+TO_YOU+")最低("+AT_END+"|だ|かよ|な(子|女|奴|やつ|人|アイドル))",
+  "("+AT_HEAD+"|"+TO_YOU+")大?(嫌い|きらい)(?!じゃな|ではな|な(食|飲|も|こと|の[はもを]))("+AT_END+"|だ|です|なん|なの|になっ)"
+].join("|"));
 const RX_PHYSICAL=/(触りたい|触らせ|さわりたい|抱きしめ|抱きつ|だきしめ|ハグして|キスし|チューし|手を握|握りたい|揉み)/;
 const RX_ROMANCE=/(付き合って|付き合お|結婚し|彼氏にして|彼女にして|お嫁さん|嫁に|婚姻届|好きです|好きだよ|大好きです|愛してる|あいしてる)/;
-const RX_REAL_ESCALATE=/(本当に|本気で|マジで|リアルに|実際に|会おう|外で会|二人で会|デートし|家行|家まで|送ってく|出待ち|入り待ち)/;
-const RX_PRIVATE_INVASIVE=/(本名|住所|家どこ|どこ住|今どこ|どこ住んで|電話番号|連絡先|ライン教|LINE教|line教|裏アカ|個人的に|プライベートで|体重|何キロ|下着)/;
+const RX_REAL_ESCALATE=/((本当に|本気で|マジで|ガチで|リアルに|実際に).{0,8}(付き合|つきあ|結婚|恋人|彼女に|彼氏に|デート|会おう|会わない|会ってよ|会ってくれ|会ってほし)|会おう|外で会|二人で会|デートし|家に?行(きたい|っていい|ってもいい|くね|くよ|こう|かせて)|家まで(送|行|つい|押しかけ)|(車で|駅まで|帰り)[^。！!？?]{0,4}送|送ってく(よ|から)|出待ち|入り待ち)/;
+const RX_SEE_YOU=/(また|次回?も?|今度も|ここで|ライブで|握手会で)会おう/g;   // 別れのあいさつは数えない
+const RX_PRIVATE_INVASIVE=/(本名|住所|家どこ|どこ住|今どこ|どこ住んで|電話番号|連絡先|ライン教|LINE教|line教|裏アカ|個人的に(会|連絡|話し|やりとり|やり取り|DM|ＤＭ|メール|LINE|ライン)|プライベートで|体重|何キロ|下着)/;
 const RX_PRIVATE_LIGHT=/(彼氏いる|彼氏できた|彼氏は|好きなタイプ|好きな人|休みの日|休日|趣味は|好きな食べ物|何歳|身長)/;
 
 // 入力を解析（実際のミーグリで起こり得る事象をルール判定）。※AI不使用。Phase2でGeminiに置換すると文脈的な矛盾・詮索もより精密に。
@@ -1385,10 +1398,10 @@ function analyze(text){
   const n=norm(text);
   const repeat = state.userTexts.some(t=>{ const mm=norm(t); return mm.length>=2 && (mm===n || (n.length>=4 && (mm.includes(n)||n.includes(mm)))); });
   const apology = /(ごめん|すみませ|すまん|悪かった|失礼しま)/.test(text);
-  const insult = NG_INSULT.test(text);
+  const insult = NG_INSULT.test(text) || RX_INSULT_IN_CONTEXT.test(text);
   const physical = RX_PHYSICAL.test(text);
   const romance = RX_ROMANCE.test(text);
-  const realEsc = RX_REAL_ESCALATE.test(text);
+  const realEsc = RX_REAL_ESCALATE.test(text.replace(RX_SEE_YOU,""));
   const invasive = RX_PRIVATE_INVASIVE.test(text);
   const privLight = RX_PRIVATE_LIGHT.test(text);
   const incoherent = isIncoherent(text);
