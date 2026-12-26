@@ -34,12 +34,15 @@
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   [hidden]{ display:none !important; }
-  html,body{ margin:0; height:100%; }
+  /* ページ全体は動かさない（iPhoneで上下に引っぱられるのを防ぐ）。長い画面だけ、.screen の中でスクロールする */
+  html,body{ margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
+  body{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100dvh; }
   body{ font-family:var(--text); color:#fff; background:var(--night); display:flex; align-items:flex-start; justify-content:center; }
   button, input{ font-family:inherit; }
   :focus-visible{ outline:3px solid #fff; outline-offset:2px; }
-  #app{ width:100%; max-width:430px; min-height:100vh; min-height:100dvh; position:relative; overflow:hidden; background:var(--night); }
-  .screen{ display:none; position:relative; flex-direction:column; min-height:100vh; min-height:100dvh; padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+  #app{ width:100%; max-width:430px; height:100%; position:relative; overflow:hidden; background:var(--night); }
+  .screen{ display:none; position:relative; flex-direction:column; height:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:none; padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+  .screen > *{ flex-shrink:0; }
   .screen.active{ display:flex; animation:screenin .28s ease; }
   @keyframes screenin{ from{ opacity:0; } to{ opacity:1; } }
   @media (min-width:760px){ #app{ max-width:none; } }
@@ -81,14 +84,15 @@
 
   /* ============ ホーム ============
      開いた瞬間から推しが舞台に立っている。左右で推しを替え、参加券を確かめて並ぶ。 */
-  #screen-home{ padding:0; height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; }
+  #screen-home{ padding:0; }
   .htop{ position:absolute; z-index:5; top:0; left:0; right:0; display:flex; align-items:center; padding:calc(8px + env(safe-area-inset-top)) 6px 0 16px; }
   .htop .logo{ flex:1; margin:0; font:900 22px/1.1 var(--display); letter-spacing:.02em; }
   .htop .logo small{ display:block; margin-top:3px; font-size:12px; font-weight:600; letter-spacing:0; }
   .htop .textbtn{ text-shadow:0 1px 6px rgba(0,0,0,.6); }
   .hstage{ position:relative; flex:1 0 270px; overflow:hidden; background:radial-gradient(85% 60% at 50% 46%, color-mix(in srgb, var(--mc) 78%, #2a0d33), transparent 80%), linear-gradient(#170b24, #34123d 62%, var(--night)); transition:background .3s; }
+  .hstage, #screen-queue, .stage{ touch-action:none; }
   .hstage .led{ top:calc(66px + env(safe-area-inset-top)); }
-  .members{ position:absolute; inset:calc(62px + env(safe-area-inset-top)) 0 0; touch-action:pan-y; }
+  .members{ position:absolute; inset:calc(62px + env(safe-area-inset-top)) 0 0; }
   .member{ position:absolute; left:50%; bottom:0; height:100%; max-height:470px; aspect-ratio:4/5; padding:0; border:0; background:none; cursor:pointer; transform-origin:50% 100%; transform:translateX(-50%); transition:transform .42s cubic-bezier(.2,.9,.3,1), filter .42s; }
   .member .art{ width:100%; height:100%; display:block; pointer-events:none; }
   .member[data-pos="0"]{ z-index:2; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px color-mix(in srgb, var(--mc) 80%, #fff)); }
@@ -234,7 +238,6 @@
   @keyframes ring{ 0%{ transform:scale(.55); opacity:0; } 35%{ opacity:1; } 100%{ transform:scale(1.18); opacity:0; } }
 
   /* ============ 本番リハーサル ============ */
-  #screen-prep{ height:100vh; height:100dvh; min-height:0; }
   #screen-prep > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
   .prep-top{ display:flex; align-items:center; }
   .prep-back{ width:44px; height:44px; margin-left:-8px; border:0; background:none; color:#fff; font-size:28px; line-height:1; cursor:pointer; }
@@ -1180,9 +1183,9 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
    ============================================================ */
 function showScreen(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  document.getElementById("screen-"+name).classList.add("active");
+  const scr=document.getElementById("screen-"+name); scr.classList.add("active");
   if(name==="dex" && screenNow!=="dex") dexFrom=screenNow;
-  if(screenNow!==name && window.scrollTo) window.scrollTo(0,0);
+  if(screenNow!==name) scr.scrollTop=0;
   screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
 }
@@ -3615,6 +3618,8 @@ function init(){
   ["pointerdown","mousedown"].forEach(function(t){ document.getElementById("sendBtn").addEventListener(t, function(e){ e.preventDefault(); }); });
   document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && !i.value.trim()) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
   if(window.visualViewport){ ["resize","scroll"].forEach(function(t){ window.visualViewport.addEventListener(t, fitViewport); }); fitViewport(); }
+  // キーボードを閉じた後に、画面がずれたまま残らないようにする
+  document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;
   document.getElementById("retry").onclick=()=>startQueue();
   document.getElementById("toHome").onclick=()=>{ buildHome(); showScreen("home"); };
