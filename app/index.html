@@ -222,7 +222,7 @@
   .q-tname > b{ font-size:19px; line-height:1.4; color:#2b3331; } .q-tname [id="qNick"] b{ font-size:15px; color:var(--key); overflow-wrap:anywhere; }
   .q-stats{ display:flex; margin:14px 0 0; padding:10px 0; border-radius:16px; background:var(--tint); }
   .q-stats > div{ flex:1; text-align:center; font-size:13px; color:var(--mut); } .q-stats > div + div{ border-left:1px solid #cfe2dc; }
-  .q-stats b{ display:block; font-size:14px; color:var(--key); } .q-stats b span{ margin:0 2px; font:800 27px/1.25 var(--display); font-variant-numeric:tabular-nums; }
+  .q-stats b{ display:block; font-size:14px; color:var(--key); } .q-stats #qSoon span{ font-size:19px; line-height:1.8; } .q-stats b span{ margin:0 2px; font:800 27px/1.25 var(--display); font-variant-numeric:tabular-nums; }
   .q-mission{ margin-top:12px; font-size:14px; line-height:1.7; } .q-mission:empty{ display:none; }
   .q-mission b{ display:block; font-size:13px; color:var(--key); } .q-mission span{ display:block; }
   .q-rule{ margin:10px 0 0; font-size:12px; color:var(--mut); }
@@ -239,26 +239,26 @@
   @keyframes countpop{ 0%{ transform:scale(1.5); opacity:0; } 30%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.96); } }
   @media (max-width:759px) and (max-height:700px){ .q-card{ padding-top:14px; } .q-av{ width:64px; height:64px; } .q-av .art{ width:94px; height:118px; margin:-11px 0 0 -15px; } .q-stats{ margin-top:10px; padding:6px 0; } .q-stats b span{ font-size:23px; } .q-mission{ margin-top:9px; font-size:13px; line-height:1.6; } .q-rule{ margin-top:6px; } .q-foot{ margin-top:9px; } }
   @media (max-width:759px) and (max-height:600px){ .q-big{ font-size:21px; } .q-rule, .q-known, .q-note .bu{ display:none !important; } }
-  @media (max-width:759px) and (max-height:500px){ .q-note{ display:none; } }
+  @media (max-width:759px) and (max-height:500px){ .q-note, #screen-queue:not(.counting) .q-sub{ display:none; } #screen-queue.next .q-big{ font-size:26px; } }
   @media (min-width:760px){ .q-card{ margin-bottom:28px; border-radius:26px; box-shadow:0 6px 28px rgba(10,60,48,.14); } }
 
   /* ============ 本番リハーサル ============ */
   #screen-prep > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
   .prep-top{ display:flex; align-items:center; }
-  .prep-back{ width:44px; height:44px; margin-left:-8px; border:0; background:none; color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+  .prep-back{ width:44px; height:44px; margin-left:-8px; border:0; background:none; color:inherit; font-size:28px; line-height:1; cursor:pointer; }
   .prep-title{ flex:1; text-align:center; font-size:16px; font-weight:800; }
-  .prep-skip{ min-width:72px; min-height:44px; padding:0; border:0; background:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+  .prep-skip{ min-width:72px; min-height:44px; padding:0; border:0; background:none; color:var(--key); font-size:14px; font-weight:700; cursor:pointer; }
   .prep-body{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:12px 4px; }
   .prep-face{ position:relative; flex:0 0 auto; width:150px; height:158px; margin:0 0 20px; overflow:hidden; border-radius:20px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--mc) 30%, #fff), color-mix(in srgb, var(--mc) 78%, #fff)); } .prep-face .faceimg{ width:150px; margin-left:-75px; } @media (max-height:640px){ .prep-face{ width:104px; height:104px; margin-bottom:14px; } .prep-face .faceimg{ width:112px; margin-left:-56px; } }
   .prep-h{ margin:0 0 14px; font:800 24px/1.4 var(--display); text-wrap:balance; }
-  .prep-p{ font-size:15px; line-height:1.85; color:#f0e4f3; } .prep-p .em{ color:var(--gold); font-weight:800; }
+  .prep-p{ font-size:15px; line-height:1.85; color:#414b48; } .prep-p .em{ color:#c4283f; font-weight:800; }
   .prep-cmp{ display:flex; gap:10px; margin:0 0 20px; }
-  .prep-cmp > div{ flex:1; padding:16px 8px; border-radius:16px; background:var(--raise); text-align:center; font-size:14px; font-weight:700; }
-  .prep-cmp .ic{ font:900 44px/1.1 var(--display); } .prep-cmp .ok .ic{ color:var(--mc); } .prep-cmp .ng .ic{ color:#a996b6; }
-  .prep-bignum{ margin:0 0 4px; font:900 26px/1 var(--display); } .prep-bignum .pn{ font-size:84px; margin-right:4px; }
-  .prep-status{ margin:0 0 6px; font:900 34px/1.3 var(--display); } .prep-status.off{ color:var(--soft); }
-  .prep-input{ width:100%; height:56px; margin-top:16px; padding:0 18px; border:0; border-radius:16px; background:#fff; color:var(--ink); font-size:18px; font-weight:700; }
-  .prep-dots{ padding:10px 0; }
+  .prep-cmp > div{ flex:1; padding:16px 8px; border-radius:16px; background:var(--tint); text-align:center; font-size:14px; font-weight:700; }
+  .prep-cmp .ic{ font:900 44px/1.1 var(--display); } .prep-cmp .ok .ic{ color:var(--btn); } .prep-cmp .ng .ic{ color:#c4283f; }
+  .prep-bignum{ color:var(--key); margin:0 0 4px; font:900 26px/1 var(--display); } .prep-bignum .pn{ font-size:84px; margin-right:4px; }
+  .prep-status{ margin:0 0 6px; font:900 34px/1.3 var(--display); } .prep-status.off{ color:var(--mut); }
+  .prep-input{ width:100%; height:56px; margin-top:16px; padding:0 18px; border:2px solid var(--line); border-radius:16px; background:#fff; color:#2b3331; font-size:18px; font-weight:700; }
+  .prep-dots{ padding:10px 0; } .prep-dot{ background:#cddbd6; } .prep-dot.on{ background:var(--btn); }
   .prep-foot{ display:flex; flex-direction:column; gap:10px; }
 
   /* ============ 通話 ============
@@ -291,6 +291,8 @@
   .mchip.pop{ background:#ffd45e; color:#3a2200; animation:mpop .5s cubic-bezier(.2,1.5,.4,1); }
   @keyframes mpop{ 0%{ transform:scale(.8); } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
   #screen-talk.rehearsal .timeleft{ display:none; }
+  .almost{ position:absolute; z-index:8; right:0; top:calc(14px + env(safe-area-inset-top)); padding:10px 14px 10px 20px; border-radius:22px 0 0 22px; background:#0a8a70; color:#fff; font-size:15px; font-weight:800; animation:almostin .35s cubic-bezier(.2,1.2,.4,1) both; } @keyframes almostin{ from{ transform:translateX(100%); } }
+  @media (min-width:760px){ .almost{ right:380px; } }
 
   /* 舞台の後ろ：電光掲示板とスポットライト */
   .backdrop{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
@@ -654,7 +656,7 @@
         <div class="q-av" id="queueAv"></div>
         <div class="q-tname"><b id="qName"></b><span id="qTicket"></span><span id="qNick"></span></div>
       </div>
-      <div class="q-stats" id="qStats"><div>現在の待機列<b><span id="qCount"></span>人</b></div><div>待ち時間<b>約<span id="qWait"></span>秒</b></div></div>
+      <div class="q-stats" id="qStats"><div>現在の待機列<b><span id="qCount"></span>人</b></div><div>待ち時間<b id="qWaitB">約<span id="qWait"></span>秒</b><b id="qSoon" hidden><span>まもなく</span></b></div></div>
       <div class="q-mission" id="qMission"></div>
       <div class="q-mission q-note" id="qNote"></div>
       <p class="q-rule">通話の録画・録音は禁止です（本番と同じ決まり）</p>
@@ -689,6 +691,7 @@
       <div class="timeleft" id="timeLeft">残り<b id="timeNum">0</b>秒</div>
       <div class="mchip" id="missionChip"></div>
     </div>
+    <div class="almost" id="almost" hidden>まもなくお時間です</div>
     <div class="talkside">
       <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
@@ -2025,7 +2028,8 @@ function startQueue(){
   state.missions=state.rehearsal?[]:pickMissions();
   document.getElementById("qMission").innerHTML=state.missions.length ? "<b>今回のお題</b>"+state.missions.map(function(x){ return "<span>・"+x.text+"</span>"; }).join("") : "";
   const skip=document.getElementById("queueSkip"), plan=queuePlan(state.queued);
-  const count=function(step){ document.getElementById("qCount").textContent=plan.length-step; document.getElementById("qWait").textContent=Math.round(plan.slice(step).reduce(function(a,b){ return a+b; },0)/1000); };
+  const count=function(step){ document.getElementById("qCount").textContent=plan.length-step; document.getElementById("qWait").textContent=Math.round(plan.slice(step).reduce(function(a,b){ return a+b; },0)/1000);
+    const soon=step>=plan.length; document.getElementById("qSoon").hidden=!soon; document.getElementById("qWaitB").hidden=soon; };
   queueView("", "通信テスト中です", "電波のよい所でお待ちください"); count(0);
   // step：-1＝通信テスト、0〜＝前の人が1人ずつ終わる、plan.length＝次が自分
   let step=-1, timer=0;
@@ -2421,7 +2425,7 @@ const PREP_SLIDES=[
   { title:"呼ばれたい名前", h:"呼ばれたい名前を決める", input:true,
     body:'本番で推しに呼んでほしい名前を入れてね（あとで変えられます）。', btn:"次へ" },
   { title:"本人確認", kind:"idcheck", h:"本人確認について",
-    body:'本番では参加前に<b>本人確認</b>（顔写真付き身分証）があります。用意しておこう。<br><br>※練習用なので<b>提出は不要</b>です。', btn:"待機列に並ぶ" }
+    body:'本番では参加前に<b>本人確認</b>（顔写真付き身分証）があります。用意しておこう。<br>進んだ時点で券を使ったことになり、<b>戻れません</b>。<br><br>※この練習では身分証は要りません。', btn:"待機列に並ぶ" }
 ];
 function openPrep(){
   if(!(state.member && state.ticket)){ toast("先に推しメンと枚数を選んでね"); return; }
@@ -2502,7 +2506,7 @@ function startTalk(){
   setFace("happy");
   document.getElementById("chat").innerHTML="";
   document.getElementById("talkInput").value="";
-  document.getElementById("timeLeft").classList.remove("urgent");
+  document.getElementById("timeLeft").classList.remove("urgent"); document.getElementById("almost").hidden=true;
   setEnding(false);
   state.log=[];
   if(state.rehearsal) state.missions=[]; else { if(!state.missions || !state.missions.length) state.missions=pickMissions(); state.missions.forEach(function(x){ x.done=false; }); }
@@ -2550,7 +2554,7 @@ function tickTimer(){
   const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
   if(num.textContent!==sec){ num.textContent=sec; if(left<5000 && left>0 && !state.rehearsal && !state.recording) se("tick"); }
   document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
-  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); showHand("wave", 6500); if(!state.busy) renderChips(); }
+  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); document.getElementById("almost").hidden=!state.rehearsal; showHand("wave", 6500); if(!state.busy) renderChips(); }
   if(left<=0){ endTalk(); return; }
   state.raf = requestAnimationFrame(tickTimer);
 }
