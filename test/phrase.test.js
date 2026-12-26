@@ -9,7 +9,7 @@ test("言葉の途中では区切らない", () => {
   assert.equal(cut("今日はありがとう！"), "今日は|ありがとう！");
   assert.equal(cut("ひとつに決められない"), "ひとつに|決められない");
   assert.equal(cut("推し度をLv.3にする"), "推し度を|Lv.3にする");
-  assert.equal(cut("ちゃんとお名前覚えたもん！"), "ちゃんとお名前覚えたもん！");
+  assert.equal(cut("ちゃんとお名前覚えたもん！"), "ちゃんとお名前|覚えたもん！");
 });
 
 test("句読点と閉じかっこは行の頭に来ず、開きかっこは行の終わりに残らない", () => {
@@ -31,4 +31,9 @@ test("名前などに入った記号は、画面の作りとして読まれな�
 test("区切る機能が無い端末では、文をそのまま出す", () => {
   const old = load(["phrases"], { Intl: {} });
   assert.deepEqual([...old.phrases("今日はありがとう！")], ["今日はありがとう！"]);
+});
+
+test("狭いカードに入る長さに収める（長い文節は単語の境目で分ける）", () => {
+  assert.equal(cut("ミーグリ初心者あるある。"), "ミーグリ初心者|あるある。");
+  for (const e of app.ENDINGS) for (const x of [...app.phrases(e.desc), ...app.phrases(e.hint)]) assert.ok(x.length <= 11, x);
 });
