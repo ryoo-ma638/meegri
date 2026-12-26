@@ -202,41 +202,45 @@
   #splash .sl small{ display:block; margin-top:8px; font-size:13px; font-weight:600; }
   @keyframes splashout{ to{ opacity:0; visibility:hidden; } }
 
-  /* ============ 待機とカウントダウン ============ */
-  #screen-queue{ overflow:hidden; background:radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--mc) 40%, #2a0d33), var(--night) 78%); }
-  #screen-queue::before, #screen-queue::after{ content:""; position:absolute; top:-40px; width:200px; height:80%; transform-origin:50% 0; pointer-events:none; background:linear-gradient(rgba(255,255,255,.22), transparent); clip-path:polygon(44% 0,56% 0,100% 100%,0 100%); }
-  #screen-queue::before{ left:-50px; animation:sweepl 4.4s ease-in-out infinite; }
-  #screen-queue::after{ right:-50px; animation:sweepr 5.3s ease-in-out infinite; }
-  .q-shadow{ position:absolute; z-index:0; left:50%; bottom:0; width:min(96vw,440px); transform:translateX(-50%) scale(calc(.86 + var(--near,0)*.14)); transform-origin:50% 100%; opacity:calc(.35 + var(--near,0)*.6); transition:opacity .5s, transform .5s; pointer-events:none; }
-  .q-shadow .faceimg{ position:static; display:block; width:100%; margin:0; filter:brightness(0) drop-shadow(0 0 14px var(--mc)); }
-  .q-shadow::after{ content:""; position:absolute; left:25%; right:25%; top:52%; height:24%; border-radius:30%; background:#000; }   /* 髪と肩のすき間から光が漏れて、目に見えるのを防ぐ */
-  .q-wrap{ position:relative; z-index:1; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; max-width:340px; margin:0 auto; text-align:center; }
-  .q-status{ font-size:17px; font-weight:800; text-wrap:balance; }
-  .q-ticket{ align-items:center; animation:ticketin .5s cubic-bezier(.2,1.3,.4,1) both; }
-  .q-av{ flex:0 0 auto; width:62px; height:70px; margin:9px 0 9px 10px; border-radius:9px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
-  .q-av .art{ width:100%; height:100%; display:block; }
-  .q-tname{ flex:1; min-width:0; padding-left:12px; line-height:1.45; }
-  .q-tname b{ display:block; font-size:17px; } .q-tname span{ font-size:13px; color:var(--muted); }
-  .q-ticket .pass-stub{ align-self:stretch; }
-  @keyframes ticketin{ from{ opacity:0; transform:translateY(24px) rotate(-3deg); } }
-  .q-big{ min-height:44px; font:900 34px/1.3 var(--display); font-variant-numeric:tabular-nums; }
-  .q-line{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:7px; max-width:300px; min-height:28px; }
-  .q-line:empty{ display:none; }
-  .q-line i{ width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.4); transition:transform .3s, opacity .3s; }
-  .q-line i.done{ transform:scale(0); opacity:0; width:0; margin-right:-7px; transition:transform .3s, opacity .3s, width .3s .2s, margin .3s .2s; }
-  .q-line b{ padding:3px 11px; border-radius:13px; background:var(--mc); color:var(--on-mc); font-size:13px; }
-  .q-sub{ min-height:20px; font-size:14px; color:#f0e4f3; }
-  .q-mission{ width:100%; padding:11px 14px; border-radius:14px; background:rgba(8,3,14,.5); text-align:left; font-size:14px; line-height:1.75; }
-  .q-mission:empty{ display:none; }
-  .q-mission b{ display:block; color:var(--gold); } .q-mission span{ display:block; }
-  .q-rule{ margin:0; font-size:12px; color:var(--soft); }
-  .q-big.next{ font-size:min(32px,9.4vw); color:var(--gold); animation:nextin .5s cubic-bezier(.2,1.5,.4,1) both; } @keyframes nextin{ from{ opacity:0; transform:scale(.7); } }
-  .q-foot{ display:flex; align-items:center; gap:8px; } .qcancel{ width:auto; min-width:140px; }
-  #screen-queue.counting .q-line, #screen-queue.counting .q-foot, #screen-queue.counting .q-mission, #screen-queue.counting .q-rule{ visibility:hidden; }
-  .countdown{ position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center; font:900 104px/1 var(--display); animation:countpop .9s cubic-bezier(.2,1.4,.4,1) both; }
-  .countdown::before{ content:""; position:absolute; inset:0; border-radius:50%; border:6px solid var(--mc); box-shadow:0 0 34px var(--mc), inset 0 0 24px var(--mc); animation:ring .9s ease-out both; }
-  @keyframes countpop{ 0%{ transform:scale(1.7); opacity:0; } 30%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.94); opacity:.9; } }
-  @keyframes ring{ 0%{ transform:scale(.55); opacity:0; } 35%{ opacity:1; } 100%{ transform:scale(1.18); opacity:0; } }
+  /* ============ 順番待ち・直前・カウントダウン ============
+     ホームと通話は舞台、その間は「本番の受付」の白い画面にする。上に一言、下に白いカード。
+     .next（次が自分）で上だけ黒く、.counting で全面を黒くして、つながる瞬間へ目を集める。 */
+  #screen-queue, #screen-prep{ --key:#087a63; --btn:#0a8a70; --line:#dce8e4; --tint:#edf7f4; --mut:#586662; background:#f8fbfa; color:#2b3331; }
+  #screen-queue :focus-visible, #screen-prep :focus-visible{ outline-color:var(--key); }
+  #screen-queue .btn, #screen-prep .btn{ background:var(--btn); color:#fff; }
+  #screen-queue .btn.ghost, #screen-prep .btn.ghost{ background:#fff; color:var(--key); border:2px solid var(--btn); }
+  #screen-queue{ padding:0; overflow:hidden; transition:background .3s; }
+  .q-top{ flex:1 1 0 !important; min-height:104px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:calc(14px + env(safe-area-inset-top)) 20px 14px; text-align:center; transition:background .3s; }
+  .q-big{ font:800 26px/1.45 var(--display); white-space:pre-line; }
+  .q-sub{ font-size:14px; line-height:1.6; white-space:pre-line; } .q-sub:empty{ display:none; }
+  .q-card{ width:100%; max-width:480px; margin:0 auto; padding:18px 20px calc(16px + env(safe-area-inset-bottom)); border-radius:26px 26px 0 0; background:#fff; box-shadow:0 -4px 20px rgba(10,60,48,.1); animation:cardin .4s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes cardin{ from{ transform:translateY(40px); opacity:0; } }
+  .q-who{ display:flex; align-items:center; gap:14px; }
+  .q-av{ flex:0 0 auto; width:78px; height:78px; border-radius:14px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
+  .q-av .art{ display:block; width:112px; height:140px; margin:-13px 0 0 -17px; }
+  .q-tname{ flex:1; min-width:0; font-size:14px; line-height:1.6; color:var(--mut); } .q-tname > *{ display:block; }
+  .q-tname > b{ font-size:19px; line-height:1.4; color:#2b3331; } .q-tname [id="qNick"] b{ font-size:15px; color:var(--key); overflow-wrap:anywhere; }
+  .q-stats{ display:flex; margin:14px 0 0; padding:10px 0; border-radius:16px; background:var(--tint); }
+  .q-stats > div{ flex:1; text-align:center; font-size:13px; color:var(--mut); } .q-stats > div + div{ border-left:1px solid #cfe2dc; }
+  .q-stats b{ display:block; font-size:14px; color:var(--key); } .q-stats b span{ margin:0 2px; font:800 27px/1.25 var(--display); font-variant-numeric:tabular-nums; }
+  .q-mission{ margin-top:12px; font-size:14px; line-height:1.7; } .q-mission:empty{ display:none; }
+  .q-mission b{ display:block; font-size:13px; color:var(--key); } .q-mission span{ display:block; }
+  .q-rule{ margin:10px 0 0; font-size:12px; color:var(--mut); }
+  .q-foot{ display:flex; gap:10px; margin-top:12px; } .q-foot .btn{ flex:1; } .q-foot .textbtn{ flex:1; color:var(--key); }
+  #screen-queue.next .q-top{ background:#2f2f2f; color:#fff; }
+  #screen-queue.next .q-big{ font-size:min(36px,9.6vw); color:#3fe0bd; animation:nextin .5s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes nextin{ from{ opacity:0; transform:scale(.7); } }
+  #screen-queue.counting, #screen-queue.counting .q-top{ background:#191919; color:#fff; } #screen-queue.counting .q-card{ display:none; }
+  /* 輪は3つに区切り、残りの秒数だけ光らせる */
+  .countdown{ --on:#3fe0bd; --off:#444; position:relative; display:flex; align-items:center; justify-content:center; width:230px; height:230px; border-radius:50%; font:800 118px/1 var(--display); font-variant-numeric:tabular-nums;
+    background:conic-gradient(var(--on) 0 116deg, #191919 0 120deg, var(--c2,var(--on)) 0 236deg, #191919 0 240deg, var(--c3,var(--on)) 0 356deg, #191919 0); }
+  .countdown::before{ content:""; position:absolute; inset:12px; border-radius:50%; background:#191919; } .countdown span{ position:relative; animation:countpop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  .countdown[data-n="2"]{ --c3:var(--off); } .countdown[data-n="1"]{ --c2:var(--off); --c3:var(--off); }
+  @keyframes countpop{ 0%{ transform:scale(1.5); opacity:0; } 30%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.96); } }
+  @media (max-width:759px) and (max-height:700px){ .q-card{ padding-top:14px; } .q-av{ width:64px; height:64px; } .q-av .art{ width:94px; height:118px; margin:-11px 0 0 -15px; } .q-stats{ margin-top:10px; padding:6px 0; } .q-stats b span{ font-size:23px; } .q-mission{ margin-top:9px; font-size:13px; line-height:1.6; } .q-rule{ margin-top:6px; } .q-foot{ margin-top:9px; } }
+  @media (max-width:759px) and (max-height:600px){ .q-big{ font-size:21px; } .q-rule, .q-known, .q-note .bu{ display:none !important; } }
+  @media (max-width:759px) and (max-height:500px){ .q-note{ display:none; } }
+  @media (min-width:760px){ .q-card{ margin-bottom:28px; border-radius:26px; box-shadow:0 6px 28px rgba(10,60,48,.14); } }
 
   /* ============ 本番リハーサル ============ */
   #screen-prep > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
@@ -504,7 +508,7 @@
   .dexbar{ height:8px; margin-top:6px; border-radius:4px; background:var(--raise2); overflow:hidden; } .dexbar > div{ height:100%; border-radius:4px; background:var(--mc); }
   .dexempty{ margin-top:8px; font-size:13px; line-height:1.7; color:var(--soft); }
   .bu-btn:disabled{ opacity:.5; cursor:default; } #callAs{ flex-wrap:wrap; } #callAs .bu-btn{ flex:0 0 auto; min-width:52px; padding:6px 11px; white-space:nowrap; }
-  .pass-top{ display:flex; justify-content:space-between; gap:10px; } #homeTitle, .q-tname .ttl{ font-size:12px; font-weight:800; color:var(--wine); } #homeTitle{ padding-right:8px; white-space:nowrap; } .q-tname .ttl{ display:block; }
+  .pass-top{ display:flex; justify-content:space-between; gap:10px; } #homeTitle{ font-size:12px; font-weight:800; color:var(--wine); } #homeTitle{ padding-right:8px; white-space:nowrap; }
   .htop .textbtn{ padding:0 9px; white-space:nowrap; } @media (max-width:359px){ #homeDexCount{ display:none; } }
   .goals{ list-style:none; margin:0; padding:0; font-size:15px; } .goals li{ position:relative; padding:9px 0 9px 32px; line-height:1.5; } .goals li + li{ border-top:1px solid rgba(255,255,255,.12); }
   .goals li::before{ content:""; position:absolute; left:2px; top:11px; width:18px; height:18px; border:2px solid var(--soft); border-radius:50%; } .goals li.done::before{ border-color:var(--gold); background:var(--gold); }
@@ -527,8 +531,7 @@
   .notebook dl{ margin:0; } .notebook dl > div{ padding:8px 0; border-top:1px dashed var(--paper-edge); }
   .notebook dt{ font-size:12px; color:var(--muted); line-height:1.5; } .notebook dd{ margin:0; font-size:15px; font-weight:800; line-height:1.5; }
   .notebook .yet dd{ font-size:13px; font-weight:400; color:var(--muted); } .okn{ margin-left:10px; font-size:12px; font-weight:700; color:var(--wine); }
-  .q-note b:not(:first-child){ margin-top:6px; } .q-known i{ font-style:normal; color:var(--soft); } .q-mission .q-known .nw{ display:inline-block; margin-right:12px; }
-  @media (max-height:640px) and (max-width:759px){ #screen-queue .q-line, #screen-queue .q-rule{ display:none; } .q-mission{ padding:8px 12px; font-size:13px; line-height:1.55; } #screen-queue .q-sub{ margin:0; } }
+  .q-known i{ font-style:normal; color:var(--mut); } .q-mission .q-known .nw{ display:inline-block; margin-right:12px; }
   .dexgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(134px,1fr)); gap:10px; }
   .dexcard{ overflow:hidden; padding:0 0 12px; border:3px solid var(--paper); border-radius:16px; background:var(--paper); color:var(--ink); text-align:center; }
   .dexcard.special{ border-color:#c9b8f5; } .dexcard.secret{ border-color:#e8b838; }
@@ -558,7 +561,6 @@
   @media (max-width:759px) and (max-height:640px){
     .hstage{ flex-basis:216px; } .hside{ gap:9px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); } .hwho h2{ font-size:25px; }
     .repo-av{ width:60px; height:70px; } .repo .rank{ width:60px; height:60px; font-size:33px; }
-    .q-wrap{ gap:9px; } .countdown{ width:150px; height:150px; font-size:84px; }
   }
   @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; } }
 </style>
@@ -646,17 +648,13 @@
 
   <!-- ============ QUEUE ============ -->
   <section id="screen-queue" class="screen">
-    <div class="q-shadow" id="qShadow" aria-hidden="true"></div>
-    <div class="q-wrap">
-      <div class="q-status" id="qStatus">通信テスト中…</div>
-      <div class="pass q-ticket">
+    <div class="q-top" aria-live="polite"><div class="q-big" id="qBig"></div><div class="q-sub" id="qSub"></div></div>
+    <div class="q-card">
+      <div class="q-who">
         <div class="q-av" id="queueAv"></div>
-        <div class="q-tname"><b id="qName"></b><span id="qTicket"></span><span class="ttl" id="qTitle"></span></div>
-        <div class="pass-stub">参加券</div>
+        <div class="q-tname"><b id="qName"></b><span id="qTicket"></span><span id="qNick"></span></div>
       </div>
-      <div class="q-big" id="qBig"></div>
-      <div class="q-line" id="qLine" aria-hidden="true"></div>
-      <div class="q-sub" id="qSub"></div>
+      <div class="q-stats" id="qStats"><div>現在の待機列<b><span id="qCount"></span>人</b></div><div>待ち時間<b>約<span id="qWait"></span>秒</b></div></div>
       <div class="q-mission" id="qMission"></div>
       <div class="q-mission q-note" id="qNote"></div>
       <p class="q-rule">通話の録画・録音は禁止です（本番と同じ決まり）</p>
@@ -1187,6 +1185,7 @@ function showScreen(name){
   const scr=document.getElementById("screen-"+name); scr.classList.add("active");
   if(name==="dex" && screenNow!=="dex") dexFrom=screenNow;
   if(screenNow!==name) scr.scrollTop=0;
+  if(name!=="queue") setTint(name==="prep"?"#f8fbfa":"#150a20");   // 順番待ちの色は queueView が決める
   screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
 }
@@ -2025,29 +2024,36 @@ function startQueue(){
   setQueueTicket();
   state.missions=state.rehearsal?[]:pickMissions();
   document.getElementById("qMission").innerHTML=state.missions.length ? "<b>今回のお題</b>"+state.missions.map(function(x){ return "<span>・"+x.text+"</span>"; }).join("") : "";
-  const st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub"), line=document.getElementById("qLine");
   const skip=document.getElementById("queueSkip"), plan=queuePlan(state.queued);
-  st.textContent="通信テスト中…"; big.className="q-big"; big.textContent=""; sub.textContent=""; line.innerHTML="";
+  const count=function(step){ document.getElementById("qCount").textContent=plan.length-step; document.getElementById("qWait").textContent=Math.round(plan.slice(step).reduce(function(a,b){ return a+b; },0)/1000); };
+  queueView("", "通信テスト中です", "電波のよい所でお待ちください"); count(0);
   // step：-1＝通信テスト、0〜＝前の人が1人ずつ終わる、plan.length＝次が自分
   let step=-1, timer=0;
   const next=function(){
     if(id!==state.queueId) return;
     clearTimeout(timer); step++;
     const left=plan.length-step;
-    line.querySelectorAll("i").forEach(function(dot,i){ dot.classList.toggle("done", i<step); });
-    document.getElementById("qShadow").style.setProperty("--near", (step/plan.length).toFixed(2));
+    if(left>=0) count(step);
     if(left>0){
-      if(!step){ line.innerHTML="<i></i>".repeat(plan.length)+"<b>あなた</b>"; skip.hidden=!state.queued; }
-      st.textContent="順番が来るまでお待ちください"; big.textContent="あと "+left+" 人"; sub.textContent=left===1?"まもなくあなたの番です":"いま前の人が話しています";
+      queueView("", "順番が来るまで\nお待ちください", left===1?"まもなくあなたの番です":"いま前の人が話しています"); skip.hidden=!state.queued;
       timer=setTimeout(next, plan[step]);
     } else if(left===0){
-      st.textContent="お待たせしました"; big.className="q-big next"; big.textContent="次はあなたの番です"; sub.textContent="カメラの前で待っていてください"; se("next");
+      queueView("next", "次は\nあなたの番です", "画面の前でお待ちください"); se("next");
       timer=setTimeout(next, NEXT_MS);
     } else { skip.hidden=true; state.queued=true; startCountdown(id); }
   };
   skip.onclick=function(){ step=Math.max(step, plan.length-1); next(); };
   timer=setTimeout(next, 1100);
 }
+// 上の一言と、画面の色を替える。mode：""＝白い受付、"next"＝次が自分、"counting"＝カウントダウン
+function queueView(mode, head, note){
+  const q=document.getElementById("screen-queue"), big=document.getElementById("qBig");
+  ["next","counting"].forEach(function(c){ q.classList.toggle(c, c===mode); });
+  big.className="q-big"; big.textContent=head; document.getElementById("qSub").textContent=note;
+  setTint(mode==="next"?"#2f2f2f":mode==="counting"?"#191919":"#f8fbfa");
+}
+// iPhoneのSafariの上下の帯も、画面と同じ色にそろえる
+function setTint(c){ document.body.style.background=c; const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", c); }
 // 前に並ぶ人数と、1人ずつの待ち時間。はじめは4〜5人（10〜18秒）、続けて並ぶ時は2〜3人に減らして飛ばせるようにする
 const NEXT_MS=3000;
 function queuePlan(again){ return Array.from({ length:(again?2:4)+Math.floor(Math.random()*2) }, function(){ return 2500+Math.round(Math.random()*1000); }); }
@@ -2364,34 +2370,30 @@ function checkMissions(atEnd){
 // 待機中に出す参加券（誰と・何部・何秒か）
 function setQueueTicket(){
   const m=state.member, t=state.ticket;
-  document.getElementById("screen-queue").classList.remove("counting"); document.getElementById("queueSkip").hidden=true;
+  document.getElementById("queueSkip").hidden=true;
   document.getElementById("screen-queue").style.setProperty("--mc", m.color);
   document.getElementById("queueAv").innerHTML=renderFace("happy",m);
   document.getElementById("qName").textContent=m.name;
-  const sh=document.getElementById("qShadow"); sh.innerHTML=faceImg(m,"normal"); sh.style.setProperty("--near",0);
+  const nick=parseName(state.nickname).name; document.getElementById("qNick").innerHTML=nick?"ニックネーム　<b>"+esc(nick)+" 様</b>":"";
   document.getElementById("qTicket").textContent=(state.bu||1)+"部　"+t.label+"（"+talkSec(t, state.diff)+"秒）";
-  document.getElementById("qTitle").textContent=titleName();
   const kn=knownNotes(m.id), un=unknownNotes(m.id);
-  document.getElementById("qNote").innerHTML=state.rehearsal ? "" : "<b>"+(state.bu||1)+"部の"+esc(firstName(m))+"</b><span>"+BUS[state.bu||1].line+"</span>"
+  document.getElementById("qNote").innerHTML=state.rehearsal ? "" : '<b class="bu">'+(state.bu||1)+"部の"+esc(firstName(m))+'</b><span class="bu">'+BUS[state.bu||1].line+"</span>"
     +"<b>推しノート "+kn.length+"/"+NOTES[m.id].length+"</b>"
     +(kn.length?'<span class="q-known">'+kn.slice(-4).map(function(n){ return '<span class="nw"><i>'+n.label+"</i> "+n.ans+"</span>"; }).join(" ")+"</span>":"")
     +(un.length?"<span>まだ聞いていない話：「"+un[0].how+"」</span>":"");
 }
 function cancelQueue(){
   state.queueId++; state.rehearsal=false;
-  const big=document.getElementById("qBig"); big.className="q-big"; big.textContent="";
   buildHome(); showScreen("home");
 }
 function startCountdown(id){
-  const big=document.getElementById("qBig"), st=document.getElementById("qStatus"), sub=document.getElementById("qSub");
-  playMusic("");
-  st.textContent="まもなく開始！"; sub.textContent="笑顔の準備をしてね";
-  document.getElementById("screen-queue").classList.add("counting"); document.getElementById("qShadow").style.setProperty("--near", 1);
+  const big=document.getElementById("qBig");
+  playMusic(""); queueView("counting", "", "まもなくつながります。笑顔の準備を！");
   let n=3;
   const step=()=>{
     if(id!==state.queueId) return;
     if(n<=0){ big.className="q-big"; big.textContent=""; startTalk(); return; }
-    big.className="q-big"; void big.offsetWidth; big.className="countdown"; big.textContent=n; sndCountdown(n);
+    big.className="countdown"; big.dataset.n=n; big.innerHTML="<span>"+n+"</span>"; sndCountdown(n);
     n--; setTimeout(step, 900);
   };
   step();
@@ -2458,10 +2460,9 @@ function startRehearsal(){
   // 本番同様、待機列の前に「本人確認中…」を一瞬挟む
   var id=++state.queueId;
   showScreen("queue");
-  var st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub");
-  setQueueTicket(); document.getElementById("qLine").innerHTML=""; document.getElementById("qMission").innerHTML="";
-  st.textContent="本人確認中…"; big.className="q-big"; big.textContent=""; sub.textContent="身分証を確認しています";
-  setTimeout(function(){ if(id===state.queueId) startQueue(); }, 1600);
+  setQueueTicket(); document.getElementById("qMission").innerHTML=""; document.getElementById("qCount").textContent=document.getElementById("qWait").textContent="–";
+  queueView("", "本人確認中です", "本番では、スタッフにカメラがつながります。\n顔を正面に向けて待ちましょう");
+  setTimeout(function(){ if(id===state.queueId) startQueue(); }, 2600);
 }
 
 /* ============================================================
