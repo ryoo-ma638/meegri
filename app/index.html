@@ -287,8 +287,8 @@
   /* 舞台の後ろ：電光掲示板とスポットライト */
   .backdrop{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
   .led{ position:absolute; left:0; right:0; top:calc(100px + env(safe-area-inset-top)); overflow:hidden; opacity:.34; }
-  .led span{ display:inline-block; white-space:pre; font:900 92px/1 var(--display); letter-spacing:6px; color:#fff; -webkit-mask:radial-gradient(circle,#000 1.7px,transparent 2px) 0 0/5px 5px; mask:radial-gradient(circle,#000 1.7px,transparent 2px) 0 0/5px 5px; animation:ledrun 16s linear infinite; }
-  @keyframes ledrun{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .led canvas{ display:block; height:92px; animation:ledrun 16s linear infinite; }
+  @keyframes ledrun{ to{ transform:translateX(calc(var(--one,0px) * -1)); } }
   .beam{ position:absolute; top:-40px; width:170px; height:82%; transform-origin:50% 0; background:linear-gradient(rgba(255,255,255,.5), transparent 85%); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); opacity:.45; transition:opacity .5s; }
   .beam.l{ left:-30px; animation:sweepl 5.2s ease-in-out infinite; }
   .beam.r{ right:-30px; animation:sweepr 6.1s ease-in-out infinite; }
@@ -565,7 +565,7 @@
   <!-- ============ HOME ============ -->
   <section id="screen-home" class="screen active">
     <div class="hstage" id="homeStage">
-      <div class="backdrop" aria-hidden="true"><div class="led"><span id="homeLed"></span></div><div class="beam l"></div><div class="beam r"></div></div>
+      <div class="backdrop" aria-hidden="true"><div class="led"><canvas id="homeLed"></canvas></div><div class="beam l"></div><div class="beam r"></div></div>
       <div class="members" id="members"></div>
       <button class="harrow l" id="prevMember" aria-label="前の推し"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
       <button class="harrow r" id="nextMember" aria-label="次の推し"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
@@ -676,7 +676,7 @@
   <section id="screen-talk" class="screen">
     <div class="pausecover" id="pauseCover" hidden><p>通話を止めていました</p><button class="btn" id="pauseGo">続きから話す</button></div>
     <div class="stage" data-lv="1">
-      <div class="backdrop" aria-hidden="true"><div class="led"><span id="ledText"></span></div><div class="beam l"></div><div class="beam r"></div></div>
+      <div class="backdrop" aria-hidden="true"><div class="led"><canvas id="ledText"></canvas></div><div class="beam l"></div><div class="beam r"></div></div>
       <div class="av" id="talkAv"></div>
       <div class="pens" id="pens" aria-hidden="true"></div>
       <div class="connecting" id="connecting" aria-hidden="true">つながりました</div>
@@ -1843,7 +1843,7 @@ function selectMember(m, greet){
   });
   document.getElementById("homeName").textContent=m.name;
   document.getElementById("homeFav").textContent=FAVTXT[m.id]+"の話が好き";
-  document.getElementById("homeLed").textContent=(m.id.toUpperCase()+" ♥ ").repeat(14);
+  drawLed("homeLed", m.id.toUpperCase()+" ♥ ");
   document.getElementById("goQueue").textContent=firstName(m)+"の列に並ぶ";
   validateHome(); updateMemRow(); updateNameReuse();
 }
@@ -2630,10 +2630,26 @@ function flashStage(){ var s=document.querySelector(".stage"); if(!s) return; va
 function bumpAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); setTimeout(function(){ a.classList.remove("bump"); }, 470); }
 function shakeAvatar(){ var a=document.getElementById("talkAv"); if(!a) return; a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); setTimeout(function(){ a.classList.remove("shake"); }, 470); }
 // ステージ：電光掲示板の名前を入れ、前の回の幕と紙ふぶきを片付ける
+// 舞台の後ろの電光掲示板。長い文字の帯を流すと、iPhoneでは描くのが間に合わず空のままになるので、
+// 画面の幅＋1語分だけをその場で1枚に描き、1語分ずらして戻すのを繰り返す
+function drawLed(id, word){
+  const cv=document.getElementById(id), g=cv && cv.getContext && cv.getContext("2d"); if(!g) return;
+  const H=92, DOT=5, r=Math.min(2, window.devicePixelRatio||1), font='900 '+H+'px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  g.font=font;
+  const one=Math.ceil(g.measureText(word).width/DOT)*DOT, n=Math.ceil(Math.max(window.innerWidth, window.innerHeight)/one)+1;
+  cv.width=one*n*r; cv.height=H*r; cv.style.width=one*n+"px";
+  cv.style.setProperty("--one", one+"px"); cv.style.animationDuration=(one/150).toFixed(1)+"s";
+  g.scale(r,r); g.font=font; g.fillStyle="#fff";
+  for(let i=0;i<n;i++) g.fillText(word, i*one, H*.87);
+  // 文字を点の形に抜く
+  const d=document.createElement("canvas"); d.width=d.height=DOT*r;
+  const h=d.getContext("2d"); h.arc(DOT*r/2, DOT*r/2, 1.85*r, 0, 7); h.fill();
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation="destination-in"; g.fillStyle=g.createPattern(d,"repeat"); g.fillRect(0,0,cv.width,cv.height);
+}
 function setStage(){
-  const st=document.querySelector(".stage"), led=document.getElementById("ledText");
+  const st=document.querySelector(".stage");
   if(st){ st.classList.remove("hot"); if(st.querySelectorAll) st.querySelectorAll(".curtain,.paper").forEach(function(e){ e.remove(); }); }
-  if(led){ const ev=EVENT[state.event], one=((state.lv>=6 && state.callName ? state.callName : String(state.member.id).toUpperCase())+" ♥ "+(ev?ev.led+" ♥ ":"")).repeat(ev?4:7); led.textContent=one+one; }
+  const ev=EVENT[state.event]; drawLed("ledText", (state.lv>=6 && state.callName ? state.callName : String(state.member.id).toUpperCase())+" ♥ "+(ev?ev.led+" ♥ ":""));
   const pens=document.getElementById("pens");
   if(pens && !pens.innerHTML) for(let i=0;i<19;i++) pens.innerHTML+='<i style="height:'+(30+(i*37)%26)+'px;animation-delay:-'+((i*0.13)%1).toFixed(2)+'s"></i>';
   updateCrowd();
