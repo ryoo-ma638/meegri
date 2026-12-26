@@ -5,7 +5,9 @@
  *  - 中身は server.js の geminiReply とほぼ同じ
  * ===================================================================== */
 const KEY   = process.env.GEMINI_API_KEY || "";
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+// 考える量の指定はモデルの世代で違う。2.x は thinkingBudget、3 以降は thinkingLevel（両方を送るとエラー）
+const THINKING = /^gemini-2\./.test(MODEL) ? { thinkingBudget: 0 } : { thinkingLevel: "minimal" };
 
 // 安全フィルタを緩める：「えぐい」等の俗語が“過激/アダルト”と誤判定されてブロック（返答ゼロ）になるのを防ぐ。
 // 出力の健全さはシステムプロンプト側で担保（性的/アダルト内容は出さない指示）。
@@ -62,7 +64,7 @@ async function geminiReply(body) {
     safetySettings: SAFETY,
     generationConfig: {
       temperature: 0.9, maxOutputTokens: 300,
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: THINKING,
       responseMimeType: "application/json",
       responseSchema: { type: "OBJECT", properties: {
         reply: { type: "STRING" }, emotion: { type: "STRING" }, aff: { type: "INTEGER" }, mood: { type: "INTEGER" }
@@ -106,7 +108,7 @@ async function geminiEvaluate(body) {
     safetySettings: SAFETY,
     generationConfig: {
       temperature: 0.5, maxOutputTokens: 400,
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: THINKING,
       responseMimeType: "application/json",
       responseSchema: { type: "OBJECT", properties: {
         score: { type: "INTEGER" }, rank: { type: "STRING" }, good: { type: "STRING" }, advice: { type: "STRING" }, comment: { type: "STRING" }
