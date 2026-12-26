@@ -230,8 +230,9 @@
   .q-mission:empty{ display:none; }
   .q-mission b{ display:block; color:var(--gold); } .q-mission span{ display:block; }
   .q-rule{ margin:0; font-size:12px; color:var(--soft); }
-  .qcancel{ width:auto; min-width:140px; }
-  #screen-queue.counting .q-line, #screen-queue.counting .qcancel, #screen-queue.counting .q-mission, #screen-queue.counting .q-rule{ visibility:hidden; }
+  .q-big.next{ font-size:min(32px,9.4vw); color:var(--gold); animation:nextin .5s cubic-bezier(.2,1.5,.4,1) both; } @keyframes nextin{ from{ opacity:0; transform:scale(.7); } }
+  .q-foot{ display:flex; align-items:center; gap:8px; } .qcancel{ width:auto; min-width:140px; }
+  #screen-queue.counting .q-line, #screen-queue.counting .q-foot, #screen-queue.counting .q-mission, #screen-queue.counting .q-rule{ visibility:hidden; }
   .countdown{ position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center; font:900 104px/1 var(--display); animation:countpop .9s cubic-bezier(.2,1.4,.4,1) both; }
   .countdown::before{ content:""; position:absolute; inset:0; border-radius:50%; border:6px solid var(--mc); box-shadow:0 0 34px var(--mc), inset 0 0 24px var(--mc); animation:ring .9s ease-out both; }
   @keyframes countpop{ 0%{ transform:scale(1.7); opacity:0; } 30%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.94); opacity:.9; } }
@@ -659,7 +660,7 @@
       <div class="q-mission" id="qMission"></div>
       <div class="q-mission q-note" id="qNote"></div>
       <p class="q-rule">通話の録画・録音は禁止です（本番と同じ決まり）</p>
-      <button class="btn ghost qcancel" id="queueCancel">やめる</button>
+      <div class="q-foot"><button class="btn ghost qcancel" id="queueCancel">やめる</button><button class="textbtn" id="queueSkip" hidden>待たずに進む</button></div>
     </div>
   </section>
 
@@ -1424,7 +1425,7 @@ const SE={
   mission:[[72,0,.1,.12],[76,.08,.1,.12],[79,.16,.1,.12],[84,.24,.35,.14]], hype:[[72,0,.4,.09],[76,.03,.4,.09],[79,.06,.4,.09],[84,.09,.5,.1],[88,.12,.6,.1]],
   stamp:[[36,0,.16,.34],[43,0,.08,.2,"triangle"],[84,.05,.25,.06]], pip:[[88,0,.03,.045]],
   fanfare:[[67,0,.14,.13,"triangle"],[72,.13,.14,.13,"triangle"],[76,.26,.14,.13,"triangle"],[79,.39,.3,.14,"triangle"],[76,.66,.12,.12,"triangle"],[79,.78,.8,.15,"triangle"],[84,.78,.8,.13],[88,.78,.8,.1]],
-  count:[[76,0,.18,.18,"triangle"]], go:[[84,0,.5,.18,"triangle"],[88,0,.5,.1]], tick:[[81,0,.06,.09,"triangle"]], end:[[72,0,.18,.17],[67,.18,.5,.17]]
+  count:[[76,0,.18,.18,"triangle"]], go:[[84,0,.5,.18,"triangle"],[88,0,.5,.1]], next:[[79,0,.3,.16,"triangle"],[84,.22,.7,.16,"triangle"]], tick:[[81,0,.06,.09,"triangle"]], end:[[72,0,.18,.17],[67,.18,.5,.17]]
 };
 const lastSe={};
 function se(name, up){
@@ -2025,27 +2026,31 @@ function startQueue(){
   state.missions=state.rehearsal?[]:pickMissions();
   document.getElementById("qMission").innerHTML=state.missions.length ? "<b>今回のお題</b>"+state.missions.map(function(x){ return "<span>・"+x.text+"</span>"; }).join("") : "";
   const st=document.getElementById("qStatus"), big=document.getElementById("qBig"), sub=document.getElementById("qSub"), line=document.getElementById("qLine");
+  const skip=document.getElementById("queueSkip"), plan=queuePlan(state.queued);
   st.textContent="通信テスト中…"; big.className="q-big"; big.textContent=""; sub.textContent=""; line.innerHTML="";
-  let pos = 6 + Math.floor(Math.random()*8);   // 待ち人数
-  setTimeout(()=>{
+  // step：-1＝通信テスト、0〜＝前の人が1人ずつ終わる、plan.length＝次が自分
+  let step=-1, timer=0;
+  const next=function(){
     if(id!==state.queueId) return;
-    st.textContent="順番が来るまでお待ちください";
-    sub.textContent="まもなくあなたの番です";
-    const total=pos;
-    line.innerHTML="<i></i>".repeat(total)+"<b>あなた</b>";
-    const tick=()=>{
-      if(id!==state.queueId) return;
-      line.querySelectorAll && line.querySelectorAll("i").forEach(function(dot,i){ dot.classList.toggle("done", i<total-Math.max(0,pos)); });
-      if(pos<=0){ startCountdown(id); return; }
-      document.getElementById("qShadow").style.setProperty("--near", (1-pos/total).toFixed(2));
-      big.textContent="現在 "+pos+" 番目";
-      sub.textContent="待ち時間 約 "+Math.max(1,Math.ceil(pos*0.7))+" 分";
-      pos -= (1+Math.floor(Math.random()*3));
-      setTimeout(tick, 360);
-    };
-    tick();
-  }, 1100);
+    clearTimeout(timer); step++;
+    const left=plan.length-step;
+    line.querySelectorAll("i").forEach(function(dot,i){ dot.classList.toggle("done", i<step); });
+    document.getElementById("qShadow").style.setProperty("--near", (step/plan.length).toFixed(2));
+    if(left>0){
+      if(!step){ line.innerHTML="<i></i>".repeat(plan.length)+"<b>あなた</b>"; skip.hidden=!state.queued; }
+      st.textContent="順番が来るまでお待ちください"; big.textContent="あと "+left+" 人"; sub.textContent=left===1?"まもなくあなたの番です":"いま前の人が話しています";
+      timer=setTimeout(next, plan[step]);
+    } else if(left===0){
+      st.textContent="お待たせしました"; big.className="q-big next"; big.textContent="次はあなたの番です"; sub.textContent="カメラの前で待っていてください"; se("next");
+      timer=setTimeout(next, NEXT_MS);
+    } else { skip.hidden=true; state.queued=true; startCountdown(id); }
+  };
+  skip.onclick=function(){ step=Math.max(step, plan.length-1); next(); };
+  timer=setTimeout(next, 1100);
 }
+// 前に並ぶ人数と、1人ずつの待ち時間。はじめは4〜5人（10〜18秒）、続けて並ぶ時は2〜3人に減らして飛ばせるようにする
+const NEXT_MS=3000;
+function queuePlan(again){ return Array.from({ length:(again?2:4)+Math.floor(Math.random()*2) }, function(){ return 2500+Math.round(Math.random()*1000); }); }
 // お題：通話の前に3つ出す。クリアすると推し度が上がる（点数の付け方は変えない）
 const FAVTXT={ yui:"ダンス・スポーツ・ライブ", hinano:"本・映画・カフェ・猫", koharu:"スイーツ・お菓子・動物" };
 function firstName(m){ return String(m.name).split(/\s+/).pop(); }
@@ -2359,7 +2364,7 @@ function checkMissions(atEnd){
 // 待機中に出す参加券（誰と・何部・何秒か）
 function setQueueTicket(){
   const m=state.member, t=state.ticket;
-  document.getElementById("screen-queue").classList.remove("counting");
+  document.getElementById("screen-queue").classList.remove("counting"); document.getElementById("queueSkip").hidden=true;
   document.getElementById("screen-queue").style.setProperty("--mc", m.color);
   document.getElementById("queueAv").innerHTML=renderFace("happy",m);
   document.getElementById("qName").textContent=m.name;
