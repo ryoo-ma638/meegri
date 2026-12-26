@@ -356,7 +356,7 @@
   .moresheet .leavebtn{ color:#c01236; border-top:1px solid #ecdbe4; border-radius:0 0 13px 13px; }
   .moresheet .leavebtn.armed{ background:#c01236; color:#fff; border-radius:13px; }
 
-  .campip{ position:absolute; left:14px; bottom:calc(100% - 96px); width:78px; height:100px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.75); box-shadow:0 4px 14px rgba(0,0,0,.45); background:#1a0f1d; }
+  .campip{ position:absolute; left:14px; bottom:calc(100% - 18px); width:84px; height:112px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,.75); box-shadow:0 4px 14px rgba(0,0,0,.45); background:#1a0f1d; }
   .campip canvas{ width:100%; height:100%; display:block; }
   .campip .camlabel{ position:absolute; left:6px; bottom:3px; font-size:12px; text-shadow:0 1px 2px rgba(0,0,0,.8); }
 
@@ -406,7 +406,7 @@
     #kbBtn, #toMic{ display:none !important; }
     .micbtn{ height:56px; flex:1; margin-right:12px; }
     #screen-talk.nomic .controls{ justify-content:flex-end; }
-    .campip{ left:auto; right:calc(100% + 16px); bottom:16px; width:120px; height:150px; }
+    .campip{ left:auto; right:calc(100% + 16px); bottom:16px; width:120px; height:160px; }
   }
 
   /* 時間切れ */
@@ -3365,10 +3365,10 @@ function setupCamGL(){
   var gl=null; try{ gl=cv.getContext("webgl")||cv.getContext("experimental-webgl"); }catch(e){}
   if(!gl) return false;
   var vs="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}";
-  var fs=`precision mediump float; uniform sampler2D uCam; uniform vec2 uTexel; uniform float uFlip; varying vec2 vUv;
+  var fs=`precision mediump float; uniform sampler2D uCam; uniform vec2 uTexel; uniform vec2 uCrop; uniform float uFlip; varying vec2 vUv;
 float luma(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }
 void main(){
- vec2 uv=vUv; uv.x=mix(uv.x,1.0-uv.x,uFlip);
+ vec2 uv=(vUv-0.5)*uCrop+0.5; uv.x=mix(uv.x,1.0-uv.x,uFlip);
  vec3 c=texture2D(uCam,uv).rgb;
  // 重み付きブラー（広め）で肌の下地をなめらかに
  vec3 b=c*0.20;
@@ -3409,18 +3409,22 @@ void main(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   cam.gl=gl; cam.prog=prog; cam.tex=tex;
-  cam.u.uTexel=gl.getUniformLocation(prog,"uTexel"); cam.u.uFlip=gl.getUniformLocation(prog,"uFlip");
+  cam.u.uTexel=gl.getUniformLocation(prog,"uTexel"); cam.u.uFlip=gl.getUniformLocation(prog,"uFlip"); cam.u.uCrop=gl.getUniformLocation(prog,"uCrop");
   return true;
 }
+// 映像を引き伸ばさず小窓いっぱいに映すために、映像のどれだけを使うか（横, 縦。1＝全部）。はみ出す分は中央を残して切る
+function camCrop(vw, vh, w, h){ const v=vw/vh, b=w/h; return v>b ? [b/v, 1] : [1, v/b]; }
 function camLoop(){
   if(!cam.on){ return; }
   var gl=cam.gl, v=cam.video, cv=document.getElementById("camfx");
   if(gl && cv && v && v.readyState>=2 && v.videoWidth){
-    if(cv.width!==cv.clientWidth || cv.height!==cv.clientHeight){ cv.width=cv.clientWidth; cv.height=cv.clientHeight; }
+    const r=Math.min(3, window.devicePixelRatio||1), cw=Math.round(cv.clientWidth*r), ch=Math.round(cv.clientHeight*r), crop=camCrop(v.videoWidth, v.videoHeight, cw||1, ch||1);
+    if(cv.width!==cw || cv.height!==ch){ cv.width=cw; cv.height=ch; }
     gl.viewport(0,0,cv.width,cv.height);
     gl.bindTexture(gl.TEXTURE_2D,cam.tex);
     try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); }catch(e){}
     gl.uniform2f(cam.u.uTexel, 1.0/v.videoWidth, 1.0/v.videoHeight);
+    gl.uniform2f(cam.u.uCrop, crop[0], crop[1]);
     gl.uniform1f(cam.u.uFlip, 1.0);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
