@@ -241,6 +241,7 @@
   .prep-title{ flex:1; text-align:center; font-size:16px; font-weight:800; }
   .prep-skip{ min-width:72px; min-height:44px; padding:0; border:0; background:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
   .prep-body{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:12px 4px; }
+  .prep-face{ position:relative; flex:0 0 auto; width:150px; height:158px; margin:0 0 20px; overflow:hidden; border-radius:20px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--mc) 30%, #fff), color-mix(in srgb, var(--mc) 78%, #fff)); } .prep-face .faceimg{ width:150px; margin-left:-75px; } @media (max-height:640px){ .prep-face{ width:104px; height:104px; margin-bottom:14px; } .prep-face .faceimg{ width:112px; margin-left:-56px; } }
   .prep-h{ margin:0 0 14px; font:800 24px/1.4 var(--display); text-wrap:balance; }
   .prep-p{ font-size:15px; line-height:1.85; color:#f0e4f3; } .prep-p .em{ color:var(--gold); font-weight:800; }
   .prep-cmp{ display:flex; gap:10px; margin:0 0 20px; }
@@ -2423,6 +2424,7 @@ function renderPrep(){
   document.getElementById("prepTitle").textContent=s.title;
   var html="";
   if(s.cmp){ html+='<div class="prep-cmp">'+s.cmp.map(function(c){ return '<div class="'+c.cls+'"><div class="ic">'+c.ic+'</div><div class="lb">'+c.lb+'</div></div>'; }).join("")+'</div>'; }
+  if(!s.cmp && state.member) html+='<div class="prep-face" aria-hidden="true">'+faceImg(state.member, "happy", prepI===PREP_SLIDES.length-1?"heart":prepI===0?"wave":"")+"</div>";
   if(s.h) html+='<div class="prep-h">'+s.h+'</div>';
   if(s.kind==="ticket"){ var tk=state.ticket; html+='<div class="prep-bignum"><span class="pn">'+(tk?tk.count:0)+'</span><span class="pu">枚</span></div><div class="prep-p">約'+(tk?talkSec(tk, state.diff):0)+'秒のトークです。</div>'; }
   if(s.kind==="camconfirm"){ var con=!!SETTINGS.cam; html+='<div class="prep-status '+(con?"on":"off")+'">カメラ '+(con?"オン":"オフ")+'</div><div class="prep-p">'+(con?'この映りで参加します。よろしいですか？':'カメラはオフのまま参加します。よろしいですか？')+'</div>'; }
