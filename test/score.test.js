@@ -47,3 +47,25 @@ test("ボタンばかりのコンボでは「大盛り上がり」にならな�
   Object.assign(state, base, { chipCount: 5 }); assert.notStrictEqual(decideEnding(70, "B"), "hype");
   Object.assign(state, base, { chipCount: 1 }); assert.strictEqual(decideEnding(70, "B"), "hype");
 });
+
+test("好感度は高くなるほど上がりにくく、枚数が多いほど1回の重みが小さい。減点はそのまま", () => {
+  const { state: s, gainOf, makeTicket } = loadApp(["state", "gainOf", "makeTicket"]);
+  s.ticket = makeTicket(2); s.affection = 50; const low = gainOf(10); s.affection = 85; const high = gainOf(10);
+  assert.ok(low > high * 2, low + "," + high);
+  s.affection = 50; s.ticket = makeTicket(8); assert.ok(gainOf(10) < low / 2);
+  assert.strictEqual(gainOf(-14), -14);
+});
+
+test("相づちだけの返事は、聞かれた時の答えとして数えない", () => {
+  for (const t of ["うん", "そうなんだ！", "へー", "すごいね", "たしかに〜"]) { reset({ ask: "color" }); assert.ok(w(8, t, false) <= 2, t); }
+  reset({ ask: "color" }); assert.ok(w(8, "青が好きだよ", false) > 8);
+});
+
+test("いちばん珍しい結末は、減点なしのSランクで、お題もぜんぶ達成した時だけ", () => {
+  const { state: s, decideEnding: end, makeTicket } = loadApp(["state", "decideEnding", "makeTicket"]);
+  Object.assign(s, { inappropriate: 0, boundary: 0, repeats: 0, contradictions: 0, incoherent: 0, oneSidedCount: 0, cutoff: false, silenceFills: 0, exchanges: 6, ticket: makeTicket(4),
+    mood: 80, minMood: 70, affection: 96, loyaltyHits: 0, maxCombo: 3, favHits: 0, missions: [{ done: true }, { done: true }, { done: true }] });
+  assert.strictEqual(end(92, "S"), "perfect");
+  s.missions[2].done = false; assert.notStrictEqual(end(92, "S"), "perfect");
+  s.missions[2].done = true; s.repeats = 1; assert.notStrictEqual(end(92, "S"), "perfect");
+});
