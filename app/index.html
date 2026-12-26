@@ -714,8 +714,9 @@
       <button class="btn ghost" id="homeHelp" style="margin-top:10px;">あそびかたを見る</button>
       <div class="label">声の速さ</div>
       <div class="diffs three" id="setRate"></div>
-      <div class="label">効果音</div>
-      <div class="diffs" id="setSfx"></div>
+      <div class="label">音</div>
+      <button class="camtoggle" id="sfxToggle" role="switch" aria-checked="true"><span class="ctxt">効果音</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="bgmToggle" role="switch" aria-checked="true" style="margin-top:8px;"><span class="ctxt">音楽</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <div class="label">AI会話（Googleへ送信）</div>
       <button class="camtoggle" id="aiToggle" role="switch" aria-checked="false"><span class="ctxt">AI会話を使う（18歳以上）</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <div class="label">AI会話の残り（今日）</div>
@@ -1060,7 +1061,7 @@ function syncRememberToggle(){
 
 // ===== 設定（声の速さ・効果音）=====
 const SET_KEY="meegri_set_v1";
-const SETTINGS = Object.assign({ rate:1.08, sfx:true }, (function(){ try{ return JSON.parse(localStorage.getItem(SET_KEY))||{}; }catch(e){ return {}; } })());
+const SETTINGS = Object.assign({ rate:1.08, sfx:true, bgm:true }, (function(){ try{ return JSON.parse(localStorage.getItem(SET_KEY))||{}; }catch(e){ return {}; } })());
 function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); }catch(e){} }
 
 // ===== AI利用のレート制限（1日N回・端末内。※本格版＝サーバ側/ログインはROADMAP）=====
@@ -1121,6 +1122,7 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
 function showScreen(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById("screen-"+name).classList.add("active");
+  playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
 }
 
 /* ============================================================
@@ -1329,23 +1331,81 @@ const tts = {
 };
 
 /* ============================================================
-   5. 効果音（Web Audio：ファイル不要）
+   5. 音（Web Audio：ファイル不要）。効果音と音楽はすべてハ長調にそろえ、重なっても濁らないようにする
    ============================================================ */
-let actx=null;
-function audio(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx&&actx.state==="suspended") actx.resume(); return actx; }
-function beep(freq,dur,when,type,vol){
-  if(!SETTINGS.sfx) return;
-  const c=audio(); if(!c) return;
-  const o=c.createOscillator(), g=c.createGain();
-  o.type=type||"sine"; o.frequency.value=freq;
-  const t=c.currentTime+(when||0);
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(vol||0.18,t+0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.02);
+let actx=null, master=null, musicBus=null;
+function audio(){
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); wire(actx); }catch(e){} }
+  if(actx && actx.state!=="running" && !document.hidden) actx.resume();
+  return actx;
 }
-function sndCountdown(i){ beep(i>0?660:990, i>0?0.18:0.5, 0, "triangle", 0.2); }
-function sndEnd(){ beep(523,0.18,0,"sine",0.2); beep(392,0.5,0.18,"sine",0.2); }
+// 全部の音をまとめる所。大きくなり過ぎたら自動で抑える
+function wire(c){
+  master=c.createDynamicsCompressor(); master.threshold.value=-14; master.ratio.value=8; master.connect(c.destination);
+  musicBus=c.createGain(); musicBus.gain.value=0; musicBus.connect(master);
+}
+function tone(c, out, t, f, dur, type, vol){
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||"sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+Math.min(0.012,dur/4)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+0.02);
+}
+const hz=function(n){ return 440*Math.pow(2,(n-69)/12); };   // 音の高さの番号（60＝ド）から周波数へ
+// 効果音：[高さ, 始まり(秒), 長さ(秒), 大きさ, 波の形]
+const SE={
+  tap:[[84,0,.05,.07]], open:[[76,0,.08,.08],[84,.05,.12,.08]], send:[[79,0,.07,.1],[86,.05,.1,.1]],
+  love:[[76,0,.14,.13],[79,.07,.14,.13],[84,.14,.3,.14]], bad:[[55,0,.18,.16,"triangle"],[51,.12,.3,.16,"triangle"]],
+  note:[[91,0,.07,.07],[88,.08,.07,.07],[96,.16,.25,.08]], win:[[79,0,.1,.14],[79,.1,.1,.14],[84,.2,.12,.15],[88,.3,.4,.15]],
+  mission:[[72,0,.1,.12],[76,.08,.1,.12],[79,.16,.1,.12],[84,.24,.35,.14]], hype:[[72,0,.4,.09],[76,.03,.4,.09],[79,.06,.4,.09],[84,.09,.5,.1],[88,.12,.6,.1]],
+  stamp:[[36,0,.16,.34],[43,0,.08,.2,"triangle"],[84,.05,.25,.06]], pip:[[88,0,.03,.045]],
+  fanfare:[[67,0,.14,.13,"triangle"],[72,.13,.14,.13,"triangle"],[76,.26,.14,.13,"triangle"],[79,.39,.3,.14,"triangle"],[76,.66,.12,.12,"triangle"],[79,.78,.8,.15,"triangle"],[84,.78,.8,.13],[88,.78,.8,.1]],
+  count:[[76,0,.18,.18,"triangle"]], go:[[84,0,.5,.18,"triangle"],[88,0,.5,.1]], tick:[[81,0,.06,.09,"triangle"]], end:[[72,0,.18,.17],[67,.18,.5,.17]]
+};
+const lastSe={};
+function se(name, up){
+  if(!SETTINGS.sfx || document.hidden) return;
+  const c=audio(); if(!c || !master) return;
+  if(c.currentTime-(lastSe[name]==null?-1:lastSe[name])<.03) return;   // 同じ音の重なりで割れないように
+  lastSe[name]=c.currentTime;
+  SE[name].forEach(function(n){ tone(c, master, c.currentTime+.005+n[1], hz(n[0]+(up||0)), n[2], n[4], n[3]); });
+}
+const COMBO_UP=[0,2,4,7,9,12];   // コンボが続くほど高くなる
+function sndCountdown(i){ se(i>1?"count":"go"); }
+function sndEnd(){ se("end"); }
+
+// 音楽：4つの和音を分散して回す。通話は推しごとに速さと音色が違う
+const CHORDS=[[48,60,64,67],[43,59,62,67],[45,60,64,69],[41,60,65,69],[48,64,67,72],[43,62,67,71],[41,60,65,69],[43,59,65,67]];
+const SONGS={
+  home:{ bpm:92, form:[1,-1,2,-1,3,-1,2,-1], type:"triangle", up:0, len:.5, vol:.05, bass:.07 },
+  yui:{ bpm:138, form:[1,2,3,2,1,2,3,2], type:"triangle", up:12, len:.16, vol:.042, bass:.07, hat:1 },
+  hinano:{ bpm:80, form:[1,-1,3,-1,2,-1,3,-1], type:"sine", up:0, len:1.1, vol:.07, bass:.05 },
+  koharu:{ bpm:116, form:[3,-1,2,1,3,-1,2,1], type:"sine", up:24, len:.35, vol:.04, bass:.06, hat:1 }
+};
+function songStep(c, out, song, i, t){   // 8分音符1つぶん
+  const s=SONGS[song], beat=30/s.bpm, ch=CHORDS[Math.floor(i/8)%CHORDS.length], k=i%8, f=s.form[k];
+  if(f>=0) tone(c,out,t,hz(ch[f]+s.up),s.len,s.type,s.vol);
+  if(k===0 || k===4) tone(c,out,t,hz(ch[0]),beat*3,"sine",s.bass);
+  if(s.hat && k%2) tone(c,out,t,hz(108),.025,"square",.004);
+  return beat;
+}
+const music={ song:"home", at:0, i:0, timer:null };
+// いまの音の大きさ。マイクが拾わないよう録音中は消し、推しが声を出している間は下げる
+function musicLevel(){
+  if(!SETTINGS.bgm || !music.song || document.hidden || state.recording || micPending) return 0;
+  return ("speechSynthesis" in window && speechSynthesis.speaking) ? .35 : 1;
+}
+function musicTick(){
+  if(!actx || !musicBus){ clearInterval(music.timer); music.timer=null; return; }
+  const v=musicLevel(); musicBus.gain.setTargetAtTime(v, actx.currentTime, state.recording?.02:.18);
+  if(!SETTINGS.bgm || !music.song){ clearInterval(music.timer); music.timer=null; return; }
+  if(actx.state!=="running") return;
+  if(music.at<actx.currentTime) music.at=actx.currentTime+.05;
+  while(music.at<actx.currentTime+.4) music.at+=songStep(actx, musicBus, music.song, music.i++, music.at);
+}
+function playMusic(song){
+  if(song!==music.song){ music.song=song; music.i=0; if(actx) music.at=actx.currentTime+.25; }
+  if(actx && song && SETTINGS.bgm && !music.timer) music.timer=setInterval(musicTick, 150);
+}
 
 /* ============================================================
    6. 会話の頭脳：generateReply
@@ -1931,6 +1991,7 @@ function takeNote(text, m){
   if((state.newNotes||[]).some(function(x){ return x.id===n.id; })) return null;
   (state.newNotes||(state.newNotes=[])).push(n);
   if(SETTINGS.saveRecords!==false){ (NOTE[m.id]||(NOTE[m.id]={}))[n.id]=0; saveNote(); }
+  se("note");
   sysMsg("推しノートに書いた："+n.label+"「"+n.ans+"」");
   return n;
 }
@@ -2033,6 +2094,7 @@ function checkMissions(atEnd){
   });
   const el=document.getElementById("missionChip");
   // クリアした時は「達成」を少し見せてから、次のお題に替える
+  if(got && !atEnd) se("mission");
   if(got && !atEnd && el){
     el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); el.textContent="お題を達成！";
     clearTimeout(missionTimer); missionTimer=setTimeout(function(){ el.classList.remove("pop"); updateMissionChip(); }, 1500);
@@ -2059,6 +2121,7 @@ function cancelQueue(){
 }
 function startCountdown(id){
   const big=document.getElementById("qBig"), st=document.getElementById("qStatus"), sub=document.getElementById("qSub");
+  playMusic("");
   st.textContent="まもなく開始！"; sub.textContent="笑顔の準備をしてね";
   document.getElementById("screen-queue").classList.add("counting");
   let n=3;
@@ -2217,7 +2280,7 @@ function tickTimer(){
   state.lastTick=now;
   const left = state.endAt - now;
   const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
-  if(num.textContent!==sec) num.textContent=sec;
+  if(num.textContent!==sec){ num.textContent=sec; if(left<5000 && left>0 && !state.rehearsal && !state.recording) se("tick"); }
   document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
   if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); showHand("wave", 6500); if(!state.busy) renderChips(); }
   if(left<=0){ endTalk(); return; }
@@ -2399,6 +2462,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   state.minMood=Math.min(state.minMood==null?70:state.minMood, state.mood);
   if(aff){ if(aff>=8) floatHearts(); if(aff>=5) bumpAvatar(); if(aff<0){ flashStage(); shakeAvatar(); } }
   if(aff>=8 && !(r && r.win)) uchiwa("キュン！");
+  if(aff<0) se("bad"); else if(aff>=3 && !(r && r.win)) se("love", COMBO_UP[Math.min(state.combo, COMBO_UP.length-1)]);
   setFace(emotion||"normal");
   const hand=handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
@@ -2409,7 +2473,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((!state.rehearsal && (BUS[state.bu]||{}).hype)||1)); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
   if((aff||0)>=3 && state.combo>=2) uchiwa("コンボ×"+state.combo, true);
-  if(state.hype>=100){ state.hype=55; hypeBurst(); }
+  if(state.hype>=100){ state.hype=55; hypeBurst(); se("hype"); }
   updateCrowd();
   checkMissions(false);
   state.busy=false; state.lastActivityAt=performance.now();
@@ -2507,7 +2571,7 @@ async function respond(text, a, chip){
   r.cheer=chip?10:22;
   if(!abuse && !qa) r=withQuiz(r, m);
   finishIdolReply(r.text, r.emotion, r.fixed?r.aff:weigh(r.aff, text, a, chip), r.mood, r);
-  if(r.win) uchiwa("せいかい！", true);
+  if(r.win){ uchiwa("せいかい！", true); se("win"); }
 }
 function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
@@ -2537,6 +2601,7 @@ function submitText(text, chip){
   if(state.loyalty) state.loyaltyHits=(state.loyaltyHits||0)+1;
   if(state.jealousy){ state.jealousyHits=(state.jealousyHits||0)+1; if(state.jealousy.intensity==="strong") state.jealousyStrong=true; }
   state.userTexts.push(text);
+  se("send");
   meMsg(text);
   document.getElementById("talkInput").value="";
   document.getElementById("draft").textContent="";
@@ -2573,6 +2638,7 @@ function endTalk(){
   clearInterval(state.idleTimer);
   stopMic();
   tts.stop();
+  playMusic("");
   document.getElementById("screen-talk").classList.add("ended"); closeKb(); toggleMore(false); clearTimeout(restTimer);
   // 巻き：入力欄に打ちかけ or 一度も話していない
   const pending=document.getElementById("talkInput").value.trim();
@@ -2874,10 +2940,9 @@ function openSettings(){
     const d=document.createElement("button"); d.type="button"; d.className="diff"+(Math.abs(SETTINGS.rate-p[1])<0.01?" sel":""); d.textContent=p[0];
     d.onclick=function(){ SETTINGS.rate=p[1]; saveSettings(); tts.speak("このくらいの速さだよ"); openSettings(); }; rc.appendChild(d);
   });
-  const sc=document.getElementById("setSfx"); sc.innerHTML="";
-  [["ON",true],["OFF",false]].forEach(function(p){
-    const d=document.createElement("button"); d.type="button"; d.className="diff"+(SETTINGS.sfx===p[1]?" sel":""); d.textContent=p[0];
-    d.onclick=function(){ SETTINGS.sfx=p[1]; saveSettings(); openSettings(); }; sc.appendChild(d);
+  [["sfxToggle","sfx"],["bgmToggle","bgm"]].forEach(function(p){
+    const b=document.getElementById(p[0]); b.classList.toggle("on",!!SETTINGS[p[1]]); b.setAttribute("aria-checked",SETTINGS[p[1]]?"true":"false");
+    b.onclick=function(){ SETTINGS[p[1]]=!SETTINGS[p[1]]; saveSettings(); audio(); playMusic(music.song); if(p[1]==="sfx") se("love"); openSettings(); };
   });
   var ai=document.getElementById("aiToggle");
   if(ai){ var aon=SETTINGS.aiConsent===true; ai.classList.toggle("on",aon); ai.setAttribute("aria-checked",aon?"true":"false");
@@ -3236,6 +3301,12 @@ function init(){
     el.appendChild(s); setTimeout(function(){ s.remove(); }, 600);
   });
 }
+// 最初の操作で音を出せるようにし、ボタンには押した音を付ける（送る音・録音のボタンは別）
+document.addEventListener("click", function(e){
+  audio(); playMusic(music.song);
+  const b=e.target.closest && e.target.closest("button"); if(b && !b.closest("#chips,#sendBtn,#micBtn")) se("tap");
+}, true);
+document.addEventListener("visibilitychange", function(){ if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
 window.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
