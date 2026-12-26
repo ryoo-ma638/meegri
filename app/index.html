@@ -122,6 +122,9 @@
   /* ============ 下から出る紙・確認の窓 ============ */
   .modal{ position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(8,3,14,.72); }
   .modalbox{ position:relative; width:100%; max-width:400px; max-height:88vh; max-height:88dvh; overflow-y:auto; padding:20px 18px 18px; border-radius:22px; background:var(--raise); color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.6); animation:boxin .24s ease; }
+  .modal.closing{ pointer-events:none; animation:modalout .17s ease-in both; } .modal.closing .modalbox{ animation:boxout .17s ease-in both; }
+  @keyframes modalout{ to{ background:rgba(8,3,14,0); } } @keyframes boxout{ to{ transform:translateY(24px); opacity:0; } }
+  .pausecover{ position:absolute; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:rgba(12,5,20,.82); } .pausecover[hidden]{ display:none; } .pausecover p{ margin:0; font:800 20px/1.5 var(--display); } .pausecover .btn{ width:auto; min-width:200px; }
   @keyframes boxin{ from{ transform:translateY(24px); opacity:0; } }
   .modalh{ margin:0 0 6px; font:800 20px/1.35 var(--display); }
   .modalx{ position:sticky; top:-8px; float:right; z-index:3; width:44px; height:44px; margin:-8px -8px 0 0; border:0; border-radius:50%; background:var(--raise2); color:#fff; font-size:16px; cursor:pointer; }
@@ -529,7 +532,7 @@
   .faceimg{ position:absolute; left:50%; top:4px; width:132px; margin-left:-66px; }
   .dexcard.secret .endface{ background:radial-gradient(90% 90% at 50% 30%, #fff7d6, #f0c04a); }
   .dexcard.locked .endface{ background:rgba(255,255,255,.05); } .dexcard.locked .faceimg{ filter:brightness(0); opacity:.5; }
-  .dexname{ padding:0 8px; font-size:14px; font-weight:800; }
+  .dexname, .giftbox li b{ text-wrap:balance; } .dexname{ padding:0 8px; font-size:14px; font-weight:800; }
   .dexdesc{ margin-top:4px; padding:0 10px; font-size:12px; line-height:1.6; text-align:left; } .dexmeta{ margin-top:6px; font-size:12px; font-weight:700; color:var(--wine); }
   .dexcard.locked .dexmeta{ color:var(--gold); font-weight:400; }
 
@@ -670,6 +673,7 @@
 
   <!-- ============ TALK ============ -->
   <section id="screen-talk" class="screen">
+    <div class="pausecover" id="pauseCover" hidden><p>通話を止めていました</p><button class="btn" id="pauseGo">続きから話す</button></div>
     <div class="stage" data-lv="1">
       <div class="backdrop" aria-hidden="true"><div class="led"><span id="ledText"></span></div><div class="beam l"></div><div class="beam r"></div></div>
       <div class="av" id="talkAv"></div>
@@ -1176,6 +1180,9 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
 function showScreen(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById("screen-"+name).classList.add("active");
+  if(name==="dex" && screenNow!=="dex") dexFrom=screenNow;
+  if(screenNow!==name && window.scrollTo) window.scrollTo(0,0);
+  screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
 }
 
@@ -1370,7 +1377,7 @@ const tts = {
     speechSynthesis.onvoiceschanged = pick;
   },
   speak(text, emotion){
-    if(this.muted || !("speechSynthesis" in window)) return;
+    if(this.muted || state.paused || !("speechSynthesis" in window)) return;
     try{
       speechSynthesis.cancel();
       const u=new SpeechSynthesisUtterance(text.replace(/[♪♡✦！💢]/g,""));
@@ -1857,8 +1864,48 @@ function updateHomeInfo(){
   if(state.ticket) document.getElementById("passLine").textContent=
     (state.bu||1)+"部　"+state.ticket.label+"（約"+talkSec(state.ticket, state.diff)+"秒）　"+((state.diff&&state.diff.label)||"")+(state.useMemory?"　前回の続き":"");
 }
-function openPass(){ renderCallAs(); document.getElementById("passSheet").style.display="flex"; }
-function closePass(){ document.getElementById("passSheet").style.display="none"; state.callName=null; updateHomeInfo(); }
+// ===== 窓と「戻る」 =====
+const MODALS={ tutModal:closeTut, giftModal:closeGift, daySheet:closeDay, setModal:closeSettings, passSheet:closePass, aiModal:function(){ hideModal("aiModal"); } };
+const modalTimer={};
+function showModal(id){ const e=document.getElementById(id); clearTimeout(modalTimer[id]); e.classList.remove("closing"); e.style.display="flex"; }
+function hideModal(id){
+  const e=document.getElementById(id); if(e.style.display!=="flex") return;
+  e.classList.add("closing"); clearTimeout(modalTimer[id]);
+  modalTimer[id]=setTimeout(function(){ e.style.display="none"; e.classList.remove("closing"); }, 170);
+}
+function topModal(){ return Object.keys(MODALS).filter(function(id){ const e=document.getElementById(id); return e.style.display==="flex" && !e.classList.contains("closing"); })[0]||""; }
+let screenNow="home", dexFrom="home";
+// 端末の「戻る」：アプリを閉じずに、窓→前の画面の順に戻る。通話中は、退出の確認を出す
+const nav={ on:false };
+function syncNav(){ if(!nav.on && (screenNow!=="home" || topModal())){ try{ history.pushState({ meegri:1 }, ""); nav.on=true; }catch(e){} } }
+function goBack(){
+  const top=topModal(); if(top){ MODALS[top](); return; }
+  if(screenNow==="talk"){
+    if(state.paused){ resumeTalk(); return; }
+    if(state.running){ const armed=document.getElementById("leaveBtn").classList.contains("armed"); toggleMore(true); onLeave(); if(!armed) toast("もう一度「戻る」で退出します"); }
+    return;
+  }
+  if(screenNow==="queue"){ cancelQueue(); return; }
+  if(screenNow==="dex" && dexFrom==="result"){ showScreen("result"); return; }
+  if(screenNow==="prep" && prepI>0){ prepI--; renderPrep(); return; }
+  if(screenNow!=="home"){ buildHome(); showScreen("home"); }
+}
+// ===== 通話の中断：別のアプリへ移ったら時計を止め、戻ったら続きから =====
+function pauseTalk(){
+  if(!state.running || state.paused) return;
+  state.paused=performance.now(); cancelAnimationFrame(state.raf);
+  if(state.recording || micPending) stopMic(false);
+  tts.stop(); document.getElementById("pauseCover").hidden=false;
+}
+function resumeTalk(){
+  if(!state.paused) return;
+  const now=performance.now(), gap=now-state.paused; state.paused=0;
+  document.getElementById("pauseCover").hidden=true; if(!state.running) return;
+  state.endAt+=gap; state.lastSendAt+=gap; state.lastActivityAt=now; state.lastTick=now;
+  tickTimer();
+}
+function openPass(){ renderCallAs(); showModal("passSheet"); }
+function closePass(){ hideModal("passSheet"); state.callName=null; updateHomeInfo(); }
 function buildHome(){
   const mc=document.getElementById("members"); mc.innerHTML="";
   MEMBERS.forEach(function(m){
@@ -1957,10 +2004,10 @@ function validateHome(){
 // AI会話を使うかは、最初の通話の前に一度だけ聞く。同意するまでは台本モード
 function openAiAsk(next){
   const box=document.getElementById("aiModal");
-  const choose=function(ok){ SETTINGS.aiConsent=ok; saveSettings(); box.style.display="none"; next(); };
+  const choose=function(ok){ SETTINGS.aiConsent=ok; saveSettings(); hideModal("aiModal"); next(); };
   document.getElementById("aiYes").onclick=function(){ choose(true); };
   document.getElementById("aiNo").onclick=function(){ choose(false); };
-  box.style.display="flex";
+  showModal("aiModal");
 }
 function aiAllowedNow(){ return SETTINGS.aiConsent===true && aiCanUse(); }
 function startQueue(){
@@ -2225,9 +2272,9 @@ function openDay(){
   document.getElementById("dayStamps").innerHTML=stampHtml();
   document.getElementById("dayCount").textContent=(SETTINGS.saveRecords===false?"いまは記録を残さない設定です。目標とスタンプは進みません。":PLAY.days.length?"これまでに"+PLAY.days.length+"日。休んでも減りません。":"遊んだ日に1つ押されます。休んでも減りません。")+"3つの目標がそろった日は、金のふちになります。";
   document.getElementById("dayTitle").textContent=titleName()||"まだありません";
-  document.getElementById("daySheet").style.display="flex";
+  showModal("daySheet");
 }
-function closeDay(){ document.getElementById("daySheet").style.display="none"; }
+function closeDay(){ hideModal("daySheet"); }
 function renderTitles(){
   const n=TITLES.filter(function(x){ return PLAY.titles[x.id]; }).length;
   document.getElementById("dexProgress").innerHTML="<b>"+n+" / "+TITLES.length+'</b> 個の称号<div class="dexbar"><div style="width:'+Math.round(n/TITLES.length*100)+'%"></div></div><div class="dexempty">もらった称号を押すと、参加券とレポに付きます。もう一度押すと外れます。</div>';
@@ -2415,7 +2462,7 @@ function startTalk(){
   Object.assign(state,{ running:true, exchanges:0, userTexts:[], affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], kinds:{}, chipCount:0, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
   Object.assign(state,{ newNotes:[], quiz:null, quizDone:false, quizOk:0, buHits:0, buOpen:null });
   if((BUS[state.bu]||{}).mood && !state.rehearsal) state.mood=BUS[state.bu].mood;
-  state.callId++;
+  state.callId++; state.paused=0; document.getElementById("pauseCover").hidden=true;
   disarmLeave();
   state.event = detectEvent(m);
   state.secretDone=false;
@@ -2479,6 +2526,7 @@ function startTalk(){
   // カメラをオンに設定していれば、開始時に使用許可を確認して自動起動
   if(SETTINGS.cam && !cam.on){ setTimeout(function(){ if(state.running) toggleCamera(); }, 500); }
   tickTimer();
+  if(document.hidden) pauseTalk();
 }
 function tickTimer(){
   const now=performance.now();
@@ -2564,9 +2612,9 @@ function startReveal(total, rank, gift){
 }
 function openGift(list){
   document.getElementById("giftList").innerHTML=list.map(function(x,i){ return '<li style="animation-delay:'+(.12+i*.14)+'s">'+x+"</li>"; }).join("");
-  document.getElementById("giftModal").style.display="flex"; se("win");
+  showModal("giftModal"); se("win");
 }
-function closeGift(){ document.getElementById("giftModal").style.display="none"; }
+function closeGift(){ hideModal("giftModal"); }
 function countUp(el, to, ms){
   if(!el) return; var start=performance.now(), shown=0; el.dataset.stop="";
   (function step(now){ if(el.dataset.stop) return; var p=Math.min(1,(now-start)/ms), v=Math.round(to*(1-Math.pow(1-p,3))); el.textContent=v; if(v-shown>=5){ shown=v; se("pip", Math.floor(v/12)); } if(p<1) requestAnimationFrame(step); })(performance.now());
@@ -2634,6 +2682,7 @@ function vsilence(m, tier){
 }
 function checkIdle(){
   if(!state.running){ clearInterval(state.idleTimer); return; }
+  if(state.paused) return;
   if(state.busy) return;
   if(state.recording){ state.lastActivityAt=performance.now(); return; }            // 録音中は黙らない
   var inp=document.getElementById("talkInput");
@@ -2821,7 +2870,7 @@ async function respond(text, a, chip){
 }
 function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
-  if(!state.running || state.busy) return;
+  if(!state.running || state.busy || state.paused) return;
   if(state.recording || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
   const now=performance.now();
   state.maxGap=Math.max(state.maxGap, now-state.lastSendAt); state.lastSendAt=now; state.lastActivityAt=now;
@@ -3265,15 +3314,16 @@ function openSettings(){
     if(rcc) rcc.onclick=function(){ rcBox.hidden=true; };
     if(rcy) rcy.onclick=function(){ try{ DEX={}; saveDex(DEX); NOTE={}; saveNote(); BEST={}; saveBest(BEST); forgetAllMem(); resetRel(); PLAY=newPlay(); savePlay(); SETTINGS.lastName=""; saveSettings(); }catch(e){} rcBox.hidden=true; toast("記録をすべて消しました"); if(window.updateMemRow) updateMemRow(); if(window.updateNameReuse) updateNameReuse(); openSettings(); };
   }
-  document.getElementById("setModal").style.display="flex";
+  showModal("setModal");
 }
-function closeSettings(){ document.getElementById("setModal").style.display="none"; updateHomeInfo(); }
+function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
   {t:"ミーグリって？", b:"推しのアイドルと1対1で話せる、短い特別な時間。このアプリで、短い持ち時間で話す練習ができるよ！"},
   {t:"話しかけよう", b:"持ち時間内に、「押して話す」か、文字で話しかけよう。言葉が出ない時は、下の候補を押してもOK。自分の言葉で話すほど点が伸びるよ。"},
   {t:"機嫌に気をつけて", b:"褒めたり、推しの好きな話題を当てると好感度と機嫌が上がるよ。 同じ話の繰り返し・失礼・一方的・無言は機嫌が下がるよ。"},
-  {t:"エンディングを集めよう", b:"終わり方しだいで結果（エンディング）が変化。いろんな終わり方を図鑑にコンプリートしよう！"},
+  {t:"推しノートを使おう", b:"推しが話してくれたことは、推しノートにたまるよ。次の通話で「覚えてる？」と聞かれたら、答えて喜んでもらおう！"},
+  {t:"いろいろ集めよう", b:"終わり方ごとの結末、来場スタンプ、称号を集められるよ。ホームの「きょう」には、毎日3つの目標があるよ。"},
 ];
 let tutI=0;
 function renderTut(){
@@ -3284,8 +3334,8 @@ function renderTut(){
   document.getElementById("tutNext").textContent=(tutI===TUT.length-1)?"はじめる！":"つぎへ";
   document.getElementById("tutDots").innerHTML=TUT.map(function(_,i){return '<span class="tutdot'+(i===tutI?' on':'')+'"></span>';}).join("");
 }
-function openTut(){ tutI=0; renderTut(); document.getElementById("tutModal").style.display="flex"; }
-function closeTut(){ document.getElementById("tutModal").style.display="none"; }
+function openTut(){ tutI=0; renderTut(); showModal("tutModal"); }
+function closeTut(){ hideModal("tutModal"); }
 
 // ===== カメラ（自分の顔）＋ WebGLふんわりビューティー（端末内完結・アップロードなし）=====
 const cam={ on:false, stream:null, video:null, gl:null, prog:null, tex:null, u:{}, raf:0 };
@@ -3554,7 +3604,9 @@ function init(){
   document.getElementById("homeDex").onclick=()=>{ renderDex(); showScreen("dex"); };
   document.getElementById("homeSettings").onclick=openSettings;
   document.getElementById("dexBack").onclick=()=>{ buildHome(); showScreen("home"); };
-  document.getElementById("dexBackTop").onclick=()=>{ buildHome(); showScreen("home"); };
+  document.getElementById("dexBackTop").onclick=goBack;
+  document.getElementById("pauseGo").onclick=resumeTalk;
+  document.getElementById("tutModal").addEventListener("click", function(e){ if(e.target===this) closeTut(); });
   document.getElementById("toDex").onclick=()=>{ renderDex(); showScreen("dex"); };
   document.getElementById("shareBtn").onclick=shareResult;
   document.getElementById("saveRepo").onclick=saveRepoImage;
@@ -3577,7 +3629,10 @@ document.addEventListener("click", function(e){
   audio(); playMusic(music.song);
   const b=e.target.closest && e.target.closest("button"); if(b && !b.closest("#chips,#sendBtn,#micBtn")) se("tap");
 }, true);
-document.addEventListener("visibilitychange", function(){ if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+document.addEventListener("visibilitychange", function(){ if(document.hidden) pauseTalk(); if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+window.addEventListener("popstate", function(){ nav.on=false; goBack(); syncNav(); });
+document.addEventListener("click", function(){ setTimeout(syncNav, 0); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !e.isComposing && topModal()) goBack(); });
 window.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
