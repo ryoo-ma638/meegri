@@ -488,6 +488,7 @@
   .giftbox ul{ list-style:none; margin:14px 0 0; padding:0; } .giftbox li{ position:relative; min-height:56px; padding:10px 14px; border-radius:14px; background:var(--raise2); font-size:15px; line-height:1.5; animation:giftin .42s cubic-bezier(.2,1.4,.4,1) both; } .giftbox li + li{ margin-top:8px; }
   .giftbox li > b, .giftbox li > span{ display:block; } .giftbox li > span{ font-size:13px; color:var(--soft); } .giftbox li .hearts{ font-size:15px; color:var(--mc); }
   .giftbox li:has(.endface){ min-height:88px; padding-left:92px; display:flex; flex-direction:column; justify-content:center; } .giftbox .endface{ position:absolute; left:10px; top:10px; bottom:10px; width:70px; height:auto; margin:0; border-radius:10px; } .giftbox .faceimg{ width:88px; margin-left:-44px; }
+  @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
   .total{ margin-top:8px; font-size:15px; color:var(--muted); } .total b{ font:900 44px/1.1 var(--display); color:var(--ink); }
   .bestline{ font-size:13px; color:var(--muted); }
@@ -1145,7 +1146,7 @@ function updateNameReuse(){
   var html='<div class="label">'+esc(firstName(state.member))+'との記録（名前ごと）</div>';
   html+='<div class="profchips">'+profs.map(function(p){ var t=oshidoTier(p.oshido); return '<button class="profchip'+(p.name===nick?" on":"")+'" data-name="'+esc(p.name)+'">'+(esc(p.name)||"（名前なし）")+'　Lv.'+t.lv+'</button>'; }).join("")+'</div>';
   if(cur){
-    var mp=memPreview(cur.key); if(mp) html+='<div class="ri-prev">前回の流れ：'+esc(mp)+'</div>';
+    var mp=memPreview(cur.key); if(mp) html+='<div class="ri-prev">前回の流れ：'+ph(mp)+'</div>';
     html+='<button class="profdel">「'+esc(cur.name||"この名前")+'」の記録を消す</button>';
   } else html+='<div class="ri-hint">名前を選ぶと、その名前の続きから始まります。</div>';
   el.innerHTML=html; el.style.display="block";
@@ -3174,12 +3175,12 @@ function showResult(){
     relAddSession(mid, cn, oshiGain);
     var nt=oshidoTier(getRel(mid, cn).oshido), ol=document.getElementById("oshiLine");
     if(ol) ol.innerHTML=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span></p>'+LV_GET.slice(prevTier.lv+1, nt.lv+1).map(function(x){ return "<p>"+ph("開いたもの："+x)+"</p>"; }).join(""):"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("次のLv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
-    if(nt.lv>prevTier.lv) gift.push(hearts(nt.hearts)+"<b>推し度がLv."+nt.lv+"「"+nt.title+"」になった</b><span>"+ph(LV_GET.slice(prevTier.lv+1, nt.lv+1).join("、"))+"</span>");
+    if(nt.lv>prevTier.lv) gift.push(hearts(nt.hearts)+"<b>"+ph("推し度がLv."+nt.lv+"「"+nt.title+"」になった")+"</b><span>"+ph(LV_GET.slice(prevTier.lv+1, nt.lv+1).join("、"))+"</span>");
     const pr=recordPlay(total);
-    if(wasNew) gift.unshift(endFace(eid, state.member)+"<b>新しい結末<span class=\"nw\">「"+ed.name+"」</span></b><span>図鑑 "+dexCount()+"/"+ENDINGS.length+"</span>");
-    if(pr.titles.length) gift.push("<b>称号"+pr.titles.map(function(x){ return '<span class="nw">「'+x.name+"」</span>"; }).join("")+"をもらった</b><span>"+(pr.titles.length>1?pr.titles.length+"個。図鑑で、参加券に付ける物を選べます":pr.titles[0].how)+"</span>");
-    if(pr.gold) gift.push("<b>きょうの目標がぜんぶそろった</b><span>来場スタンプが金のふちになりました</span>");
-    else if(pr.stamp) gift.push("<b>来場スタンプを押した</b><span>"+PLAY.days.length+"日め</span>");
+    if(wasNew) gift.unshift(endFace(eid, state.member)+"<b><span class=\"nw\">新しい結末</span><wbr><span class=\"nw\">「"+ed.name+"」</span></b><span>図鑑 "+dexCount()+"/"+ENDINGS.length+"</span>");
+    if(pr.titles.length) gift.push("<b>"+pr.titles.map(function(x,i){ return '<span class="nw">'+(i?"":"称号")+"「"+x.name+"」</span>"; }).join("<wbr>")+'<wbr><span class="nw">をもらった</span></b><span>'+ph(pr.titles.length>1?pr.titles.length+"個。図鑑で、参加券に付ける物を選べます":pr.titles[0].how)+"</span>");
+    if(pr.gold) gift.push("<b>"+ph("きょうの目標がぜんぶそろった")+"</b><span>"+ph("来場スタンプが金のふちになりました")+"</span>");
+    else if(pr.stamp) gift.push("<b>"+ph("来場スタンプを押した")+"</b><span>"+PLAY.days.length+"日め</span>");
     document.getElementById("dayLine").innerHTML=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+x.how+"</span></p>"; }).join("")):"")
       +growRow("目標", '<ul class="goals">'+pr.goals.map(function(g){ return goalHtml(g); }).join("")+"</ul>")
       +(pr.stamp?growRow("スタンプ", "<p>"+PLAY.days.length+"個め"+(pr.gold?"。目標がそろって、金のふちになった":"")+"</p>"):pr.gold?growRow("スタンプ", "<p>目標がそろって、金のふちになった</p>"):"");
@@ -3415,7 +3416,7 @@ function openSettings(){
       ? list.map(function(x,i){
           var tier=oshidoTier(x.oshido);
           var hs=hearts(tier.hearts)+' Lv.'+tier.lv;
-          var prev = x.hasMem ? esc(memPreview(x.key)) : '会話の記憶はなし（推し度のみ）';
+          var prev = x.hasMem ? ph(memPreview(x.key)) : '会話の記憶はなし（推し度のみ）';
           return '<div class="memrow2"><div class="mr-head"><span>'+esc(x.charName)+(x.profName?'「'+esc(x.profName)+'」':'（名前なし）')+(x.when?' <small>'+esc(x.when)+'</small>':'')+'</span>'
             +'<button class="memdel" data-idx="'+i+'">消す</button></div>'
             +'<div class="mr-sub">'+hs+' '+esc(tier.title)+(x.sessions?(' ・ 会った回数 '+x.sessions):'')+'</div>'
