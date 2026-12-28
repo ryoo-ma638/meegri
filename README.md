@@ -45,6 +45,7 @@
 
 **運用**
 - 公開デモでは、AI会話付きの練習を同じブラウザで1日5回まで開始できます。上限に達すると台本モードに切り替わります。オーナーモードでは利用回数の制限を解除できます
+- AIを呼ぶ回数は、サーバー側でも1日ごとに数えます（1人150回・全員で1000回。日本時間の0時に戻る）。数は Upstash Redis に置き、IPアドレスは元に戻せない符号にして2日で消します
 - 記録・記憶は localStorage に保存（端末内）。個別削除・全リセット・「記録を残さない」練習モードあり
 
 ---
@@ -88,6 +89,7 @@
 2. **Settings › Environment Variables** に登録（**コードには書かない**）:
    - `GEMINI_API_KEY` … 必須（AI会話・AI採点用）
    - `OWNER_CODE` … 任意（オーナーモード用）
+   - `KV_REST_API_URL`・`KV_REST_API_TOKEN` … 必須（1日の回数を数える Upstash Redis。Vercel の Marketplace からつなぐと自動で入る。無い間はAIを使わず台本で動く）
    - `GEMINI_MODEL` … 任意（既定 `gemini-3.5-flash-lite`）
 3. Deploy（`vercel.json` によりビルドなしで `app/` を静的配信 ＋ `api/` を関数として実行）
 
@@ -107,8 +109,10 @@
 
 ```
 app/index.html   フロント（アプリ本体・単一HTML）
+lib/ai.js        AI会話・AI採点・オーナー照合の中身（下の2つが使う）。受け取る物の確かめと、メンバーの設定もここ
+lib/limit.js     1日の回数を数える（1人分と全員分・Upstash Redis）
 server.js        ローカル用サーバー（静的配信 + /api/reply・依存ゼロ）
-api/reply.js     公開(Vercel)用サーバーレス関数（AI会話・AI採点・オーナー照合）
+api/reply.js     公開(Vercel)用サーバーレス関数（/api/reply）
 vercel.json      Vercel設定（ビルドなし・app/静的配信・api/関数）
 .env.example     環境変数のテンプレ（.env は各自作成・非公開）
 test/            判定や通話の流れのテスト（node --test test/*.test.js）
