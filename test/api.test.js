@@ -8,6 +8,8 @@ const server = require("../server.js");
 const loadApp = require("./load-app");
 
 const ENV = { GEMINI_API_KEY: "dummy-key", OWNER_CODE: "himitsu" };
+const KV = { KV_REST_API_URL: "https://kv.example", KV_REST_API_TOKEN: "dummy-token" };
+const { LIMIT } = require("../lib/limit.js");
 const GOOD = { reply: "来てくれてありがとう！", emotion: "happy", aff: 5, mood: 3 };
 const VERDICT = { score: 72, rank: "B", good: "質問が具体的", advice: "短く", comment: "また来てね" };
 const talk = (over) => ({ member: "yui", user: "ダンス見たよ", nickname: "そら", purpose: "", history: [], memory: null, relation: null, ...over });
@@ -23,6 +25,28 @@ function fakeAI(out, status = 200) {
     return { ok: status < 400, status, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) };
   };
   return { calls, deps: { env: ENV, fetch } };
+}
+// 偽物のUpstash（INCR と EXPIRE だけ）につないだ受け口。日付を毎回替え、前のテストで覚えた「上限になった」を引きずらない
+let kvDay = Date.parse("2027-01-01T12:00:00+09:00");
+function counted(ai, over = {}) {
+  const kv = { counts: new Map(), ttl: new Map(), hits: 0, bodies: [], down: null };
+  const env = { ...ENV, ...KV }, today = (kvDay += 86400000);
+  over = { now: () => today, ...over };
+  const fetch = async (url, opt) => {
+    if (!String(url).startsWith(KV.KV_REST_API_URL)) return ai.deps.fetch(url, opt);
+    kv.hits++; kv.bodies.push(opt.body);
+    if (kv.down) return kv.down();
+    assert.equal(url, KV.KV_REST_API_URL + "/pipeline");
+    assert.match(opt.headers.Authorization, /^Bearer dummy-token$/);
+    const out = JSON.parse(opt.body).map(([cmd, key, sec]) => {
+      if (cmd === "INCR") { kv.counts.set(key, (kv.counts.get(key) || 0) + 1); return { result: kv.counts.get(key) }; }
+      assert.equal(cmd, "EXPIRE"); kv.ttl.set(key, sec); return { result: 1 };
+    });
+    return { ok: true, status: 200, json: async () => out };
+  };
+  kv.ask = (body, who = "203.0.113.1", more = {}) => answer("POST", body, { env, fetch, who, mustCount: true, ...over, ...more });
+  kv.deps = { env, fetch, who: "203.0.113.1", mustCount: true, ...over };
+  return kv;
 }
 // 失敗の記録（console.error）を集めて、テストの出力を汚さない
 async function quiet(fn) {
@@ -121,7 +145,10 @@ test("AIの答えは、画面が使う範囲にそろえる", async () => {
 
 test("オーナーコードは、合えば200、違うときと未設定のときは403", async () => {
   const ask = (code, env) => answer("POST", { mode: "owner", code }, { ...fakeAI(GOOD).deps, env });
-  assert.deepEqual(await ask("himitsu", ENV), { status: 200, body: { owner: true } });
+  const ok = await ask("himitsu", ENV);
+  assert.equal(ok.status, 200);
+  assert.match(ok.body.pass, /^[0-9a-f]{64}$/);
+  assert.doesNotMatch(JSON.stringify(ok.body), /himitsu/);
   assert.deepEqual(await ask("himits", ENV), { status: 403, body: { error: "owner" } });
   assert.equal((await ask("", ENV)).status, 403);
   assert.equal((await ask("", {})).status, 403);
@@ -130,9 +157,9 @@ test("オーナーコードは、合えば200、違うときと未設定のと�
 
 test("公開版の関数と手元のサーバーは、同じ番号と中身を返す", async (t) => {
   const realFetch = globalThis.fetch, saved = { ...process.env };
-  Object.assign(process.env, ENV); delete process.env.GEMINI_MODEL;
-  globalThis.fetch = fakeAI(GOOD).deps.fetch;
-  t.after(() => { globalThis.fetch = realFetch; for (const k of Object.keys(ENV)) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } });
+  Object.assign(process.env, ENV, KV); delete process.env.GEMINI_MODEL;
+  globalThis.fetch = counted(fakeAI(GOOD)).deps.fetch;
+  t.after(() => { globalThis.fetch = realFetch; for (const k of Object.keys({ ...ENV, ...KV })) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } });
 
   // ポートは開かず、サーバーの処理へ直接渡す。7バイトずつに切り、文字の途中で分かれて届く場合も通す
   const local = (method, raw) => new Promise((resolve) => {
@@ -142,7 +169,7 @@ test("公開版の関数と手元のサーバーは、同じ番号と中身を�
     let status; server.emit("request", req, { writeHead(c) { status = c; }, end(x) { resolve([status, JSON.parse(x)]); } });
   });
   const vercel = async (method, raw) => {
-    const req = { method, get body() { return JSON.parse(raw); } };   // Vercel と同じく、壊れたJSONは読んだ時に投げる
+    const req = { method, headers: { "x-real-ip": "203.0.113.9" }, get body() { return JSON.parse(raw); } };   // Vercel と同じく、壊れたJSONは読んだ時に投げる
     let out; const res = { status(c) { out = [c]; return this; }, json(j) { out.push(j); return this; } };
     await handler(req, res); return out;
   };
@@ -207,9 +234,103 @@ test("オーナーコードの答え方：合う・違う・確かめられな�
   const enter = async (code, fetch) => {
     const app = fetch ? loadApp(["openSettings"], { fetch }) : openApp(fakeAI(GOOD), ["openSettings"]);
     app.openSettings(); app.el("ownerCode").value = code; app.el("ownerIn").onclick(); await wait();
-    return [app.store.get("meegri_owner"), app.sandbox.document.body.children.at(-1).textContent];
+    return [app.store.get("meegri_owner")?.length, app.sandbox.document.body.children.at(-1).textContent];
   };
-  assert.deepEqual(await enter("himitsu"), ["1", "オーナーモードON"]);
+  assert.deepEqual(await enter("himitsu"), [64, "オーナーモードON"]);
   assert.deepEqual(await enter("chigau"), [undefined, "コードが違います"]);
   assert.deepEqual(await enter("himitsu", async () => ({ ok: false, status: 500, json: async () => ({ error: "fail" }) })), [undefined, "確認に失敗しました（接続が必要です）"]);
+  assert.deepEqual(await enter("himitsu", async () => ({ ok: false, status: 429, json: async () => ({ error: "limit-person" }) })), [undefined, "今日はもう試せません。明日またどうぞ"]);
+});
+
+/* ---------- 1日の回数（Upstashは偽物） ---------- */
+test("1人分の上限を超えたら429。ほかの人は使え、断った分は全員分に数えない", async () => {
+  const ai = fakeAI(GOOD), kv = counted(ai);
+  for (let i = 0; i < LIMIT.ai.person; i++) assert.equal((await kv.ask(talk())).status, 200);
+  const hits = kv.hits;
+  for (let i = 0; i < 5; i++) assert.deepEqual(await kv.ask(i % 2 ? talk() : evaluate()), { status: 429, body: { error: "limit-person" } });
+  assert.equal(kv.hits, hits + 1);                          // 2回目からは、数える所へ聞きに行かない
+  assert.equal(ai.calls.length, LIMIT.ai.person);
+  assert.equal((await kv.ask(talk(), "203.0.113.2")).status, 200);
+  assert.equal([...kv.counts].find(([k]) => k.endsWith(":total"))[1], LIMIT.ai.person + 1);
+});
+
+test("全員分の上限を超えたら、初めての人も429", async () => {
+  const ai = fakeAI(GOOD), kv = counted(ai);
+  let ok = 0;
+  for (let i = 0; i <= LIMIT.ai.total; i++) ok += (await kv.ask(talk(), "10.0.0." + (i % 50))).status === 200;
+  assert.equal(ok, LIMIT.ai.total);
+  assert.deepEqual(await kv.ask(talk(), "198.51.100.7"), { status: 429, body: { error: "limit-total" } });
+  assert.equal(ai.calls.length, LIMIT.ai.total);
+});
+
+test("同時に来ても、上限より多くは通さない", async () => {
+  const ai = fakeAI(GOOD), kv = counted(ai);
+  const all = await Promise.all(Array.from({ length: LIMIT.ai.person + 40 }, () => kv.ask(talk())));
+  assert.equal(all.filter((r) => r.status === 200).length, LIMIT.ai.person);
+});
+
+test("日本時間の0時で戻る", async () => {
+  let now = Date.parse("2026-12-28T23:59:50+09:00");
+  const kv = counted(fakeAI(GOOD), { now: () => now });
+  for (let i = 0; i <= LIMIT.ai.person; i++) await kv.ask(talk());
+  assert.equal((await kv.ask(talk())).status, 429);
+  now = Date.parse("2026-12-29T00:00:01+09:00");
+  assert.equal((await kv.ask(talk())).status, 200);
+});
+
+test("Upstashには、回線の番号・名前・会話を送らない。数は2日で消える", async () => {
+  const kv = counted(fakeAI(GOOD));
+  await kv.ask(talk({ user: "ひみつの話", nickname: "そら" }));
+  assert.doesNotMatch(kv.bodies.join(), /203\.0\.113|ひみつ|そら|dummy|himitsu/);
+  assert.deepEqual([...kv.ttl.values()], [172800, 172800]);
+});
+
+test("数えられない間は、AIを呼ばずに503で返す", async () => {
+  const downs = [() => { throw new Error("net"); }, () => ({ ok: false, status: 401 }), () => ({ ok: true, status: 200, json: async () => [{ error: "ERR max requests limit exceeded" }] })];
+  for (const down of downs) {
+    const ai = fakeAI(GOOD), kv = counted(ai); kv.down = down;
+    const { out, logs } = await quiet(() => kv.ask(talk()));
+    assert.deepEqual(out, { status: 503, body: { error: "counter-down" } });
+    assert.equal(ai.calls.length, 0);
+    assert.doesNotMatch(logs.join(), /dummy|203\.0/);
+  }
+  const ai = fakeAI(GOOD);   // 公開版でまだつないでいない時
+  const { out } = await quiet(() => answer("POST", talk(), { ...ai.deps, who: "a", mustCount: true }));
+  assert.deepEqual(out, { status: 503, body: { error: "no-counter" } });
+  assert.equal(ai.calls.length, 0);
+});
+
+test("決まりに合わない依頼は、回数に数えない", async () => {
+  const kv = counted(fakeAI(GOOD));
+  await kv.ask(talk({ user: "" })); await kv.ask({ mode: "x" });
+  assert.equal(kv.hits, 0);
+});
+
+test("オーナーコードは1人1日10回まで。正しい合い札なら回数を数えず、偽の札は数える", async () => {
+  const ai = fakeAI(GOOD), kv = counted(ai);
+  const { body } = await kv.ask({ mode: "owner", code: "himitsu" }, "198.51.100.1");
+  for (let i = 0; i < LIMIT.owner.person; i++) assert.equal((await kv.ask({ mode: "owner", code: "no" + i })).status, 403);
+  assert.deepEqual(await kv.ask({ mode: "owner", code: "himitsu" }), { status: 429, body: { error: "limit-person" } });
+  const hits = kv.hits;
+  for (let i = 0; i < LIMIT.ai.person + 5; i++) assert.equal((await kv.ask(talk({ pass: body.pass }))).status, 200);
+  assert.equal(kv.hits, hits);
+  await kv.ask(talk({ pass: "0".repeat(64) }));
+  assert.equal(kv.hits, hits + 2);
+  assert.notEqual((await kv.ask({ mode: "owner", code: "new" }, "198.51.100.2", { env: { ...kv.deps.env, OWNER_CODE: "new" } })).body.pass, body.pass);
+});
+
+test("画面は上限の番号を受けたら知らせ、その日はもうAIを呼ばない", async () => {
+  const kv = counted(fakeAI(GOOD));
+  let calls = 0;
+  const app = loadApp(["MEMBERS", "HISTORY", "state", "aiReply", "aiRemaining", "aiCanUse", "SETTINGS", "aiAllowedNow"], {
+    fetch: async (url, opt) => { calls++; const r = calls > 2 ? { status: 429, body: { error: "limit-person" } } : await answer(opt.method, opt.body, kv.deps); return { ok: r.status < 400, status: r.status, json: async () => r.body }; },
+  });
+  app.SETTINGS.aiConsent = true; app.state.member = app.MEMBERS[0]; app.state.aiAllowed = true;
+  assert.ok(await app.aiReply("やあ", app.MEMBERS[0])); assert.ok(await app.aiReply("元気？", app.MEMBERS[0]));
+  assert.equal(app.aiRemaining(), 5);
+  assert.equal(await app.aiReply("ねえ", app.MEMBERS[0]), null);
+  assert.equal(app.state.aiAllowed, false);
+  assert.equal(app.aiRemaining(), 0);
+  assert.equal(app.aiAllowedNow(), false);
+  assert.equal(app.sandbox.document.body.children.at(-1).textContent, "今日のAI会話の上限になったので、台本モードで進みます");
 });
