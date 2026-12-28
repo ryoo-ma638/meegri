@@ -6,10 +6,8 @@
 const answer = require("../lib/ai.js");
 
 module.exports = async function (req, res) {
-  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
-  try {
-    let body = req.body;
-    if (typeof body === "string") body = JSON.parse(body || "{}");
-    res.status(200).json(await answer(body || {}));
-  } catch (e) { res.status(200).json({ error: "fail" }); }
+  let body = "";
+  try { body = req.body; } catch (e) {}   // Vercel は、壊れたJSONを読もうとした所でエラーを投げる。空にして 400 で返す
+  const out = await answer(req.method, body);
+  res.status(out.status).json(out.body);
 };

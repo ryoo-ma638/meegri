@@ -1832,8 +1832,10 @@ const HISTORY=[];            // 直近の会話履歴（文脈用）
 const EMOS=["normal","happy","shy","surprised","think","sad","annoyed","angry"];
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
+const AI_TEXT_MAX=300;       // 1つの発言をAIへ送る上限。声の入力は長くなるので切る（サーバーの上限 lib/ai.js の MAX.text と同じ）
 async function aiReply(text, m){
   var favtxt=FAVTXT[m&&m.id]||"";
+  text=text.slice(0,AI_TEXT_MAX);
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
@@ -3398,7 +3400,7 @@ function openSettings(){
       var oi=document.getElementById("ownerIn"); if(oi) oi.onclick=function(){
         var v=(document.getElementById("ownerCode").value||"").trim(); if(!v){ toast("コードを入力してね"); return; }
         fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"owner",code:v})})
-          .then(function(r){return r.json();})
+          .then(function(r){ if(r.status===403) return null; if(!r.ok) throw new Error(r.status); return r.json(); })   // 403＝コード違い。ほかの失敗は下の catch へ
           .then(function(j){ if(j&&j.owner){ try{localStorage.setItem("meegri_owner","1");}catch(e){} toast("オーナーモードON"); } else { toast("コードが違います"); } openSettings(); })
           .catch(function(){ toast("確認に失敗しました（接続が必要です）"); });
       };

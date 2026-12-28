@@ -19,29 +19,18 @@ const answer = require("./lib/ai.js");
 const ROOT = path.join(__dirname, "app");
 const PORT = process.env.PORT || 8753;
 
-// --- .env を手動ロード（依存ゼロ）---
-try {
-  fs.readFileSync(path.join(__dirname, ".env"), "utf8").split("\n").forEach(function (line) {
-    const m = line.match(/^\s*([A-Za-z0-9_.-]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "").trim();
-  });
-} catch (e) { /* .env が無くてもOK（台本モードで動く）*/ }
-
-const KEY = process.env.GEMINI_API_KEY || "";   // 起動時の表示に使うだけ。AIを呼ぶのは lib/ai.js
-
 const MIME = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".css":"text/css",
   ".png":"image/png", ".jpg":"image/jpeg", ".mp3":"audio/mpeg", ".svg":"image/svg+xml", ".json":"application/json", ".ico":"image/x-icon" };
 
-http.createServer(function (req, res) {
+const server = http.createServer(function (req, res) {
   // --- API ---
-  if (req.method === "POST" && req.url === "/api/reply") {
-    let data = "";
-    req.on("data", function (c) { data += c; if (data.length > 12000) req.destroy(); });
+  if (req.url === "/api/reply") {
+    const chunks = []; let size = 0;
+    req.on("data", function (c) { if (size < 40000) chunks.push(c); size += c.length; });   // 上限（12000字）を超えた分は捨てる
     req.on("end", async function () {
-      res.setHeader("Content-Type", "application/json; charset=utf-8");
-      try {
-        res.end(JSON.stringify(await answer(JSON.parse(data || "{}"))));
-      } catch (e) { res.end(JSON.stringify({ error: "fail" })); }
+      const out = await answer(req.method, Buffer.concat(chunks).toString("utf8"));
+      res.writeHead(out.status, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(out.body));
     });
     return;
   }
@@ -55,6 +44,18 @@ http.createServer(function (req, res) {
     res.setHeader("Content-Type", MIME[path.extname(fp)] || "application/octet-stream");
     res.end(buf);
   });
-}).listen(PORT, function () {
-  console.log("meegri → http://localhost:" + PORT + (KEY ? "   [Gemini: ON]" : "   [Gemini: OFF（.env に GEMINI_API_KEY を設定すると本物のAI会話に）]"));
 });
+module.exports = server;   // テストから呼ぶため
+
+if (require.main === module) {   // node server.js で動かした時だけ、.env を読んで待ち受ける
+  // --- .env を手動ロード（依存ゼロ）---
+  try {
+    fs.readFileSync(path.join(__dirname, ".env"), "utf8").split("\n").forEach(function (line) {
+      const m = line.match(/^\s*([A-Za-z0-9_.-]+)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "").trim();
+    });
+  } catch (e) { /* .env が無くてもOK（台本モードで動く）*/ }
+  server.listen(PORT, function () {
+    console.log("meegri → http://localhost:" + PORT + (process.env.GEMINI_API_KEY ? "   [Gemini: ON]" : "   [Gemini: OFF（.env に GEMINI_API_KEY を設定すると本物のAI会話に）]"));
+  });
+}
