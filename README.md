@@ -107,8 +107,9 @@
 
 ```
 app/index.html   フロント（アプリ本体・単一HTML）
+lib/ai.js        AI会話・AI採点・オーナー照合の中身（下の2つが使う）。受け取る物の確かめと、メンバーの設定もここ
 server.js        ローカル用サーバー（静的配信 + /api/reply・依存ゼロ）
-api/reply.js     公開(Vercel)用サーバーレス関数（AI会話・AI採点・オーナー照合）
+api/reply.js     公開(Vercel)用サーバーレス関数（/api/reply）
 vercel.json      Vercel設定（ビルドなし・app/静的配信・api/関数）
 .env.example     環境変数のテンプレ（.env は各自作成・非公開）
 test/            判定や通話の流れのテスト（node --test test/*.test.js）

@@ -1834,15 +1834,13 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
 const AI_TEXT_MAX=300;       // 1つの発言をAIへ送る上限。声の入力は長くなるので切る（サーバーの上限 lib/ai.js の MAX.text と同じ）
 async function aiReply(text, m){
-  var favtxt=FAVTXT[m&&m.id]||"";
   text=text.slice(0,AI_TEXT_MAX);
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
-      body:JSON.stringify({ member:{ name:m.name, persona:m.cc, ich:m.ich, end:m.end, fav:favtxt },
+      body:JSON.stringify({ member:m.id,   // 名前や性格は、サーバー側（lib/ai.js）が番号から引く
         nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(-8), user:text,
         memory:(state.useMemory && state.memory)?state.memory:null,
-        others:(typeof MEMBERS!=="undefined")?MEMBERS.filter(function(x){return x.id!==m.id;}).map(function(x){return x.name;}):[],
         relation: state.jealousy ? {type:"jealousy", name:state.jealousy.name, intensity:state.jealousy.intensity} : (state.loyalty ? {type:"loyalty"} : null) }) });
     clearTimeout(to);
     if(!res.ok) return null;
@@ -1883,7 +1881,7 @@ async function aiEvaluate(){
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 9000);
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
-      body:JSON.stringify({ mode:"evaluate", member:{ name:m.name, end:m.end }, nickname:state.nickname, history:HISTORY.slice(-24) }) });
+      body:JSON.stringify({ mode:"evaluate", member:m.id, history:HISTORY.slice(-16) }) });
     clearTimeout(to);
     if(!res.ok) return null;
     var j=await res.json();
