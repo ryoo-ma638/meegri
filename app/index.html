@@ -490,6 +490,7 @@
   .giftbox li:has(.endface){ min-height:88px; padding-left:92px; display:flex; flex-direction:column; justify-content:center; } .giftbox .endface{ position:absolute; left:10px; top:10px; bottom:10px; width:70px; height:auto; margin:0; border-radius:10px; } .giftbox .faceimg{ width:88px; margin-left:-44px; }
   @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
+  .judging .rank, .judging #bestLine, .judging .repo-missions, .judging .repo .actions{ visibility:hidden; } .judging .idolfb, .judging .endingcard, .judging .grow, .judging .repo-detail, .judging .note{ display:none; }   /* AIの採点を待つ間は、点で決まる物を出さない */
   .total{ margin-top:8px; font-size:15px; color:var(--muted); } .total b{ font:900 44px/1.1 var(--display); color:var(--ink); }
   .bestline{ font-size:13px; color:var(--muted); }
   .newbest{ display:inline-block; padding:5px 14px; border-radius:16px; background:var(--gold); color:#3a2200; font-size:14px; font-weight:800; }
@@ -965,7 +966,7 @@ const ENDINGS = [
   { id:"great",    name:"推しキュンエンド", icon:"💖", rarity:"normal",
     desc:"自然な会話で推しの心を掴んだ、理想的なミーグリ。", hint:"高ランクで仲良く終わると。" },
   { id:"good",     name:"また会おうねエンド", icon:"😊", rarity:"normal",
-    desc:"そこそこ盛り上がって、笑顔でお別れ。次につながる終わり方。", hint:"ふつうに楽しく終わると。" },
+    desc:"大きな山場はなかったけど、笑顔でお別れ。次につながる終わり方。", hint:"ふつうに楽しく終わると。" },
   { id:"blank",    name:"頭まっしろエンド", icon:"😶", rarity:"normal",
     desc:"緊張で何も話せないまま終了。ミーグリ初心者あるある。", hint:"ほとんど話さずに終わると。" },
   { id:"maki",     name:"巻き！エンド",     icon:"⏱️", rarity:"normal",
@@ -1890,7 +1891,7 @@ async function aiEvaluate(){
     clearTimeout(to);
     if(!res.ok) return null;
     var j=await res.json();
-    if(!j || typeof j.score==="undefined" || !j.rank) return null;
+    if(!j || typeof j.score!=="number") return null;   // ランクは点から決める（AIのランクは使わない）
     return j;
   }catch(e){ clearTimeout(to); return null; }
 }
@@ -1961,7 +1962,7 @@ function goBack(){
   if(screenNow==="queue"){ cancelQueue(); return; }
   if(screenNow==="dex" && dexFrom==="result"){ showScreen("result"); return; }
   if(screenNow==="prep" && prepI>0){ prepI--; renderPrep(); return; }
-  if(screenNow!=="home"){ buildHome(); showScreen("home"); }
+  if(screenNow!=="home"){ leaveResult(); buildHome(); showScreen("home"); }
 }
 // ===== 通話の中断：別のアプリへ移ったら時計を止め、戻ったら続きから =====
 function pauseTalk(){
@@ -3119,28 +3120,30 @@ function decideEnding(total, rank){
   if(s.event==="birthday") return "birthday";
   if(s.event==="xmas") return "xmas";
   if(rank==="S" && clean && s.exchanges>=s.ticket.exp && (s.missions||[]).length && s.missions.every(function(x){ return x.done; })) return "perfect";
-  if(s.mood>=88 && s.affection>=82 && !s.cutoff && rank!=="D" && s.inappropriate===0) return "godtier";
+  const fine = rank==="S"||rank==="A"||rank==="B";   // 良い結末は62点以上の時だけ。点が低い回は、下の「また会おうね」になる
+  if(fine && s.mood>=88 && s.affection>=82 && !s.cutoff) return "godtier";
   if(s.incoherent>=2) return "nazo";
   if(s.oneSidedCount>=2) return "oneway";
   if(s.mood<35) return "salt";
   if(s.cutoff && s.crammed>=2) return "fastmaki";
   if(s.cutoff) return "maki";
   if(s.jealousyStrong && s.mood<62) return "caught";
-  if((s.minMood!=null && s.minMood<42) && s.mood>=62 && s.inappropriate===0) return "recover";
+  if(!fine) return "good";
+  if((s.minMood!=null && s.minMood<42) && s.mood>=62) return "recover";
   if(s.loyaltyHits>=2 && s.mood>=60) return "loyal";
   if(s.maxCombo>=5 && !(s.chipCount*2>s.exchanges)) return "hype";
   if(s.favHits>=2) return "soulfan";
   if(s.jokedRomance && s.boundary>=1 && s.mood>=55) return "gachiSafe";
   if(s.jokedRomance && s.mood>=60) return "boyfriend";
-  if(s.incoherent===1 && s.mood>=60 && s.inappropriate===0 && s.boundary===0) return "natural";
-  if(s.useMemory && s.mood>=55 && (rank==="S"||rank==="A"||rank==="B")) return "okaeri";
+  if(s.incoherent===1 && s.mood>=60 && s.boundary===0) return "natural";
+  if(s.useMemory && s.mood>=55) return "okaeri";
   if(rank==="S"||rank==="A") return "great";
   if(rank==="B" && clean) return "manners";
   return "good";
 }
-function showResult(){
+// ルールの点（ざっくりめ・少し甘め）。AIの採点が使えない時は、これがそのまま点になる
+function ruleScore(){
   const t=state.ticket;
-  // ===== 採点（ざっくりめ・少し甘め）=====
   const fillerPen=Math.min(state.fillerCount*5,18);
   const crammPen = state.crammed>0?8:0;
   const cutoffPen = state.cutoff?9:0;
@@ -3154,47 +3157,67 @@ function showResult(){
   const oneSidedPen = Math.min(state.oneSidedCount*6,14);
   const moodPen = state.mood<45?12:(state.mood<60?5:0);
   const bonus = (state.exchanges>=t.exp && state.mood>=66 && state.silenceFills===0)?4:0;
-  let total = Math.round(state.affection - 5 - fillerPen - crammPen - cutoffPen - silencePen - inapPen - boundaryPen - contraPen - repeatPen - incoherentPen - silenceFillPen - oneSidedPen - moodPen + bonus);
-  total=capOwn(Math.max(0,Math.min(100,total)));
-  let rank = rankOf(total);
-
-  checkMissions(true);
-  const rk=document.getElementById("rank"); rk.textContent=rank; rk.className="rank wait "+rank;
-  document.getElementById("totalScore").textContent="0";
-  const gift=[];
-  // 自己ベスト（メンバー別・ローカル保存）
+  const total = Math.round(state.affection - 5 - fillerPen - crammPen - cutoffPen - silencePen - inapPen - boundaryPen - contraPen - repeatPen - incoherentPen - silenceFillPen - oneSidedPen - moodPen + bonus);
+  return capOwn(Math.max(0,Math.min(100,total)));
+}
+// 点・ランク・結末・自己ベスト・推し度・目標・もらった物を、同じ点から1回で決めて保存する。
+// ev＝AIの採点（使えない時は null でルールの点）。1回の通話で2度呼ばれても、最初に決めた物を返す
+function decideResult(ev){
+  if(state.result) return state.result;
   const save = SETTINGS.saveRecords!==false;   // 「記録を残す」設定（OFF＝練習モード・保存しない）
-  const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest);
-  if(isNewBest && save){ BEST[mid]={score:total, rank:rank}; saveBest(BEST); }
-  const bl=document.getElementById("bestLine");
-  if(bl) bl.innerHTML = !save ? '<div class="bestline">この回は記録していません（練習モード）</div>'
-    : bestHtml(isNewBest, prevBest);
-  // エンディング判定＋図鑑記録（保存ONのときだけ図鑑に追加）
-  const eid=decideEnding(total, rank), ed=ENDING_MAP[eid]; state.lastEnding=eid;
-  const wasNew = save && !DEX[eid];
+  const total=ev?capOwn(clampNum(ev.score,0,100)):ruleScore(), rank=rankOf(total), eid=decideEnding(total, rank), ed=ENDING_MAP[eid];
+  const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest), wasNew=save && !DEX[eid], gift=[];
+  let oshi="", day="";
+  state.lastEnding=eid; state.repoScore=total;
   if(save){
+    if(isNewBest){ BEST[mid]={score:total, rank:rank}; saveBest(BEST); }
     DEX[eid]=(DEX[eid]||0)+1; saveDex(DEX); (PLAY.ends||(PLAY.ends={}))[eid]=mid;
     var cn = (state.callName!=null)?state.callName:parseName(state.nickname).name;
     var prevTier=oshidoTier(getRel(mid, cn).oshido);
     var oshiGain = Math.round(state.affection/14) + (rank==="S"?4:rank==="A"?2:rank==="B"?1:0) + Math.min(4,(state.loyaltyHits||0)*2) - (state.jealousyStrong?4:0) - (state.inappropriate>0?5:0) + 2*(state.missions||[]).filter(function(x){ return x.done; }).length;
     relAddSession(mid, cn, oshiGain);
-    var nt=oshidoTier(getRel(mid, cn).oshido), ol=document.getElementById("oshiLine");
-    if(ol) ol.innerHTML=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span></p>'+LV_GET.slice(prevTier.lv+1, nt.lv+1).map(function(x){ return "<p>"+ph("開いたもの："+x)+"</p>"; }).join(""):"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("次のLv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
+    var nt=oshidoTier(getRel(mid, cn).oshido);
+    oshi=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span></p>'+LV_GET.slice(prevTier.lv+1, nt.lv+1).map(function(x){ return "<p>"+ph("開いたもの："+x)+"</p>"; }).join(""):"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("次のLv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
     if(nt.lv>prevTier.lv) gift.push(hearts(nt.hearts)+"<b>"+ph("推し度がLv."+nt.lv+"「"+nt.title+"」になった")+"</b><span>"+ph(LV_GET.slice(prevTier.lv+1, nt.lv+1).join("、"))+"</span>");
     const pr=recordPlay(total);
     if(wasNew) gift.unshift(endFace(eid, state.member)+"<b><span class=\"nw\">新しい結末</span><wbr><span class=\"nw\">「"+ed.name+"」</span></b><span>図鑑 "+dexCount()+"/"+ENDINGS.length+"</span>");
     if(pr.titles.length) gift.push("<b>"+pr.titles.map(function(x,i){ return '<span class="nw">'+(i?"":"称号")+"「"+x.name+"」</span>"; }).join("<wbr>")+'<wbr><span class="nw">をもらった</span></b><span>'+ph(pr.titles.length>1?pr.titles.length+"個。図鑑で、参加券に付ける物を選べます":pr.titles[0].how)+"</span>");
     if(pr.gold) gift.push("<b>"+ph("きょうの目標がぜんぶそろった")+"</b><span>"+ph("来場スタンプが金のふちになりました")+"</span>");
     else if(pr.stamp) gift.push("<b>"+ph("来場スタンプを押した")+"</b><span>"+PLAY.days.length+"日め</span>");
-    document.getElementById("dayLine").innerHTML=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+x.how+"</span></p>"; }).join("")):"")
+    day=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+x.how+"</span></p>"; }).join("")):"")
       +growRow("目標", '<ul class="goals">'+pr.goals.map(function(g){ return goalHtml(g); }).join("")+"</ul>")
       +(pr.stamp?growRow("スタンプ", "<p>"+PLAY.days.length+"個め"+(pr.gold?"。目標がそろって、金のふちになった":"")+"</p>"):pr.gold?growRow("スタンプ", "<p>目標がそろって、金のふちになった</p>"):"");
-  } else { var olx=document.getElementById("oshiLine"); if(olx) olx.innerHTML=''; document.getElementById("dayLine").innerHTML=''; }
+  }
+  return state.result={ ev:ev, save:save, total:total, rank:rank, eid:eid, wasNew:wasNew, prevBest:prevBest, isNewBest:isNewBest, gift:gift, oshi:oshi, day:day };
+}
+// AIの採点を待つ間に画面を離れる時は、ルールの点で決めて記録だけ残す
+function leaveResult(){ if(state.judging){ state.judging=null; decideResult(null); } }
+function showResult(){
+  checkMissions(true);
+  state.result=null; renderRepo();
+  const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
+  state.rememberOn=false; syncRememberToggle();
+  const av=document.getElementById("aiVerdict"); av.innerHTML="";
+  showScreen("result");
+  if(HISTORY.length<2){ drawResult(decideResult(null)); return; }
+  // AIと話した回は、会話全体の採点を待ってから決める。待つ間は、点や結末を出さない
+  const mine=state.judging={};
+  scr.classList.add("judging"); document.getElementById("totalScore").textContent="…";
+  av.innerHTML='<div class="ailoading">AIが会話を講評しています…</div>';
+  aiEvaluate().then(function(ev){ if(state.judging!==mine) return; state.judging=null; drawResult(decideResult(ev)); });
+}
+// 決まった結果を画面に出す
+function drawResult(r){
+  const t=state.ticket, rank=r.rank, ev=r.ev, ed=ENDING_MAP[r.eid], rk=document.getElementById("rank");
+  document.getElementById("screen-result").classList.remove("judging");
+  rk.textContent=rank; rk.className="rank wait "+rank;
+  document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), state.member);
+  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">この回は記録していません（練習モード）</div>';
+  document.getElementById("oshiLine").innerHTML=r.oshi; document.getElementById("dayLine").innerHTML=r.day;
   const nl=document.getElementById("noteLine"), nn=state.newNotes||[];
   nl.innerHTML=(nn.length?growRow("ノート", nn.map(function(n){ return "<p>"+n.label+"：<b>"+n.ans+"</b></p>"; }).join("")):"")
     +(state.quizDone?growRow("覚えてる？", "<p>"+ph(state.quizOk?"正解した":"次の通話で、また聞かれます")+"</p>"):"");
-  const ec=document.getElementById("endingCard");
-  if(ec) ec.innerHTML='<div class="endico">'+endFace(eid, state.member)+'</div><div class="endname">'+ed.name+(wasNew?' <span class="newtag">NEW!</span>':'')+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+rarityLabel(ed.rarity)+'　'+dexCount()+'/'+ENDINGS.length+'</span><button class="textbtn" type="button">図鑑を見る</button></div>';
+  document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ed.name+(r.wasNew?' <span class="newtag">NEW!</span>':'')+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+rarityLabel(ed.rarity)+'　'+dexCount()+'/'+ENDINGS.length+'</span><button class="textbtn" type="button">図鑑を見る</button></div>';
 
   let fb = {
     S:"今日はほんとに楽しかった…！会話も自然で、ちゃんと気持ち伝わったよ。また絶対会いに来てね！♡",
@@ -3209,8 +3232,8 @@ function showResult(){
   else if(state.silenceFills>=2) fb="言葉に詰まっちゃったかな？焦らなくて平気。短い一言でもわたしはうれしいよ♡";
   else if(state.oneSidedCount>0) fb="いっぱいお話してくれてうれしい！次はわたしの話も聞いてくれると、もっと楽しいな♡";
   else if(state.mood<40) fb="うーん…今日はちょっと困っちゃう場面もあったかも。でも来てくれてありがとう、また話そ？";
-  const say=function(t){ document.getElementById("idolFb").innerHTML="<small>"+esc(state.member.name)+"より</small>"+ph(t); };
-  say(asIch(fb, state.member));
+  document.getElementById("idolFb").innerHTML="<small>"+esc(state.member.name)+"より</small>"+ph(ev && ev.comment || asIch(fb, state.member));
+  document.getElementById("aiVerdict").innerHTML=ev?'<div class="aiv"><b>AIの講評</b><p>よかった所：'+ph(ev.good)+'</p><p>次に試すこと：'+ph(ev.advice)+'</p></div>':"";
 
   const items=[];
   items.push(evalItem(state.exchanges>=t.exp && state.silenceFills===0, state.exchanges>0,
@@ -3239,44 +3262,17 @@ function showResult(){
     "空気・マナー（機嫌 "+Math.round(state.mood)+"）", manaVal,
     "暴言や物理接触は厳禁。会話はキャッチボール。長文の一方通行や辻褄の合わない発言は控えめに。"));
   document.getElementById("items").innerHTML=items.join("");
-
-  state.repoScore=total;
-  renderRepo(rank);
-  const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
-  showScreen("result");
-  state.rememberOn=false; syncRememberToggle();
-  var av=document.getElementById("aiVerdict"); if(av) av.innerHTML="";
-  if(HISTORY.length>=2){
-    // A案：AI会話があれば、会話全体をAIが講評・採点（失敗時はルール採点にフォールバック）
-    document.getElementById("totalScore").textContent="…";
-    if(av) av.innerHTML='<div class="ailoading">AIが会話を講評しています…</div>';
-    aiEvaluate().then(function(ev){
-      if(!ev){ if(av) av.innerHTML=""; startReveal(total, rank, gift); return; }
-      var raw=clampNum(ev.score,0,100), asc=capOwn(raw);
-      var ar=asc<raw ? rankOf(asc) : ((["S","A","B","C","D"].indexOf(ev.rank)>=0)?ev.rank:rank);
-      state.repoScore=asc;
-      var rk2=document.getElementById("rank"); rk2.textContent=ar; rk2.className="rank wait "+ar;
-      if(ev.comment) say(ev.comment);
-      if(av) av.innerHTML='<div class="aiv"><b>AIの講評</b><p>よかった所：'+ph(ev.good)+'</p><p>次に試すこと：'+ph(ev.advice)+'</p></div>';
-      if(save){ var wasNew=beatsBest(asc, prevBest);
-        if(wasNew) BEST[mid]={score:asc,rank:ar}; else if(prevBest) BEST[mid]=prevBest; else delete BEST[mid];
-        saveBest(BEST);
-        var bl2=document.getElementById("bestLine"); if(bl2) bl2.innerHTML=bestHtml(wasNew, prevBest); }
-      startReveal(asc, ar, gift);
-    });
-  } else {
-    startReveal(total, rank, gift);
-  }
+  startReveal(r.total, rank, r.gift);
 }
 // ミーグリレポ：誰と何を話したかを1枚にまとめる
 function repoMeta(){
   const t=state.ticket;
   return new Date().toLocaleDateString("ja-JP")+"　"+(state.bu||1)+"部 "+t.label+(state.rehearsal?"・リハーサル":"")+(titleName()?"　"+titleName():"");
 }
-function renderRepo(rank){
+function renderRepo(){
   const m=state.member;
   document.getElementById("repo").style.setProperty("--mc", m.color);
-  document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), m);
+  document.getElementById("repoAv").innerHTML=renderFace("happy", m);   // 点が決まったら drawResult が替える
   document.getElementById("repoName").textContent=m.name;
   document.getElementById("repoMeta").innerHTML=repoMeta().split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join("　");
   document.getElementById("repoMissions").innerHTML=(state.missions||[]).map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
@@ -3734,8 +3730,8 @@ function init(){
   // キーボードを閉じた後に、画面がずれたまま残らないようにする
   document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;
-  document.getElementById("retry").onclick=()=>state.rehearsal?startRehearsal():startQueue();
-  document.getElementById("toHome").onclick=()=>{ buildHome(); showScreen("home"); };
+  document.getElementById("retry").onclick=()=>{ leaveResult(); state.rehearsal?startRehearsal():startQueue(); };
+  document.getElementById("toHome").onclick=()=>{ leaveResult(); buildHome(); showScreen("home"); };
   ["End","Note","Title"].forEach(function(n){ const t=n.toLowerCase(); document.getElementById("tab"+n).onclick=function(){ dexTab=t; renderDex(); document.getElementById("screen-dex").scrollTop=0; }; });
   document.getElementById("homeDex").onclick=()=>{ renderDex(); showScreen("dex"); };
   document.getElementById("homeSettings").onclick=openSettings;
@@ -3767,6 +3763,7 @@ document.addEventListener("click", function(e){
   const b=e.target.closest && e.target.closest("button"); if(b && !b.closest("#chips,#sendBtn,#micBtn")) se("tap");
 }, true);
 document.addEventListener("visibilitychange", function(){ if(document.hidden) pauseTalk(); if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+window.addEventListener("pagehide", function(){ if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す
 window.addEventListener("popstate", function(){ nav.on=false; goBack(); syncNav(); });
 document.addEventListener("click", function(){ setTimeout(syncNav, 0); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !e.isComposing && topModal()) goBack(); });
