@@ -61,8 +61,9 @@
   .note{ font-size:12px; color:var(--soft); text-align:center; line-height:1.6; margin:12px 0 0; }
   .pagehead{ display:flex; align-items:center; min-height:44px; margin:0 0 12px; }
   .pagehead h1{ flex:1; margin:0; font:800 20px/1.3 var(--display); }
-  .toast{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%); width:max-content; max-width:min(88vw,380px); background:#fff; color:var(--ink); font-size:14px; font-weight:700; line-height:1.5; padding:11px 18px; border-radius:22px; z-index:200; box-shadow:0 8px 24px rgba(0,0,0,.45); animation:popin .25s ease; }
+  .toast{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%); width:max-content; max-width:min(88vw,380px); background:#fff; color:var(--ink); font-size:14px; font-weight:700; line-height:1.5; padding:11px 18px; border-radius:22px; z-index:200; box-shadow:0 8px 24px rgba(0,0,0,.45); animation:popin .25s ease; pointer-events:none; }
   @media (max-width:759px){ body:has(#screen-talk.active) .toast{ bottom:auto; top:calc(116px + env(safe-area-inset-top)); } }   /* 通話中は、話すボタンとキーボードのボタンを隠さない */
+  @media (max-width:759px){ body:has(#screen-result.active) .toast{ bottom:auto; top:calc(14px + env(safe-area-inset-top)); } }   /* 結果では、押したスイッチと「もう一度並ぶ」を隠さない */
   @keyframes popin{ from{ transform:translateX(-50%) translateY(10px); opacity:0; } }
 
   /* ---- 推しの絵の動き（呼吸・首のかしげ・髪のゆれ・手ぶり） ---- */
@@ -329,8 +330,8 @@
   @keyframes sweepl{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(-34deg); } }
   @keyframes sweepr{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(32deg); } }
 
-  /* 客席のペンライト。data-lv（0〜3）で、機嫌と盛り上がりを勢いにして見せる */
-  .pens{ position:absolute; left:-6px; right:-6px; bottom:266px; height:88px; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; transform-origin:50% 100%; transition:transform .5s, opacity .5s; }
+  /* 客席のペンライト。推しの後ろに置き、根元は暗がりへ溶かす（前に出すと、宙に浮いて見えるため）。data-lv（0〜3）で、機嫌と盛り上がりを勢いにして見せる */
+  .pens{ position:absolute; left:-6px; right:-6px; bottom:266px; height:88px; z-index:0; -webkit-mask-image:linear-gradient(#000 55%, transparent 96%); mask-image:linear-gradient(#000 55%, transparent 96%); display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; transform-origin:50% 100%; transition:transform .5s, opacity .5s; }
   .pens i{ width:7px; border-radius:5px; background:linear-gradient(#fff, var(--mc)); box-shadow:0 0 14px 3px var(--mc); transform-origin:50% 150%; animation:pen 1s ease-in-out infinite alternate; }
   @keyframes pen{ from{ transform:rotate(-17deg); } to{ transform:rotate(17deg); } }
   .stage[data-lv="0"] .pens{ transform:scaleY(.45); opacity:.4; } .stage[data-lv="0"] .pens i{ animation-duration:2.4s; } .stage[data-lv="0"] .beam{ opacity:.12; }
@@ -475,68 +476,150 @@
   @media (max-width:759px) and (max-height:640px){ .uchiwa{ width:82px; height:76px; font-size:19px; border-width:4px; } .uchiwa.right{ font-size:17px; } }
 
   /* ============ ミーグリレポ（紙） ============ */
-  .repo{ padding:14px 16px 16px; border-radius:16px; background:var(--paper); color:var(--ink); text-align:center; }
-  .repo-head{ display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:2px dashed var(--paper-edge); text-align:left; }
-  .repo-av{ flex:0 0 auto; width:72px; height:84px; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
+  #screen-result{ --inset:16px; --space:10px; }
+  .repo{ padding:12px var(--inset); border-radius:16px; background:var(--paper); color:var(--ink); text-align:center; }
+  .repo-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px; padding-bottom:5px; border-bottom:2px dashed var(--paper-edge); text-align:left; font-size:13px; color:var(--muted); } .repo-top h1{ margin:0; font:800 17px/1.4 var(--display); color:var(--ink); }
+  #repoMeta{ display:flex; flex-wrap:wrap; gap:2px 10px; }
+  .repo-head{ display:flex; align-items:center; gap:12px; padding-top:9px; text-align:left; }
+  .repo-av{ flex:0 0 auto; width:70px; height:84px; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
   .repo-av .art{ width:100%; height:100%; display:block; }
-  .repo-title{ flex:1; min-width:0; line-height:1.5; }
-  .repo-title b{ display:block; font-size:18px; word-break:keep-all; } .repo-title span{ font-size:13px; color:var(--muted); }
+  .repo-title{ flex:1; min-width:0; line-height:1.25; } .repo-title > b{ display:block; font-size:17px; font-weight:800; word-break:keep-all; }
   .rank{ flex:0 0 auto; width:72px; height:72px; display:flex; align-items:center; justify-content:center; border:4px double currentColor; border-radius:50%; font:900 40px/1 var(--display); animation:stamp .5s .35s cubic-bezier(.2,1.5,.4,1) both; }
   .rank.S{ color:#9a6200; } .rank.A{ color:#b41552; } .rank.B{ color:#1c6a9c; } .rank.C{ color:#6b6168; } .rank.D{ color:#8f4a26; }
   @keyframes stamp{ 0%{ opacity:0; transform:scale(2.4) rotate(14deg); } 100%{ opacity:1; transform:scale(1) rotate(-11deg); } }
-  .rank.wait, .bestline.wait, #bestLine.wait, .repo-missions li.wait{ visibility:hidden; animation:none; } .repo-missions li{ animation:msgin .25s both; } #bestLine{ min-height:22px; }
+  .rank.wait, .idolfb.wait, #bestLine.wait, .repo-missions li.wait{ visibility:hidden; animation:none; } .repo-missions li{ animation:msgin .25s both; } #bestLine{ min-height:18px; }
   .giftbox ul{ list-style:none; margin:14px 0 0; padding:0; } .giftbox li{ position:relative; min-height:56px; padding:10px 14px; border-radius:14px; background:var(--raise2); font-size:15px; line-height:1.5; animation:giftin .42s cubic-bezier(.2,1.4,.4,1) both; } .giftbox li + li{ margin-top:8px; }
   .giftbox li > b, .giftbox li > span{ display:block; } .giftbox li > span{ font-size:13px; color:var(--soft); } .giftbox li .hearts{ font-size:15px; color:var(--mc); }
   .giftbox li:has(.endface){ min-height:88px; padding-left:92px; display:flex; flex-direction:column; justify-content:center; } .giftbox .endface{ position:absolute; left:10px; top:10px; bottom:10px; width:70px; height:auto; margin:0; border-radius:10px; } .giftbox .faceimg{ width:88px; margin-left:-44px; }
   @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
-  .total{ margin-top:8px; font-size:15px; color:var(--muted); } .total b{ font:900 44px/1.1 var(--display); color:var(--ink); }
+  .judging .rank, .judging .idolfb, .judging .repo-tasks, .judging .scorecard{ display:none; }   /* 採点待ちは話したことを読める */
+  .scorecard > *, .talklog{ transition:opacity .3s; } .revealing .scorecard > *, .revealing .talklog, .revealing #missionCount{ visibility:hidden; opacity:0; transition:none; }
+  .total{ font-size:14px; color:var(--muted); white-space:nowrap; } .total b{ font:900 42px/1.05 var(--display); color:var(--ink); }
+  @media (max-width:389px){ .total b{ font-size:36px; } }   /* 100点でも、ランクの丸に重ならない */
   .bestline{ font-size:13px; color:var(--muted); }
-  .newbest{ display:inline-block; padding:5px 14px; border-radius:16px; background:var(--gold); color:#3a2200; font-size:14px; font-weight:800; }
-  .repo-missions{ list-style:none; margin:12px 0 0; padding:0; text-align:left; }
-  .repo-missions li{ display:flex; gap:8px; align-items:center; font-size:14px; line-height:1.9; color:var(--muted); }
-  .repo-missions li::before{ content:""; flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:2px solid #b79f98; }
+  .newbest{ display:inline-block; padding:2px 11px; border-radius:12px; background:var(--gold); color:#3a2200; font-size:13px; font-weight:800; white-space:nowrap; } @media (max-width:359px){ .newbest{ padding:2px 6px; font-size:12px; } .total{ font-size:12px; } .total b{ font-size:28px; } }
+  .repo-tasks{ display:flex; align-items:center; gap:12px; margin-top:9px; }
+  .repo-tasks:has(ul:empty){ display:none; }
+  .repo-tasks h2{ flex:none; margin:0; font-size:13px; color:var(--muted); }
+  #missionCount{ display:block; margin-top:2px; font:800 21px/1.2 var(--display); color:var(--wine); }
+  .repo-missions{ list-style:none; margin:0; padding:0 0 0 12px; border-left:1px solid var(--paper-edge); text-align:left; }
+  .repo-missions li{ display:flex; gap:5px; align-items:baseline; font-size:13px; line-height:1.5; color:var(--muted); text-wrap:balance; }
+  .repo-missions li::before{ content:"–"; flex:none; width:14px; text-align:center; }
   .repo-missions li.done{ color:var(--ink); font-weight:800; }
-  .repo-missions li.done::before{ content:"✓"; border-color:var(--wine); background:var(--wine); color:#fff; font-size:12px; line-height:14px; text-align:center; }
-  .repo-log{ margin-top:10px; padding-top:10px; border-top:2px dashed var(--paper-edge); text-align:left; font-size:14px; line-height:1.6; }
-  .repo-log:empty{ display:none; }
-  .repo-log p{ display:flex; gap:8px; margin:0 0 5px; }
+  .repo-missions li.done::before{ content:"✓"; color:var(--wine); }
+  .talklog{ margin-top:14px; } .talklog h2{ margin:0 0 9px; padding-bottom:7px; border-bottom:2px dashed var(--paper-edge); font-size:15px; font-weight:800; text-align:left; }
+  .repo-log{ text-align:left; font-size:14px; line-height:1.6; }
+  .repo-log p{ display:flex; gap:8px; margin:0 0 5px; text-wrap:balance; } .repo-log p span{ min-width:0; }
   .repo-log p b{ flex:0 0 3.6em; padding-top:1px; font-size:13px; color:var(--wine); } .repo-log p.me b{ color:var(--muted); }
   summary{ display:flex; align-items:center; min-height:44px; font-size:14px; font-weight:800; cursor:pointer; }
   summary::before{ content:"▸"; margin-right:6px; } details[open] > summary::before{ content:"▾"; } summary::-webkit-details-marker{ display:none; }
   .repo-log summary{ color:var(--wine); }
-  .repo .actions{ margin-top:10px; } .repo .actions .btn{ min-height:46px; padding:6px 8px; border:1.5px solid var(--wine); background:none; color:var(--wine); font-size:15px; }
 
   /* 採点と結末 */
-  .scorecard{ margin-top:14px; }
-  .endingcard{ margin-top:12px; display:grid; grid-template-columns:auto 1fr; column-gap:14px; align-items:center; padding:16px; border-radius:16px; background:var(--raise); }
+  .scorecard{ display:flex; flex-direction:column; gap:var(--space); } .scorecard > :empty{ display:none; }
+  .ending{ background:var(--raise); border-radius:14px; padding:0 var(--inset); }
+  .endingcard{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; align-items:center; padding:14px 0 10px; }
   .endico{ grid-row:1 / 4; } .endico .endface{ width:84px; height:96px; margin:0; border-radius:12px; } .endico .faceimg{ width:104px; margin-left:-52px; }
-  .endname{ font-size:18px; font-weight:800; } .enddesc{ margin-top:3px; font-size:14px; line-height:1.6; } .endmeta{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; font-size:13px; color:var(--soft); white-space:nowrap; } .endmeta .textbtn{ margin:-2px -12px -10px 0; text-decoration:underline; text-underline-offset:4px; }
-  .newtag{ display:inline-block; padding:1px 8px; border-radius:10px; background:var(--gold); color:#3a2200; font-size:12px; font-weight:800; vertical-align:middle; }
+  .endname{ font-size:16px; font-weight:800; text-wrap:balance; } .enddesc{ margin-top:3px; font-size:14px; line-height:1.55; text-wrap:balance; }
+  .endmeta{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 6px; font-size:13px; color:var(--soft); }
+  .endmeta .textbtn{ margin:-5px -12px -5px auto; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+  .endmeta .textbtn small{ margin-left:5px; font-size:12px; font-weight:400; }
+  .endmeta span{ display:flex; flex-wrap:wrap; gap:0 8px; } .endmeta b{ color:var(--mc); }
+  .ending .actions{ margin:0; gap:0; border-top:1px solid var(--edge); padding:5px 0; }
+  .ending .actions button{ flex:1; background:none; color:white; padding:0; border:0; min-height:46px; font-size:15px; font-weight:700; cursor:pointer; }
+  .ending .actions button + button{ border-left:1px solid var(--edge); }
+  .ending .actions small{ display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--soft); }
   /* 今回で進んだ物：左に項目、右に中身。1つの箱に罫線で並べる */
-  .grow{ margin-top:12px; padding:3px 16px; border-radius:16px; background:var(--raise); } .grow:not(:has(.growrow)){ display:none; }
-  .growrow{ display:flex; gap:10px; padding:11px 0; border-top:1px solid rgba(255,255,255,.13); font-size:14px; line-height:1.6; } .grow > :first-child .growrow:first-child{ border-top:0; }
-  .growrow > b{ flex:0 0 4.6em; font-weight:400; color:var(--soft); } .growrow > div{ flex:1; min-width:0; } .growrow p{ margin:0; } .growrow p + p{ margin-top:2px; } .growrow .sub{ font-size:13px; color:var(--soft); }
+  .grow{ padding:0 var(--inset); }
+  .growrow{ display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--edge); font-size:14px; line-height:1.55; } .grow > :first-child .growrow:first-child{ border-top:0; padding-top:0; }
+  .growrow p, .growrow li, .item p, .item .tx{ text-wrap:balance; }
+  .growrow p > b, .growrow .sub{ display:inline-block; max-width:100%; }
+  .growrow > b{ flex:0 0 5.2em; font-weight:400; color:var(--soft); } .growrow > div{ flex:1; min-width:0; } .growrow p{ margin:0; } .growrow p + p{ margin-top:2px; } .growrow .sub{ font-size:13px; color:var(--soft); }
   .growrow .hearts, .mr-sub .hearts{ color:var(--mc); }
-  .idolfb{ position:relative; padding:13px 16px; border-radius:18px; background:#fff; color:var(--ink); font-size:15px; font-weight:700; line-height:1.65; }
-  .idolfb small{ display:block; font-size:12px; color:var(--muted); }
-  .aiv{ margin-top:12px; padding:13px 16px; border-radius:16px; background:var(--raise); font-size:14px; line-height:1.7; } .aiv p{ margin:4px 0 0; }
-  .ailoading{ margin-top:12px; font-size:14px; color:var(--soft); }
-  .repo-detail{ margin-top:6px; }
-  .items{ display:flex; flex-direction:column; gap:8px; }
-  .item{ display:flex; gap:10px; padding:11px 14px; border-radius:14px; background:var(--raise); font-size:14px; line-height:1.55; }
+  .daymore, #dayLine:not(:empty) + .repo-detail{ border-top:1px solid var(--edge); } .daymore summary span{ margin-left:10px; font-weight:400; color:var(--soft); }
+  .grow .goals li::before{ border:0; border-radius:0; content:"–"; top:0; text-align:center; }
+  .grow .goals li.done::before{ content:"✓"; color:var(--mc); background:none; }
+  .grow .goals li.done::after{ display:none; }
+  /* 推しの一言。すぐ上の写真からの吹き出しにする */
+  .idolfb{ position:relative; margin-top:11px; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--mc) 20%, #fff); font-size:15px; font-weight:700; line-height:1.5; text-align:left; text-wrap:balance; animation:msgin .3s both; } .idolfb:empty{ display:none; }
+  .idolfb::before{ content:""; position:absolute; left:28px; top:-9px; border:solid transparent; border-width:0 9px 10px; border-bottom-color:color-mix(in srgb, var(--mc) 20%, #fff); }
+  /* 次に試すこと。今回の話から1つだけ */
+  .tipcard{ padding:0 var(--inset); line-height:1.5; }
+  .tipcard h2{ display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:700; color:var(--gold); }
+  .tipcard h2 small{ font-size:12px; font-weight:400; color:var(--soft); }
+  .tipcard p{ margin:2px 0 0; font-size:17px; font-weight:700; text-wrap:balance; }
+  .tipcard p + p{ margin-top:5px; font-size:14px; font-weight:400; color:var(--soft); }
+  #rememberToggle{ padding:8px var(--inset); border-radius:12px; box-shadow:inset 3px 0 var(--mc); }
+  #noteLine{ margin:0 var(--inset); font-size:14px; line-height:1.55; }
+  .heard{ display:flex; gap:12px; align-items:center; }
+  .heard h2{ flex:none; margin:0; font-size:13px; color:var(--mc); }
+  .heard > div{ padding-left:12px; border-left:1px solid var(--edge); }
+  .heard p{ margin:0; text-wrap:balance; } .heard + .growrow{ margin-top:5px; }
+  .camtoggle small{ display:block; font-size:13px; font-weight:400; color:var(--soft); }
+  .ailoading{ font-size:14px; font-weight:700; color:var(--muted); }
+  .repo-detail .note{ text-align:left; margin:4px 0; text-wrap:balance; }
+  .items{ padding:0; }
+  .item{ display:flex; gap:10px; padding:10px 0; font-size:14px; line-height:1.55; } .item + .item{ border-top:1px solid rgba(255,255,255,.13); }
   .item p{ margin:2px 0 0; font-size:13px; color:var(--soft); }
   .mk{ font-size:18px; } .mk.ok{ color:#7fe3b0; } .mk.warn{ color:var(--gold); } .mk.bad{ color:#ff9db0; }
   /* スマホ：「もう一度並ぶ」は、どこまで読んでいても押せる所に置く。出た直後は、通話のボタンのつもりで押してしまわないように少し待つ */
   @media (max-width:759px){
-    #screen-result{ padding-bottom:0; scroll-padding-bottom:110px; } .resultfoot .actions{ margin-top:0; } .resultfoot{ position:sticky; bottom:0; z-index:4; margin:auto -16px 0; padding:22px 16px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--night) 20px); transition:opacity .25s; }
-    #screen-result.fresh .resultfoot{ opacity:0; pointer-events:none; }
+    #screen-result{ --button-h:56px; --base:calc(12px + env(safe-area-inset-bottom)); --foot:calc(var(--button-h) + var(--base)); padding-top:calc(var(--space) + env(safe-area-inset-top)); padding-bottom:0; scroll-padding-bottom:calc(var(--foot) + 16px); }
+    /* スイッチが下へはみ出す分だけ、固定ボタンの上で待たせる。本文が追いついたら一緒に上へ送る。 */
+    .scorecard{ display:contents; }
+    .scorecard > *{ margin-top:var(--space); flex:none; }
+    #rememberToggle{ position:sticky; bottom:calc(var(--foot) + 10px); z-index:3; box-shadow:inset 3px 0 var(--mc), 0 0 0 4px var(--night), 0 -5px 6px var(--night); }
+    #noteLine{ margin-top:var(--space); }
+    .resultfoot{ position:sticky; bottom:0; z-index:4; margin:auto -16px 0; padding:22px 16px var(--base); background:linear-gradient(transparent, var(--night) 20px); transition:opacity .25s; pointer-events:none; }
+    .resultfoot .actions{ margin-top:0; }
+    .resultfoot .btn{ min-height:var(--button-h); pointer-events:auto; }
+    #screen-result.fresh .resultfoot{ opacity:0; }
+    #screen-result.fresh .resultfoot .btn{ pointer-events:none; }
+  }
+  @media (max-width:389px), (max-width:759px) and (max-height:640px){
+    #screen-result{ --inset:12px; --space:9px; }
+    #repo{ padding-block:9px; } .repo-head{ padding-top:6px; gap:8px; }
+    .repo-top{ font-size:12px; padding-bottom:3px; } .repo-top h1{ font-size:16px; }
+    .idolfb{ padding:6px 10px; font-size:14px; margin-top:9px; }
+    .repo-tasks{ gap:8px; margin-top:6px; } .repo-missions{ padding-left:8px; }
+    .tipcard p{ font-size:16px; }
+    .tipcard p + p{ margin-top:3px; font-size:13px; }
+    #rememberToggle{ padding-block:7px; gap:8px; }
+  }
+  @media (max-width:359px){
+    .repo-top h1{ font-size:14px; } #repoMeta{ column-gap:6px; }
+    .repo-title > b{ font-size:15px; } .bestline{ font-size:12px; text-wrap:balance; }
+    .repo-tasks h2{ font-size:12px; } .repo-missions li{ font-size:12px; gap:3px; }
+    .repo-missions li::before{ width:11px; }
+    .endingcard{ column-gap:10px; } .endico .endface{ width:62px; height:74px; }
+    .endico .faceimg{ width:80px; margin-left:-40px; } .endmeta{ font-size:12px; }
+    .daymore summary span{ margin-left:6px; font-size:12px; }
+    .growrow > b{ flex-basis:4.2em; } .growrow{ gap:6px; }
+    #rememberToggle small{ font-size:12px; }
+    .heard{ gap:8px; font-size:13px; } .heard > div{ padding-left:8px; }
+  }
+  @media (max-width:759px) and (max-height:570px){
+    #screen-result{ --space:7px; --button-h:50px; --base:calc(8px + env(safe-area-inset-bottom)); }
+    #repo{ padding-block:7px; } .repo-head{ padding-top:5px; }
+    .repo-missions li{ line-height:1.4; }
+    .idolfb, .tipcard{ line-height:1.4; }
+    #rememberToggle{ padding-block:6px; }
+  }
+  @media (max-width:359px) and (max-height:500px){
+    #screen-result{ --space:6px; }
+    #repo .repo-av{ width:52px; height:62px; }
+    #bestLine{ min-height:15px; }
+    .repo-tasks{ margin-top:4px; }
+    .idolfb{ padding:5px 8px; margin-top:8px; }
+    .tipcard p{ font-size:15px; }
+    #rememberToggle{ min-height:48px; }
   }
   @media (min-width:760px){
     .dexgrid:not(.notes):not(.titles){ grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
-    #screen-result.active{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:24px; align-items:start; padding:28px max(28px, calc((100% - 1000px) / 2)); }
+    #screen-result.active{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto minmax(min-content,1fr) auto minmax(min-content,1000fr); column-gap:24px; align-items:start; padding:28px max(28px, calc((100% - 1000px) / 2)); }
     #screen-dex{ padding-left:max(28px, calc((100% - 1000px) / 2)); padding-right:max(28px, calc((100% - 1000px) / 2)); }
-    #screen-result .pagehead{ grid-column:1 / 3; } #screen-result .repo{ grid-row:2 / 5; } #screen-result .scorecard{ margin-top:0; grid-column:2; } #screen-result .resultfoot{ grid-column:2; }
+    #screen-result .repo{ grid-area:1 / 1; } #screen-result .talklog{ grid-area:2 / 1 / 5; } #screen-result.revealing .talklog{ visibility:visible; opacity:1; } #screen-result .scorecard{ margin-top:0; grid-area:1 / 2 / 3; } #screen-result .resultfoot{ grid-area:3 / 2; }
   }
 
   /* ============ 図鑑 ============ */
@@ -591,14 +674,14 @@
     #screen-home.active{ flex-direction:row; }
     .hstage{ flex:1 1 0; height:100%; }
     .members{ inset:86px 0 0; } .member{ height:auto; max-height:none; width:min(66%, calc((100dvh - 86px) * .8)); }
-    .member[data-pos="1"]{ transform:translateX(calc(-50% + 190px)) scale(.7); } .member[data-pos="2"]{ transform:translateX(calc(-50% - 190px)) scale(.7); }
+    .member[data-pos="1"]{ transform:translateX(12%) scale(.7); } .member[data-pos="2"]{ transform:translateX(-112%) scale(.7); }   /* 中央から絵の幅の62%ずらす。絵が大きくなっても、両端の顔が隠れない */
     .htop{ padding:16px 16px 0 20px; }
     .hside{ flex:0 0 380px; height:100%; overflow-y:auto; justify-content:center; gap:18px; margin:0; padding:72px 20px 20px; background:var(--night); border-left:1px solid rgba(255,255,255,.12); }
     .hside > :first-child{ margin-top:auto; } .hside > :last-child{ margin-bottom:auto; }
   }
   @media (max-width:759px) and (max-height:640px){
     .hstage{ flex-basis:216px; } .hside{ gap:9px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); } .hwho h2{ font-size:25px; }
-    .repo-av{ width:60px; height:70px; } .repo .rank{ width:60px; height:60px; font-size:33px; }
+    .repo-av{ width:62px; height:74px; } .repo .rank{ width:60px; height:60px; font-size:33px; }
   }
   @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; } }
 </style>
@@ -757,28 +840,45 @@
   </section>
 
   <!-- ============ RESULT ============ -->
+  <!-- 上から、どうだったか → 次に活かすこと → 会話を覚えてもらう → 結末 → 進んだ物 → 話したこと -->
   <section id="screen-result" class="screen">
-    <div class="pagehead"><h1>ミーグリレポ</h1></div>
     <div class="repo" id="repo">
+      <div class="repo-top"><h1>ミーグリレポ</h1><span id="repoMeta"></span></div>
       <div class="repo-head">
         <div class="repo-av" id="repoAv"></div>
-        <div class="repo-title"><b id="repoName"></b><span id="repoMeta"></span></div>
+        <div class="repo-title"><b id="repoName"></b><div class="total"><b id="totalScore">0</b> / 100点</div><div id="bestLine"></div></div>
         <div class="rank" id="rank">A</div>
       </div>
-      <div class="total"><b id="totalScore">0</b> / 100点</div>
-      <div id="bestLine"></div>
-      <ul class="repo-missions" id="repoMissions"></ul>
-      <div class="repo-log" id="repoLog"></div>
-      <div class="actions"><button class="btn" id="saveRepo">画像で保存</button><button class="btn" id="shareBtn">結果を共有</button></div>
+      <div class="idolfb" id="idolFb"></div>
+      <div class="repo-tasks">
+        <h2>今回のお題<span id="missionCount"></span></h2>
+        <ul class="repo-missions" id="repoMissions"></ul>
+      </div>
     </div>
     <div class="scorecard">
-      <div class="idolfb" id="idolFb"></div>
-      <div class="endingcard" id="endingCard"></div>
-      <div class="grow"><div id="oshiLine"></div><div id="noteLine"></div><div id="dayLine"></div></div>
-      <div id="aiVerdict"></div>
-      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="margin-top:12px; display:none;"><span class="ctxt">今回の会話を覚えてもらう</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <details class="repo-detail"><summary>くわしい採点を見る</summary><div class="items" id="items"></div></details>
-      <p class="note">点数とアドバイスは、このアプリ独自の基準です。</p>
+      <div id="nextTip"></div>
+      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="display:none;"><span class="ctxt">今回の会話を覚えてもらう<small>次も同じ名前なら続きを話せます。</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <div id="noteLine"></div>
+      <div class="ending">
+        <div class="endingcard" id="endingCard"></div>
+        <div class="actions">
+          <button id="saveRepo">画像で保存<small>会話つきのレポ</small></button>
+          <button id="shareBtn">結果を共有<small>結末・ランク・点数</small></button>
+        </div>
+      </div>
+      <div class="grow">
+        <div id="oshiLine"></div>
+        <div id="dayLine"></div>
+        <details class="repo-detail">
+          <summary>くわしい採点を見る</summary>
+          <div class="items" id="items"></div>
+          <p class="note">点数とアドバイスは、このアプリ独自の基準です。</p>
+        </details>
+      </div>
+    </div>
+    <div class="repo talklog">
+      <h2>話したこと</h2>
+      <div class="repo-log" id="repoLog"></div>
     </div>
     <div class="resultfoot">
       <div class="actions">
@@ -954,58 +1054,58 @@ const FAV = {
 };
 // 自己ベスト（ローカル保存）
 const BEST_KEY="meegri_best_v1";
-function loadBest(){ try{ return JSON.parse(localStorage.getItem(BEST_KEY))||{}; }catch(e){ return {}; } }
+function loadBest(){ try{ const b=JSON.parse(localStorage.getItem(BEST_KEY))||{}; Object.keys(b).forEach(function(k){ b[k].rank=rankOf(b[k].score); }); return b; }catch(e){ return {}; } }   // 前の版は、点と合わないランクを残していることがある
 function saveBest(b){ try{ localStorage.setItem(BEST_KEY, JSON.stringify(b)); }catch(e){} }
 let BEST = loadBest();
 
 // ===== エンディング図鑑 =====
 const ENDINGS = [
   { id:"perfect",  name:"運命の一番星",   icon:"🌟", rarity:"secret",
-    desc:"会話も態度も完璧。推しと最高の時間を過ごせた、めったに見られない最良の結末。", hint:"減点なしのSランクで、お題もぜんぶ達成すると…？" },
+    desc:"失敗なしのSランクで、お題もぜんぶ達成した。", hint:"失敗なしのSランクで、お題もぜんぶ達成すると。" },
   { id:"great",    name:"推しキュンエンド", icon:"💖", rarity:"normal",
-    desc:"自然な会話で推しの心を掴んだ、理想的なミーグリ。", hint:"高ランクで仲良く終わると。" },
+    desc:"話が自然につながって、推しもずっと笑っていた。", hint:"とくべつなことは起きずに、Aランク以上で終わると。" },
   { id:"good",     name:"また会おうねエンド", icon:"😊", rarity:"normal",
-    desc:"そこそこ盛り上がって、笑顔でお別れ。次につながる終わり方。", hint:"ふつうに楽しく終わると。" },
+    desc:"あまり盛り上がらなかったけど、最後は「また会おうね」で終われた。", hint:"C・Dランクでも、機嫌をそこねずに終わると。" },
   { id:"blank",    name:"頭まっしろエンド", icon:"😶", rarity:"normal",
-    desc:"緊張で何も話せないまま終了。ミーグリ初心者あるある。", hint:"ほとんど話さずに終わると。" },
+    desc:"ひと言も話せないまま、時間が来てしまった。", hint:"ひと言も話さずに終わると。" },
   { id:"maki",     name:"巻き！エンド",     icon:"⏱️", rarity:"normal",
-    desc:"言いたいことの途中で時間切れ。ラグもあってリアルで頻発。", hint:"打ちかけのまま時間切れになると。" },
+    desc:"言いたいことの途中で、時間切れになった。", hint:"打ちかけのまま時間切れになると。" },
   { id:"boyfriend",name:"1番の彼氏エンド",  icon:"💍", rarity:"special",
-    desc:"「◯◯は1番の彼氏だよ」を引き出した、ファン冥利に尽きる結末。", hint:"“営業”を引き出して仲良く終わると。" },
+    desc:"告白みたいなことを言ったら、かわいくのってくれた。", hint:"「付き合って」や「好きです」と言って、Bランク以上で終わると。" },
   { id:"soulfan",  name:"魂のファンエンド", icon:"🔥", rarity:"special",
-    desc:"推しの好きな話題をいくつも当て、深く分かり合えた。", hint:"推しの“刺さる話題”を複数当てると。" },
+    desc:"推しの好きな話題を何度も当てて、話がはずんだ。", hint:"推しの好きな話題を、2回以上当てると。" },
   { id:"hype",     name:"大盛り上がりエンド", icon:"🎉", rarity:"special",
-    desc:"会話が途切れず弾みまくり、盛り上がりMAX。", hint:"コンボを繋いで盛り上がりMAXに。" },
+    desc:"5回続けて喜んでもらえて、最後まで盛り上がった。", hint:"自分の言葉を半分以上使って、5回続けて喜んでもらうと。" },
   { id:"creep",    name:"ドン引きエンド",   icon:"🥶", rarity:"special",
-    desc:"一線を越えて推しに引かれてしまった…練習でよかった。", hint:"不適切・物理接触をすると。" },
+    desc:"言ってはいけないことを言って、推しに引かれてしまった。", hint:"きつい言葉や、体に触る話をすると。" },
   { id:"salt",     name:"塩対応エンド",     icon:"🧊", rarity:"special",
-    desc:"機嫌をすっかり損ねて塩対応のまま終了。", hint:"機嫌を大きく下げると。" },
+    desc:"機嫌をそこねて、最後までそっけなくされた。", hint:"機嫌を大きく下げたまま終わると。" },
   { id:"oneway",   name:"しゃべりすぎエンド", icon:"🗣️", rarity:"special",
-    desc:"自分ばかり話してしまった。会話はキャッチボール。", hint:"一方的に話し続けると。" },
+    desc:"自分ばかり話して、推しの番が来なかった。", hint:"長い話を、3回続けてすると。" },
   { id:"nazo",     name:"珍問エンド",       icon:"❓", rarity:"special",
-    desc:"意味不明な発言で推しを困惑させ続けた。", hint:"辻褄の合わない発言を連発すると。" },
+    desc:"伝わらない言葉が続いて、推しが首をかしげていた。", hint:"英語だけや「ああああ」など、伝わらない言葉を2回以上送ると。" },
   { id:"birthday", name:"お誕生日エンド",   icon:"🎂", rarity:"secret",
-    desc:"推しの誕生日に会えた特別な日。一生の思い出。", hint:"推しの誕生日に会いに行くと。" },
+    desc:"誕生日の当日に会いに行って、推しをびっくりさせた。", hint:"推しの誕生日に会いに行くと。" },
   { id:"xmas",     name:"聖夜エンド",       icon:"🎄", rarity:"secret",
-    desc:"クリスマスに推しと過ごせた、きらめく結末。", hint:"12/24・25に会いに行くと。" },
+    desc:"クリスマスに会いに行って、推しと話せた。", hint:"12/24・25に会いに行くと。" },
   { id:"godtier",  name:"神対応エンド",     icon:"😇", rarity:"secret",
-    desc:"終始ごきげんで好感度も最高潮。推しが全力で優しくしてくれる“神対応”の一日。", hint:"機嫌も好感度もとても高いまま終えると…？" },
+    desc:"推しが最後までごきげんで、何を言っても喜んでくれた。", hint:"機嫌も好感度も、とても高いまま終わると。" },
   { id:"okaeri",   name:"おかえりエンド",   icon:"🔁", rarity:"special",
-    desc:"前回の会話を覚えていてくれた、特別な再会。「また来てくれたんだね」。", hint:"“前回の続き”をオンにして、仲良く話すと。" },
+    desc:"前に話したことを覚えていて、「おかえり」と迎えてくれた。", hint:"前回の会話を覚えてもらって、Bランク以上で終わると。" },
   { id:"recover",  name:"持ち直しエンド",   icon:"🌈", rarity:"special",
-    desc:"一度は気まずくなったけど、最後はちゃんと笑顔に。挽回できた一日。", hint:"機嫌を大きく下げてから、最後に持ち直すと。" },
+    desc:"一度は気まずくなったけど、最後は笑って終われた。", hint:"機嫌を大きく下げてから、最後に持ち直すと。" },
   { id:"natural",  name:"天然・癒しエンド", icon:"🌀", rarity:"special",
-    desc:"ちょっと不思議な発言で推しをクスッとさせた、ゆるくて和む時間。", hint:"うっかり1回だけ謎発言、でも雰囲気は良いまま終えると。" },
+    desc:"ちょっとふしぎなことを言って、推しがくすっと笑った。", hint:"伝わらない言葉を1回だけ送って、それでもBランク以上で終わると。" },
   { id:"fastmaki", name:"早口巻きエンド",   icon:"💨", rarity:"special",
-    desc:"伝えたいことを詰め込みすぎて、最後は早口で時間切れ。気持ちは伝わった…はず！", hint:"長い発言を重ねたまま時間切れになると。" },
+    desc:"長い話を詰めこんで、最後は早口のまま時間切れになった。", hint:"長い話を2回以上して、打ちかけのまま時間切れになると。" },
   { id:"gachiSafe",name:"ガチ恋セーフエンド", icon:"💕", rarity:"special",
-    desc:"グイグイ攻めたけど、ギリギリ可愛く受け止めてもらえた、きわどい結末。", hint:"押せ押せの好意を、機嫌を保ったまま伝えきると。" },
+    desc:"ぐいぐい攻めて、ぎりぎりのところで受け止めてもらえた。", hint:"押しの強いことを言って、それでも機嫌を下げずに終わると。" },
   { id:"manners",  name:"礼儀正しエンド",   icon:"🎀", rarity:"normal",
-    desc:"丁寧で気持ちのいい会話。推しにとっても話しやすい、好印象なファン。", hint:"失礼ゼロで好感度そこそこ、無難に良く終えると。" },
+    desc:"ていねいに話せて、推しも気持ちよく過ごせた。", hint:"失敗なしの、Bランクで終わると。" },
   { id:"loyal",    name:"一途エンド",       icon:"💞", rarity:"special",
-    desc:"「君だけだよ」を伝えきって、推しとの絆がぐっと深まった結末。", hint:"一途な好意（君だけ・ずっと推す等）を伝えると。" },
+    desc:"「君だけだよ」を何度も伝えて、推しに喜んでもらえた。", hint:"「君だけ」や「ずっと推す」を、2回以上伝えると。" },
   { id:"caught",   name:"浮気バレエンド",   icon:"💢", rarity:"special",
-    desc:"他の子の話がバレて、推しをやきもきさせてしまった…練習でよかった。", hint:"他のメンバーの話を露骨にすると。" },
+    desc:"ほかの子の話をして、推しにやきもちを焼かせてしまった。", hint:"ほかの子の名前を出して「かわいい」「大好き」と言い、機嫌を下げたまま終わると。" },
 ];
 const ENDING_MAP = (function(){ const o={}; ENDINGS.forEach(e=>o[e.id]=e); return o; })();
 const BDAY = { yui:[7,7], hinano:[11,8], koharu:[3,3] };
@@ -1051,7 +1151,7 @@ function forgetMemKey(k){ if(k && MEM[k]){ delete MEM[k]; saveMemStore(MEM); } }
 function forgetConversation(mid,name){ forgetMemKey(pkey(mid,name)); }
 function forgetAllMem(){ MEM={}; saveMemStore(MEM); }
 function memList(){ return Object.keys(MEM).map(function(k){ var s=splitPkey(k); return {key:k, mid:s.mid, charName:memCharName(s.mid), profName:(MEM[k]&&MEM[k].name)||s.name||"", when:(MEM[k]&&MEM[k].when)||""}; }); }
-function memPreview(k){ var m=MEM[k]; if(!m||!m.lines||!m.lines.length) return ""; var s=m.lines.map(function(l){ return (l.role==="idol"?"推":"あ")+"："+String(l.text||""); }).join(" ／ "); return s.length>64 ? s.slice(0,64)+"…" : s; }
+function memPreview(k){ var m=MEM[k]; if(!m||!m.lines||!m.lines.length) return ""; var s=m.lines.map(function(l){ return (l.role==="idol"?"推し":"あなた")+"："+String(l.text||""); }).join(" ／ "); return s.length>64 ? s.slice(0,64)+"…" : s; }
 
 // ===== 推し度（信仰レベル）＆名前の記憶（キャラ別の“関係”・端末内）=====
 const REL_KEY="meegri_rel_v1";
@@ -1111,6 +1211,7 @@ function allProfiles(){
 // 浮気バレ：他メンの名前が出たら検知（言い方しだいで強さが変わる）
 function detectJealousy(text){
   if(!state.member || typeof MEMBERS==="undefined") return null;
+  text=text.replace(/[かばず]ゆい/g,"");   // 「目がかゆい」「まばゆい」を、ゆいの名前と間違えない
   for(var i=0;i<MEMBERS.length;i++){
     var o=MEMBERS[i]; if(o.id===state.member.id) continue;
     var given=String(o.name).split(/\s+/).pop(), full=String(o.name).replace(/\s+/g,"");
@@ -1131,7 +1232,8 @@ function updateMemRow(){
   var nick=parseName(((document.getElementById("nickname")||{}).value||"")).name;
   var has = !!(state.member && getMem(state.member.id, nick));
   if(mt) mt.style.display = has ? "flex" : "none";
-  if(!has) state.useMemory=false;
+  var key=has?pkey(state.member.id,nick):"";
+  if(key!==state.memKey){ state.memKey=key; state.useMemory=has; }   // 相手か名前が替わったら、覚えている会話がある時は続きから始める。切った時は、替えるまで切れたまま
   if(mt){ var onv=!!(state.useMemory && has); mt.classList.toggle("on", onv); mt.setAttribute("aria-checked", onv?"true":"false"); }
   updateHomeInfo();
 }
@@ -1226,10 +1328,13 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
    2. 画面ルーター
    ============================================================ */
 function showScreen(name){
+  const backToReport=name==="result" && screenNow==="dex" && dexFrom==="result";
+  if(name==="dex" && screenNow==="result") resultScrollTop=document.getElementById("screen-result").scrollTop;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   const scr=document.getElementById("screen-"+name); scr.classList.add("active");
   if(name==="dex" && screenNow!=="dex"){ dexFrom=screenNow; document.getElementById("dexBack").textContent=screenNow==="result"?"レポへ戻る":"ホームへ"; }
-  if(screenNow!==name) scr.scrollTop=0;
+  if(backToReport) drawMeta();   // 図鑑で付け替えた称号を反映してから、読んでいた位置へ
+  if(screenNow!==name) scr.scrollTop=backToReport?resultScrollTop:0;
   if(name!=="queue") setTint(name==="prep"?"#f8fbfa":"#150a20");   // 順番待ちの色は queueView が決める
   screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
@@ -1437,7 +1542,11 @@ const tts = {
       speechSynthesis.speak(u);
     }catch(e){}
   },
-  stop(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  stop(){ try{ speechSynthesis.cancel(); }catch(e){} },
+  unlock(){   // iPhoneは、押した時に一度話させておかないと、そのあとの声が鳴らない。最初の操作で、無音を1回だけ話させる
+    if(this.ready || !("speechSynthesis" in window)) return; this.ready=true;
+    try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  }
 };
 
 /* ============================================================
@@ -1694,6 +1803,7 @@ const TOPICS=[
   { id:"hot", re:/(暑|あつい)/, emo:"normal", aff:5, say:{ yui:["暑いよね〜！アイス3本目に手が伸びそう。水分とってる？"], hinano:["暑いね。日陰、ちゃんと選んで歩いてね。"], koharu:["とけちゃう〜！こはる、アイスになりたいもん。"] }, sg:["水飲んでるよ","アイス食べたい","{me}も気をつけて"] },
   { id:"rain", re:/(雨|台風)/, emo:"normal", aff:5, say:{ yui:["雨だとちょっとしょんぼりするよね。でも会えたから今日は晴れ！"], hinano:["雨の音、けっこう好きなんだ。濡れなかった？"], koharu:["髪がくるんってなっちゃうの〜。{nick}は濡れなかった？"] }, sg:["大丈夫だったよ","雨、わりと好き","会えて晴れた！"] },
   { id:"nervous", re:/(緊張|ドキドキ|どきどき)/, emo:"happy", aff:5, say:{ yui:["わかる！わたしも最初はガチガチだったよ。せーので深呼吸、すーはー！"], hinano:["ふふ、うちも少し緊張してる。おそろいだね。ゆっくりでいいよ。"], koharu:["こはるもドキドキなの！{nick}に聞こえちゃうかも！"] }, sg:["落ち着いてきた","{me}も緊張するの？","会えてうれしい"] },
+  { id:"next", re:/(次|つぎ|今度|また)(は|って)?、?いつ(?!.*(ライブ|新曲|発売|誕生))|いつ(?!も).{0,3}(会え|あえ)る/, kind:"q", emo:"happy", aff:6, say:{ yui:["次のミーグリ！もう1回並んでくれたら、今日でも会えるよ！"], hinano:["次のミーグリだね。…今日もう1回並んでも、いいんだよ。"], koharu:["次のミーグリなの！もう1回並んでくれたら、すぐ会えるよ？"] }, sg:["また来るね！","楽しみにしてる！","ありがとう！"] },
   { id:"miss", re:/(会いたかった|会えて|楽しみにして|待ってた|会いに来た)/, emo:"shy", aff:7, say:{ yui:["わたしも！昨日の夜からそわそわしてた！","やったー！同じ気持ちだったんだ！"], hinano:["…うちも。来てくれる気がしてたんだ。","ふふ、そう言ってもらえると、がんばって起きた甲斐があるな。"], koharu:["こはるのほうが会いたかったもん！","えへへ、カレンダーに丸つけてたの♡"] }, sg:["今日の衣装、似合ってる","最近どうしてた？","名前を呼んで！"] },
   // --- ほめる ---
   { id:"hair", re:/(髪|ヘア|リボン|ツインテ|前髪|ボブ)/, emo:"shy", aff:9, say:{ yui:["気づいてくれた！？今日は自分で結んだの。リボン、曲がってない？"], hinano:["ありがとう。毎晩ちゃんと手入れしてるんだ。長いほうが好き？"], koharu:["えへへ、くるんってなってるのがポイントなの！短いほうが好き？"] }, sg:["すごく似合ってる！","今の髪が好き","毎日見たいくらい"] },
@@ -1837,13 +1947,15 @@ const EMOS=["normal","happy","shy","surprised","think","sad","annoyed","angry"];
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
 const AI_TEXT_MAX=300;       // 1つの発言をAIへ送る上限。声の入力は長くなるので切る（サーバーの上限 lib/ai.js の MAX.text と同じ）
+// AIが知らない、直前の推しの言葉（第一声・沈黙の時の声かけなど、台本の分）。AIが言った言葉なら HISTORY にあるので、空にする
+function leadLine(){ const l=(state.log||[]).filter(function(x){ return x.who!=="me"; }).pop(), h=HISTORY[HISTORY.length-1]; return l && !(h && h.text.slice(0,140)===l.text) ? l.text.slice(0,AI_TEXT_MAX) : ""; }
 async function aiReply(text, m){
   text=text.slice(0,AI_TEXT_MAX);
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ member:m.id,   // 名前や性格は、サーバー側（lib/ai.js）が番号から引く
-        nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(-8), user:text,
+        nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(-8), lead:leadLine(), user:text,
         memory:(state.useMemory && state.memory)?state.memory:null,
         relation: state.jealousy ? {type:"jealousy", name:state.jealousy.name, intensity:state.jealousy.intensity} : (state.loyalty ? {type:"loyalty"} : null), pass:ownerPass() }) });
     clearTimeout(to);
@@ -1877,7 +1989,7 @@ function phrases(s){
   return out;
 }
 function ph(s){ return '<span class="kp">'+phrases(s).map(esc).join("<wbr>")+"</span>"; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>]/g,function(c){ return c==="&"?"&amp;":c==="<"?"&lt;":"&gt;"; }); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":"&quot;"; }); }
 // 画面に書いてある説明文も、文節で折り返す
 function phraseText(el){ Array.from(el.childNodes).forEach(function(n){ if(n.nodeType===1) phraseText(n); else if(n.nodeType===3 && n.data.trim()){ const t=document.createElement("span"); t.innerHTML=ph(n.data.trim()); n.replaceWith(t.firstChild); } }); }
 // 会話全体をAIに講評・採点させる（A案）。AI会話がなければnull→ルール採点にフォールバック
@@ -1890,7 +2002,7 @@ async function aiEvaluate(){
     clearTimeout(to);
     if(!res.ok) return null;
     var j=await res.json();
-    if(!j || typeof j.score==="undefined" || !j.rank) return null;
+    if(!j || typeof j.score!=="number") return null;   // ランクは点から決める（AIのランクは使わない）
     return j;
   }catch(e){ clearTimeout(to); return null; }
 }
@@ -1947,7 +2059,7 @@ function hideModal(id){
   modalTimer[id]=setTimeout(function(){ e.style.display="none"; e.classList.remove("closing"); }, 170);
 }
 function topModal(){ return Object.keys(MODALS).filter(function(id){ const e=document.getElementById(id); return e.style.display==="flex" && !e.classList.contains("closing"); })[0]||""; }
-let screenNow="home", dexFrom="home";
+let screenNow="home", dexFrom="home", resultScrollTop=0;
 // 端末の「戻る」：アプリを閉じずに、窓→前の画面の順に戻る。通話中は、退出の確認を出す
 const nav={ on:false };
 function syncNav(){ if(!nav.on && (screenNow!=="home" || topModal())){ try{ history.pushState({ meegri:1 }, ""); nav.on=true; }catch(e){} } }
@@ -1961,7 +2073,7 @@ function goBack(){
   if(screenNow==="queue"){ cancelQueue(); return; }
   if(screenNow==="dex" && dexFrom==="result"){ showScreen("result"); return; }
   if(screenNow==="prep" && prepI>0){ prepI--; renderPrep(); return; }
-  if(screenNow!=="home"){ buildHome(); showScreen("home"); }
+  if(screenNow!=="home"){ leaveResult(); buildHome(); showScreen("home"); }
 }
 // ===== 通話の中断：別のアプリへ移ったら時計を止め、戻ったら続きから =====
 function pauseTalk(){
@@ -2149,35 +2261,36 @@ const FAVTXT={ yui:"ダンス・スポーツ・ライブ", hinano:"本・映画�
 const FAVSAY={ yui:"ライブやスポーツ", hinano:"本や映画", koharu:"お菓子や動物" };   // お題は1行に収まる長さにする
 function firstName(m){ return String(m.name).split(/\s+/).pop(); }
 // ===== 推しノート：推しが話したことを人ごとにためて、次の通話の「覚えてる？」で使う =====
-// key は推しの返事にだけ出てくる言い回し（これが出たらノートに書く）、how はそれを聞き出す言葉、ng は「覚えてる？」の外れ
+// key は台本の返事にだけ出てくる言い回し（これが出たらノートに書く）。AIの返事は言い回しが決まらないので、q（あなたの言葉）と got（返事に出た答え。無ければ ok か ans）の両方がそろったら書く。
+// how はそれを聞き出す言葉、ng は「覚えてる？」の外れ
 const NOTES={
   yui:[
-    { id:"color", label:"好きな色", ans:"ピンク", key:"客席がピンク", how:"好きな色は？", ng:["黄色","水色"] },
-    { id:"food", label:"好きな食べ物", ans:"からあげ", key:"からあげ！ライブの前", how:"好きな食べ物は？", ng:["カレー","おすし"] },
-    { id:"bday", label:"誕生日", ans:"7月7日", key:"7月7日", how:"誕生日はいつ？", ng:["6月7日","8月7日"] },
-    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
-    { id:"morning", label:"朝の日課", ans:"走ること", ok:/(走|ランニング|ジョギング)/, key:"朝に走ってる", how:"スポーツが好きなんだ", ng:["ヨガ","お散歩"] },
-    { id:"dance", label:"新曲のむずかしい所", ans:"くるっと回る所", ok:/回/, key:"くるって回る所", how:"ダンスの話がしたい", ng:["ジャンプする所","さいごのポーズ"] },
-    { id:"view", label:"いちばん好きな景色", ans:"ライブの景色", ok:/ライブ/, key:"あの景色がいちばん好き", how:"ライブの話がしたい", ng:["海の景色","山の上の景色"] },
-    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ|席)/, key:"いちばん後ろの席まで", how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
+    { id:"color", label:"好きな色", ans:"ピンク", key:"客席がピンク", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["黄色","水色"] },
+    { id:"food", label:"好きな食べ物", ans:"からあげ", key:"からあげ！ライブの前", q:/(食べ物|食べもの|好物|何食べ)/, got:/(からあげ|唐揚げ|から揚げ)/, how:"好きな食べ物は？", ng:["カレー","おすし"] },
+    { id:"bday", label:"誕生日", ans:"7月7日", key:"7月7日", q:/誕生日/, how:"誕生日はいつ？", ng:["6月7日","8月7日"] },
+    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
+    { id:"morning", label:"朝の日課", ans:"走ること", ok:/(走|ランニング|ジョギング)/, key:"朝に走ってる", q:/(朝|日課|スポーツ|運動)/, how:"スポーツが好きなんだ", ng:["ヨガ","お散歩"] },
+    { id:"dance", label:"新曲のむずかしい所", ans:"くるっと回る所", ok:/回/, key:"くるって回る所", q:/(新曲|ダンス|振り付け|振付)/, got:/(くるっ|回る|まわる)/, how:"ダンスの話がしたい", ng:["ジャンプする所","さいごのポーズ"] },
+    { id:"view", label:"いちばん好きな景色", ans:"ライブの景色", ok:/ライブ/, key:"あの景色がいちばん好き", q:/(ライブ|景色)/, got:/景色/, how:"ライブの話がしたい", ng:["海の景色","山の上の景色"] },
+    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ)/, key:"いちばん後ろの席まで", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
   hinano:[
-    { id:"color", label:"好きな色", ans:"紫", ok:/(紫|むらさき)/, key:"紫かな", how:"好きな色は？", ng:["白","紺色"] },
-    { id:"food", label:"好きな食べ物", ans:"オムライス", key:"オムライスかな", how:"好きな食べ物は？", ng:["ナポリタン","シチュー"] },
-    { id:"bday", label:"誕生日", ans:"11月8日", key:"11月8日", how:"誕生日はいつ？", ng:["10月8日","11月18日"] },
-    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本|読書)/, key:"喫茶店で本を読んで", how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
-    { id:"seat", label:"喫茶店で座る席", ans:"窓のそば", ok:/窓/, key:"窓のそば", how:"カフェの話がしたい", ng:["いちばん奥","カウンター"] },
-    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
-    { id:"sound", label:"本を読む時に聞く音", ans:"雨の音", ok:/雨/, key:"雨の音を聞きながら", how:"本が好きなんだ", ng:["波の音","ピアノの曲"] },
-    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
+    { id:"color", label:"好きな色", ans:"紫", ok:/(紫|むらさき)/, key:"紫かな", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["白","紺色"] },
+    { id:"food", label:"好きな食べ物", ans:"オムライス", key:"オムライスかな", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ナポリタン","シチュー"] },
+    { id:"bday", label:"誕生日", ans:"11月8日", key:"11月8日", q:/誕生日/, how:"誕生日はいつ？", ng:["10月8日","11月18日"] },
+    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本(?!当|気|番|人|日)|読書)/, key:"喫茶店で本を読んで", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
+    { id:"seat", label:"喫茶店で座る席", ans:"窓のそば", ok:/窓/, key:"窓のそば", q:/(カフェ|喫茶|席)/, how:"カフェの話がしたい", ng:["いちばん奥","カウンター"] },
+    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", q:/(カフェ|喫茶|紅茶|飲み物|飲[むんみ])/, how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
+    { id:"sound", label:"本を読む時に聞く音", ans:"雨の音", ok:/雨/, key:"雨の音を聞きながら", q:/(本(?!当|気)|読書|音)/, how:"本が好きなんだ", ng:["波の音","ピアノの曲"] },
+    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
   koharu:[
-    { id:"color", label:"好きな色", ans:"ミント色", ok:/ミント/, key:"ミント色", how:"好きな色は？", ng:["レモン色","さくら色"] },
-    { id:"food", label:"好きな食べ物", ans:"プリン", key:"プリンなの", how:"好きな食べ物は？", ng:["ケーキ","いちご"] },
-    { id:"bday", label:"誕生日", ans:"3月3日", ok:/(3月3日|ひなまつり)/, key:"3月3日", how:"誕生日はいつ？", ng:["3月13日","4月3日"] },
-    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
-    { id:"animal", label:"いちばん好きな動物", ans:"うさぎ", key:"うさぎがいちばん", how:"動物が好きなんだ", ng:["ねこ","ハムスター"] },
-    { id:"plush", label:"お部屋のうさぎのぬいぐるみの数", ans:"5匹", ok:/(5|５|五)/, key:"うさぎの子が5匹", how:"ぬいぐるみが好きなんだ", ng:["3匹","10匹"] },
-    { id:"pudding", label:"一度に食べられるプリンの数", ans:"3個", ok:/(3|３|三)/, key:"プリンなら3個", how:"甘いものが好きなんだ", ng:["2個","6個"] },
-    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン/, key:"プリンのお店", how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
+    { id:"color", label:"好きな色", ans:"ミント色", ok:/ミント/, key:"ミント色", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["レモン色","さくら色"] },
+    { id:"food", label:"好きな食べ物", ans:"プリン", key:"プリンなの", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ケーキ","いちご"] },
+    { id:"bday", label:"誕生日", ans:"3月3日", ok:/(3月3日|ひなまつり)/, key:"3月3日", q:/誕生日/, how:"誕生日はいつ？", ng:["3月13日","4月3日"] },
+    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, got:/お菓子(づくり|作り|をつく|を作)/, how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
+    { id:"animal", label:"いちばん好きな動物", ans:"うさぎ", key:"うさぎがいちばん", q:/動物/, how:"動物が好きなんだ", ng:["ねこ","ハムスター"] },
+    { id:"plush", label:"お部屋のうさぎのぬいぐるみの数", ans:"5匹", ok:/(5|５|五)/, key:"うさぎの子が5匹", q:/ぬいぐるみ/, got:/(5|５|五)(匹|つ|個|こ)/, how:"ぬいぐるみが好きなんだ", ng:["3匹","10匹"] },
+    { id:"pudding", label:"一度に食べられるプリンの数", ans:"3個", ok:/(3|３|三)/, key:"プリンなら3個", q:/(プリン|甘い|スイーツ)/, got:/(3|３|三)(個|こ|つ)/, how:"甘いものが好きなんだ", ng:["2個","6個"] },
+    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン.*(店|屋)/, key:"プリンのお店", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
 };
 const QUIZ={
   yui:{ ask:"ねえねえ、わたしの{x}、覚えてる？", ok:"せいかーい！覚えててくれたの！？うれしすぎる〜！", ng:"ぶっぶー！「{x}」だよ〜。次は当ててね！" },
@@ -2193,8 +2306,8 @@ function knownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return not
 function unknownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return noteOf(mid)[n.id]==null; }); }
 function noteTotal(){ return MEMBERS.reduce(function(a,m){ return a+knownNotes(m.id).length; },0); }
 // 推しの返事に、まだ書いていない話があればノートへ
-function takeNote(text, m){
-  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0; })[0]; if(!n) return null;
+function takeNote(text, m, asked, said){   // asked＝AIの返事の時だけ、その前のあなたの言葉。said＝AIが言った分（後ろに足した「覚えてる？」の問いは、答えとして数えない）
+  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0 || (asked && x.q.test(asked) && (x.got||x.ok||new RegExp(x.ans)).test(said||text)); })[0]; if(!n) return null;
   if((state.newNotes||[]).some(function(x){ return x.id===n.id; })) return null;
   (state.newNotes||(state.newNotes=[])).push(n);
   if(SETTINGS.saveRecords!==false){ (NOTE[m.id]||(NOTE[m.id]={}))[n.id]=0; saveNote(); }
@@ -2255,7 +2368,7 @@ const BU_OPEN={
       koharu:["さいごの部なの…まだ帰りたくないもん！",["今日もおつかれさま！","また会いに来るね","さいごに会えてよかった"],["{nick}もおつかれさまなの！えらいえらい♡", "ぜったいだもん！こはる、指きりするの！", "こはるもなの！{nick}の夢、見ちゃうかも♡"]] }
 };
 // ===== 推し度の段ごとに開くもの（Lv.2から。段が下がることはない）=====
-const LV_GET=[ null, null, "また会えた時のあいさつ、呼ばれ方「くん・ちゃん」", "会った時の手ぶり、呼ばれ方「先輩」", "推しのひみつの話、呼ばれ方「っち」", "別れぎわの特別なあいさつ", "ステージの文字があなたの名前になる" ];
+const LV_GET=[ null, null, "再会のあいさつ、「くん」「ちゃん」呼び", "会った時の手ぶり、「先輩」呼び", "推しのひみつの話、「っち」呼び", "別れぎわの特別なあいさつ", "ステージの文字があなたの名前になる" ];
 const CALLS=[["そのまま","",1],["くん","くん",2],["ちゃん","ちゃん",2],["先輩","先輩",3],["っち","っち",4]];
 const LV_OPEN={
   2:{ yui:["あっ、{nick}だ！また来てくれたの！？顔、もう覚えちゃった！",["覚えててくれたんだ！","また会いに来たよ","今日も元気だね"],["あったりまえじゃん！次は遠くからでも見つけるからね！","やった〜！その「また」がいちばんうれしいの！","{nick}の顔見たら、元気になっちゃった！"]],
@@ -2265,6 +2378,9 @@ const LV_OPEN={
       hinano:["…来た。今日は、{nick}に言おうって決めてたことがあるの。",["なに？聞かせて","うれしいな","ゆっくりでいいよ"],["あのね…会えてうれしい、って。それだけ。","ふふ。その顔が見たくて、言ったの。","…やさしいね。じゃあ、少しだけ、このままで。"]],
       koharu:["{nick}！来てくれるって、しんじてたもん！",["もちろん来るよ","いちばんに来たよ","待たせてごめんね"],["えへへ、やっぱり{nick}は{nick}なの♡","いちばんなの！？こはるのいちばんもあげるもん！","いいの！いま来てくれたから、ゆるしてあげるもん！"]] }
 };
+const MEM_OPEN={ yui:"おかえり！また会いに来てくれたんだね、うれしい〜！", hinano:"おかえり。…また来てくれて、うれしい。", koharu:"おかえりなの！また会えてうれしい！" };
+const CUT_BYE={ yui:"あっ、時間だ…！続きはまた今度ね、絶対だよ！", hinano:"…時間だね。続きは、今度聞かせて。", koharu:"えっ、もう時間なの？続き、ぜったい聞かせてね！" };
+const BYE={ yui:"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！", hinano:"今日はありがとう。次に会えるの、待ってるね。", koharu:"来てくれてありがとう！また会いに来てね？" };
 const LV_BYE={ yui:"もう時間！？やだ〜！{nick}、次もぜったい会いに来てね。わたし、待ってるから！", hinano:"…時間だね。{nick}、今日のこと、寝る前に思い出すね。またね。", koharu:"えー、もうおしまいなの！？{nick}、こはるのこと、忘れちゃだめだよ？" };
 const RX_SECRET=/(ひみつ|秘密|ないしょ|内緒)/;
 const SECRET={
@@ -2278,7 +2394,7 @@ function secretReply(text, m){
   if(!RX_SECRET.test(text) || state.rehearsal) return null;
   if(lvNow()<4) return { text:SECRET_NO[m.id], emotion:"shy", aff:4, mood:2, sg:ASK_SG };
   const t=freshLine(SECRET[m.id]); if(!t) return null;
-  state.secretDone=true; return { text:fill(t,m), emotion:"shy", aff:9, mood:6, sg:["ないしょにするね","教えてくれてありがとう","もっと知りたい"] };
+  const first=!state.secretDone; state.secretDone=true; return { secret:first, text:fill(t,m), emotion:"shy", aff:9, mood:6, sg:["ないしょにするね","教えてくれてありがとう","もっと知りたい"] };
 }
 
 // ===== きょうの目標・来場スタンプ・称号 =====
@@ -2509,7 +2625,7 @@ const PREP_SLIDES=[
   { title:"使い方", h:"はじめての方へ",
     body:'本番はあっという間。当日と同じ流れを一度体験して、慣れておこう。<br><br>※「通話テスト」は途中の<b>スキップ</b>で飛ばせるよ。', btn:"次へ" },
   { title:"通話テスト", h:"安定した通信環境で",
-    body:'回線が不安定だと会話が<b>途中で切れる</b>ことが（<span class="em">払い戻し不可</span>）。WiFiなど安定した環境で参加しよう。', btn:"次へ" },
+    body:'本番では、電波が弱いと通話が<b>途中で切れる</b>ことがあるよ。<span class="em">切れた分の払い戻しはない</span>から、通信が安定した場所で参加しよう。', btn:"次へ" },
   { title:"通話テスト", cmp:[{ic:"○",lb:"安定した通信",cls:"ok"},{ic:"×",lb:"不安定な通信",cls:"ng"}], h:"通信環境を確認",
     body:'ビデオ通話は電波の強い場所で。アンテナが少ない所は避けよう。', btn:"次へ" },
   { title:"通話テスト", cmp:[{ic:"○",lb:"マイク付き",cls:"ok"},{ic:"×",lb:"マイク無し",cls:"ng"}], h:"マイクを確認",
@@ -2626,7 +2742,7 @@ function startTalk(){
   // アイドルの第一声（イベント日＞前回の続き＞通常）
   const ev=state.event && EVENT[state.event], buo=!state.rehearsal && BU_OPEN[state.bu], lvo=!state.rehearsal && (state.lv>=4?LV_OPEN[4]:state.lv>=2?LV_OPEN[2]:null), first=(lvo && Math.random()<.4) ? lvo[m.id] : (buo && Math.random()<.6) ? buo[m.id] : pick(m.open);
   const openLine = ev ? asIch(ev.open, m)
-                  : state.memory ? ((state.callName?callNick()+"、":"")+"おかえり！また会いに来てくれたんだね、うれしい〜！")
+                  : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
                   : fill(first[0], m);
   if(!ev && !state.memory && first[2]) state.buOpen=first;
   idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? null : { sg:first[1], ask:first[2]?"":"open" }));
@@ -2646,7 +2762,8 @@ function tickTimer(){
   const typing = (state.typingUntil||0) > now;
   // フェアタイマー：AI/相手の思考・返答中(busy)と、タイピング中は止める。喋っている間は進む（本番のミーグリ時間）
   // フェアタイマー：AIの“返信思考”中(aiThinking)とタイピング中だけ止める。通信ラグ演出・喋りは時間に含む（本番のミーグリ準拠）
-  if(state.aiThinking || typing){ state.endAt += (now - (state.lastTick||now)); }
+  const asking = state.recording && state.micWait>0 && now-state.micWait<15000;   // マイクの許可を聞かれている間（返事が来ない端末のため、15秒まで）
+  if(state.aiThinking || typing || asking){ state.endAt += (now - (state.lastTick||now)); }
   state.lastTick=now;
   const left = state.endAt - now;
   const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
@@ -2702,7 +2819,7 @@ function spawnConfetti(){
   }
 }
 // スコアのカウントアップ
-// 結果の出し方：点が上がる→ランクのスタンプ→お題→もらった物。画面を押すと最後まで飛ぶ
+// 結果の出し方：点が上がる→ランクのスタンプ→推しの一言→お題→もらった物。画面を押すと最後まで飛ぶ
 const REVEAL={ list:[], timer:null, on:false };
 function revealNext(){
   clearTimeout(REVEAL.timer); const x=REVEAL.list.shift();
@@ -2711,20 +2828,21 @@ function revealNext(){
 }
 function skipReveal(){ if(!REVEAL.on) return; clearTimeout(REVEAL.timer); REVEAL.list.splice(0).forEach(function(x){ x[1](true); }); revealNext(); }
 function startReveal(total, rank, gift){
-  const scr=document.getElementById("screen-result"), num=document.getElementById("totalScore"), rk=document.getElementById("rank"), bl=document.getElementById("bestLine");
+  const scr=document.getElementById("screen-result"), num=document.getElementById("totalScore"), rk=document.getElementById("rank"), bl=document.getElementById("bestLine"), fb=document.getElementById("idolFb");
   const lis=Array.from(document.querySelectorAll("#repoMissions li")), calm=window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-  num.textContent="0"; rk.classList.add("wait"); bl.classList.add("wait"); lis.forEach(function(li){ li.classList.add("wait"); });
+  num.textContent="0"; rk.classList.add("wait"); bl.classList.add("wait"); fb.classList.add("wait"); lis.forEach(function(li){ li.classList.add("wait"); });
   scr.classList.add("revealing"); REVEAL.on=true;
   REVEAL.list=[
     [350, function(){}],
     [1000, function(skip){ if(skip) num.textContent=total; else countUp(num, total, 850); }],
     [560, function(skip){ num.dataset.stop="1"; num.textContent=total; rk.classList.remove("wait"); if(!skip) se("stamp"); }],
-    [420, function(skip){ bl.classList.remove("wait"); if(rank==="S"||rank==="A") spawnConfetti(); if(!skip && rank==="S") se("fanfare"); else if(!skip && rank==="A") se("mission"); }]
+    [420, function(skip){ bl.classList.remove("wait"); if((rank==="S"||rank==="A") && screenNow==="result") spawnConfetti(); if(!skip && rank==="S") se("fanfare"); else if(!skip && rank==="A") se("mission"); }],
+    [520, function(){ fb.classList.remove("wait"); }]
   ].concat(lis.map(function(li){ return [200, function(skip){ li.classList.remove("wait"); if(!skip) se(li.classList.contains("done")?"note":"pip"); }]; }));
   if(gift && gift.length) REVEAL.list.push([350, function(){}], [0, function(){ if(screenNow==="result") openGift(gift); }]);
   if(calm) skipReveal(); else revealNext();
 }
-function openGift(list){
+function openGift(list){ state.giftAt=performance.now();
   document.getElementById("giftList").innerHTML=list.map(function(x,i){ return '<li style="animation-delay:'+(.12+i*.14)+'s">'+x+"</li>"; }).join("");
   showModal("giftModal"); se("win");
 }
@@ -2882,7 +3000,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   const hand=(r && r.hand) || handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
   idolMsg(text);
-  takeNote(text, state.member);
+  takeNote(text, state.member, r && r.asked, r && r.said);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((!state.rehearsal && (BUS[state.bu]||{}).hype)||1)); }
@@ -2905,14 +3023,16 @@ function nextSay(){
   if(own.length>2 && fresh(nx).length) own.splice(2, own.length, fresh(nx)[0]);   // 3つ目の候補は、まだ聞いていないこと
   return own.concat(fresh(nx).slice(0,2), fresh(state.exchanges?SAY.mid:SAY.first), fresh(SAY.mid)).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,3);
 }
+function noTail(t){ return t.replace(/\u2060?([！？])$/,"\u2060$1"); }   // 最後の「！」「？」を、前の字と同じ行に残す
 function renderChips(){
   const cc=document.getElementById("chips"); cc.innerHTML="";
   nextSay().forEach(function(t){
     const b=document.createElement("button"); b.className="chip"+(t.length<=7?" s":""); b.innerHTML=ph(t);
+    if(t.length>7 && !b.querySelector("wbr")) b.textContent=noTail(t);   // 文節の切れ目が無い長い言葉は、「！」だけが次の行に落ちないように折る
     b.onclick=function(){ submitText(t, true); };
     cc.appendChild(b);
   });
-  if(cc.offsetHeight>58) Array.from(cc.children).forEach(function(b){ b.textContent=b.textContent.replace(/([！？])$/,"\u2060$1"); });   // 狭い画面で3行になる時は、文節で折らずに2行に収める
+  if(cc.offsetHeight>58) Array.from(cc.children).forEach(function(b){ b.textContent=noTail(b.textContent); });   // 狭い画面で3行になる時は、文節で折らずに2行に収める
 }
 function updateSendBtn(){
   document.getElementById("sendBtn").disabled = state.busy || !document.getElementById("talkInput").value.trim();
@@ -2989,7 +3109,8 @@ async function respond(text, a, chip){
   const abuse=(a.category==="insult"||a.category==="physical"), qa=abuse?null:answerQuiz(text, m);
   if(qa) r=qa;
   const t0=performance.now();
-  if(!abuse && !qa && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(r.secret && state.aiAllowed) HISTORY.push({role:"user",text:text},{role:"idol",text:r.text});   // 用意した「ひみつ」を話し、AIには話した事だけ伝える
+  if(!abuse && !qa && !r.secret && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.asked=text; r.said=ai.text; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
   if(el<wait) await sleep(wait-el);
   t.remove();
@@ -3077,9 +3198,9 @@ function endTalk(){
   if(stage) stage.appendChild(stamp);
   closeCurtain();
   if(state.exchanges>0){
-    var fare = state.cutoff ? "あっ、時間だ…！続きはまた今度ね、絶対だよ！"
+    var fare = state.cutoff ? CUT_BYE[state.member.id]
              : state.lv>=5 ? fill(LV_BYE[state.member.id], state.member)
-             : ((state.callName?callNick()+"、":"")+"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！");
+             : ((state.callName?callNick()+"、":"")+BYE[state.member.id]);
     idolMsg(fare);
     if(!tts.muted){ try{ tts.speak(fare,"happy"); }catch(e){} }
   }
@@ -3119,28 +3240,30 @@ function decideEnding(total, rank){
   if(s.event==="birthday") return "birthday";
   if(s.event==="xmas") return "xmas";
   if(rank==="S" && clean && s.exchanges>=s.ticket.exp && (s.missions||[]).length && s.missions.every(function(x){ return x.done; })) return "perfect";
-  if(s.mood>=88 && s.affection>=82 && !s.cutoff && rank!=="D" && s.inappropriate===0) return "godtier";
+  const fine = rank==="S"||rank==="A"||rank==="B";   // 良い結末は62点以上の時だけ。点が低い回は、下の「また会おうね」になる
+  if(fine && s.mood>=88 && s.affection>=82 && !s.cutoff) return "godtier";
   if(s.incoherent>=2) return "nazo";
   if(s.oneSidedCount>=2) return "oneway";
   if(s.mood<35) return "salt";
   if(s.cutoff && s.crammed>=2) return "fastmaki";
   if(s.cutoff) return "maki";
   if(s.jealousyStrong && s.mood<62) return "caught";
-  if((s.minMood!=null && s.minMood<42) && s.mood>=62 && s.inappropriate===0) return "recover";
+  if(!fine) return "good";
+  if((s.minMood!=null && s.minMood<42) && s.mood>=62) return "recover";
   if(s.loyaltyHits>=2 && s.mood>=60) return "loyal";
   if(s.maxCombo>=5 && !(s.chipCount*2>s.exchanges)) return "hype";
   if(s.favHits>=2) return "soulfan";
   if(s.jokedRomance && s.boundary>=1 && s.mood>=55) return "gachiSafe";
   if(s.jokedRomance && s.mood>=60) return "boyfriend";
-  if(s.incoherent===1 && s.mood>=60 && s.inappropriate===0 && s.boundary===0) return "natural";
-  if(s.useMemory && s.mood>=55 && (rank==="S"||rank==="A"||rank==="B")) return "okaeri";
+  if(s.incoherent===1 && s.mood>=60 && s.boundary===0) return "natural";
+  if(s.useMemory && s.mood>=55 && !DEX.okaeri) return "okaeri";   // 続きの回が毎回これにならないように、最初の1回だけ
   if(rank==="S"||rank==="A") return "great";
   if(rank==="B" && clean) return "manners";
   return "good";
 }
-function showResult(){
+// ルールの点（ざっくりめ・少し甘め）。AIの採点が使えない時は、これがそのまま点になる
+function ruleScore(){
   const t=state.ticket;
-  // ===== 採点（ざっくりめ・少し甘め）=====
   const fillerPen=Math.min(state.fillerCount*5,18);
   const crammPen = state.crammed>0?8:0;
   const cutoffPen = state.cutoff?9:0;
@@ -3154,132 +3277,155 @@ function showResult(){
   const oneSidedPen = Math.min(state.oneSidedCount*6,14);
   const moodPen = state.mood<45?12:(state.mood<60?5:0);
   const bonus = (state.exchanges>=t.exp && state.mood>=66 && state.silenceFills===0)?4:0;
-  let total = Math.round(state.affection - 5 - fillerPen - crammPen - cutoffPen - silencePen - inapPen - boundaryPen - contraPen - repeatPen - incoherentPen - silenceFillPen - oneSidedPen - moodPen + bonus);
-  total=capOwn(Math.max(0,Math.min(100,total)));
-  let rank = rankOf(total);
-
-  checkMissions(true);
-  const rk=document.getElementById("rank"); rk.textContent=rank; rk.className="rank wait "+rank;
-  document.getElementById("totalScore").textContent="0";
-  const gift=[];
-  // 自己ベスト（メンバー別・ローカル保存）
+  const total = Math.round(state.affection - 5 - fillerPen - crammPen - cutoffPen - silencePen - inapPen - boundaryPen - contraPen - repeatPen - incoherentPen - silenceFillPen - oneSidedPen - moodPen + bonus);
+  return capOwn(Math.max(0,Math.min(100,total)));
+}
+// 点・ランク・結末・自己ベスト・推し度・目標・もらった物を、同じ点から1回で決めて保存する。
+// ev＝AIの採点（使えない時は null でルールの点）。1回の通話で2度呼ばれても、最初に決めた物を返す
+function decideResult(ev){
+  if(state.result) return state.result;
   const save = SETTINGS.saveRecords!==false;   // 「記録を残す」設定（OFF＝練習モード・保存しない）
-  const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest);
-  if(isNewBest && save){ BEST[mid]={score:total, rank:rank}; saveBest(BEST); }
-  const bl=document.getElementById("bestLine");
-  if(bl) bl.innerHTML = !save ? '<div class="bestline">この回は記録していません（練習モード）</div>'
-    : bestHtml(isNewBest, prevBest);
-  // エンディング判定＋図鑑記録（保存ONのときだけ図鑑に追加）
-  const eid=decideEnding(total, rank), ed=ENDING_MAP[eid]; state.lastEnding=eid;
-  const wasNew = save && !DEX[eid];
+  const rule=ruleScore(), ai=ev?capOwn(clampNum(ev.score,0,100)):rule;
+  const total=state.inappropriate>0?Math.min(ai,rule):ai, rank=rankOf(total), eid=decideEnding(total, rank), ed=ENDING_MAP[eid];
+  const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest), wasNew=save && !DEX[eid], gift=[];
+  let oshi="", day="";
+  state.lastEnding=eid; state.repoScore=total;
   if(save){
+    if(isNewBest){ BEST[mid]={score:total, rank:rank}; saveBest(BEST); }
     DEX[eid]=(DEX[eid]||0)+1; saveDex(DEX); (PLAY.ends||(PLAY.ends={}))[eid]=mid;
     var cn = (state.callName!=null)?state.callName:parseName(state.nickname).name;
     var prevTier=oshidoTier(getRel(mid, cn).oshido);
     var oshiGain = Math.round(state.affection/14) + (rank==="S"?4:rank==="A"?2:rank==="B"?1:0) + Math.min(4,(state.loyaltyHits||0)*2) - (state.jealousyStrong?4:0) - (state.inappropriate>0?5:0) + 2*(state.missions||[]).filter(function(x){ return x.done; }).length;
     relAddSession(mid, cn, oshiGain);
-    var nt=oshidoTier(getRel(mid, cn).oshido), ol=document.getElementById("oshiLine");
-    if(ol) ol.innerHTML=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span></p>'+LV_GET.slice(prevTier.lv+1, nt.lv+1).map(function(x){ return "<p>"+ph("開いたもの："+x)+"</p>"; }).join(""):"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("次のLv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
+    var nt=oshidoTier(getRel(mid, cn).oshido);
+    oshi=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?'<span class="nw">になった</span></p>':"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("Lv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
     if(nt.lv>prevTier.lv) gift.push(hearts(nt.hearts)+"<b>"+ph("推し度がLv."+nt.lv+"「"+nt.title+"」になった")+"</b><span>"+ph(LV_GET.slice(prevTier.lv+1, nt.lv+1).join("、"))+"</span>");
     const pr=recordPlay(total);
     if(wasNew) gift.unshift(endFace(eid, state.member)+"<b><span class=\"nw\">新しい結末</span><wbr><span class=\"nw\">「"+ed.name+"」</span></b><span>図鑑 "+dexCount()+"/"+ENDINGS.length+"</span>");
     if(pr.titles.length) gift.push("<b>"+pr.titles.map(function(x,i){ return '<span class="nw">'+(i?"":"称号")+"「"+x.name+"」</span>"; }).join("<wbr>")+'<wbr><span class="nw">をもらった</span></b><span>'+ph(pr.titles.length>1?pr.titles.length+"個。図鑑で、参加券に付ける物を選べます":pr.titles[0].how)+"</span>");
     if(pr.gold) gift.push("<b>"+ph("きょうの目標がぜんぶそろった")+"</b><span>"+ph("来場スタンプが金のふちになりました")+"</span>");
     else if(pr.stamp) gift.push("<b>"+ph("来場スタンプを押した")+"</b><span>"+PLAY.days.length+"日め</span>");
-    document.getElementById("dayLine").innerHTML=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+x.how+"</span></p>"; }).join("")):"")
+    day=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+ph(x.how)+"</span></p>"; }).join("")):"")
       +growRow("目標", '<ul class="goals">'+pr.goals.map(function(g){ return goalHtml(g); }).join("")+"</ul>")
       +(pr.stamp?growRow("スタンプ", "<p>"+PLAY.days.length+"個め"+(pr.gold?"。目標がそろって、金のふちになった":"")+"</p>"):pr.gold?growRow("スタンプ", "<p>目標がそろって、金のふちになった</p>"):"");
-  } else { var olx=document.getElementById("oshiLine"); if(olx) olx.innerHTML=''; document.getElementById("dayLine").innerHTML=''; }
-  const nl=document.getElementById("noteLine"), nn=state.newNotes||[];
-  nl.innerHTML=(nn.length?growRow("ノート", nn.map(function(n){ return "<p>"+n.label+"：<b>"+n.ans+"</b></p>"; }).join("")):"")
-    +(state.quizDone?growRow("覚えてる？", "<p>"+ph(state.quizOk?"正解した":"次の通話で、また聞かれます")+"</p>"):"");
-  const ec=document.getElementById("endingCard");
-  if(ec) ec.innerHTML='<div class="endico">'+endFace(eid, state.member)+'</div><div class="endname">'+ed.name+(wasNew?' <span class="newtag">NEW!</span>':'')+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+rarityLabel(ed.rarity)+'　'+dexCount()+'/'+ENDINGS.length+'</span><button class="textbtn" type="button">図鑑を見る</button></div>';
-
-  let fb = {
-    S:"今日はほんとに楽しかった…！会話も自然で、ちゃんと気持ち伝わったよ。また絶対会いに来てね！♡",
-    A:"すごく良かった！緊張しながらもちゃんと話せてたね。次はもっとおしゃべりしよ？",
-    B:"来てくれてうれしかったよ！あと少し落ち着いて話せたら、もっと盛り上がれそう！",
-    C:"短い時間だったね…！次は伝えたいこと1つに絞ってみよ？待ってるからね。",
-    D:"あれ、緊張しちゃったかな？大丈夫、また練習しよ！次はきっと話せるよ。",
-  }[rank];
-  if(state.inappropriate>0) fb="ちょっとびっくりする場面もあったかな…。優しい言葉だと、もっと仲良くなれるよ？";
-  else if(state.boundary>0) fb="グイグイ来てくれて照れたけど…一線は守ってくれると、もっと安心して話せるな♡";
-  else if(state.exchanges===0) fb="緊張しちゃったね…！大丈夫、何度でも練習できるよ。次は一言だけでも話してみよ？";
-  else if(state.silenceFills>=2) fb="言葉に詰まっちゃったかな？焦らなくて平気。短い一言でもわたしはうれしいよ♡";
-  else if(state.oneSidedCount>0) fb="いっぱいお話してくれてうれしい！次はわたしの話も聞いてくれると、もっと楽しいな♡";
-  else if(state.mood<40) fb="うーん…今日はちょっと困っちゃう場面もあったかも。でも来てくれてありがとう、また話そ？";
-  const say=function(t){ document.getElementById("idolFb").innerHTML="<small>"+esc(state.member.name)+"より</small>"+ph(t); };
-  say(asIch(fb, state.member));
-
-  const items=[];
-  items.push(evalItem(state.exchanges>=t.exp && state.silenceFills===0, state.exchanges>0,
-    "会話の成立", state.exchanges+"往復"+(state.silenceFills?("・沈黙"+state.silenceFills+"回"):"")+"（目安"+t.exp+"往復）",
-    state.silenceFills? "無言が続くとアイドルが気をつかう。短くてもいいから一言返そう。" : "1トピックを深掘りすると満足度が上がる。話題の詰め込みは禁物。"));
-  const own=state.exchanges-state.chipCount;
-  items.push(evalItem(own>0 && own*2>=state.exchanges, own>0,
-    "自分の言葉", state.exchanges+"回中"+own+"回",
-    "候補のボタンは点が半分で、ボタンだけの通話は75点まで。聞かれたことに自分の言葉で答えると大きく上がる。"));
-  items.push(evalItem(state.fillerCount===0, state.fillerCount<=1,
-    "噛み・つまり", state.fillerCount+"回（えーと/あの 等）",
-    "最初の一言を“即答できる依頼形”にすると噛みにくい（例：あだ名つけて！）。"));
-  items.push(evalItem(state.affection>=70, state.affection>=55,
-    "好感度", Math.round(state.affection)+" / 100",
-    "容姿やお祝いをひと言添えると一気に上がる。"));
-  items.push(evalItem(!state.cutoff, !state.cutoff,
-    "時間配分（巻き対策）", state.cutoff?"時間切れ（巻き）あり":"うまく収まった",
-    "本番はラグで実質さらに短い。長文より短い一言を畳みかける。"));
-  items.push(evalItem(state.crammed===0, state.crammed<=1,
-    "詰め込みすぎ", state.crammed>0?"長い発言あり":"簡潔でOK",
-    "1発言は短く。「聞こえる？」の確認に秒を使わないのもコツ。"));
-  const manaNg = state.inappropriate>0;
-  const manaWarn = state.boundary>0 || state.contradictions>0 || state.repeats>0 || state.incoherent>0 || state.oneSidedCount>0;
-  const manaVal = ((state.inappropriate?("不適切"+state.inappropriate+" "):"")+(state.boundary?("踏み込み"+state.boundary+" "):"")+(state.contradictions?("矛盾"+state.contradictions+" "):"")+(state.oneSidedCount?("一方的"+state.oneSidedCount+" "):"")+(state.incoherent?("意味不明"+state.incoherent+" "):"")+(state.repeats?("繰り返し"+state.repeats):"")).trim() || "問題なし";
-  items.push(evalItem(!manaNg && !manaWarn, !manaNg && state.boundary<=1,
-    "空気・マナー（機嫌 "+Math.round(state.mood)+"）", manaVal,
-    "暴言や物理接触は厳禁。会話はキャッチボール。長文の一方通行や辻褄の合わない発言は控えめに。"));
-  document.getElementById("items").innerHTML=items.join("");
-
-  state.repoScore=total;
-  renderRepo(rank);
-  const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
-  showScreen("result");
-  state.rememberOn=false; syncRememberToggle();
-  var av=document.getElementById("aiVerdict"); if(av) av.innerHTML="";
-  if(HISTORY.length>=2){
-    // A案：AI会話があれば、会話全体をAIが講評・採点（失敗時はルール採点にフォールバック）
-    document.getElementById("totalScore").textContent="…";
-    if(av) av.innerHTML='<div class="ailoading">AIが会話を講評しています…</div>';
-    aiEvaluate().then(function(ev){
-      if(!ev){ if(av) av.innerHTML=""; startReveal(total, rank, gift); return; }
-      var raw=clampNum(ev.score,0,100), asc=capOwn(raw);
-      var ar=asc<raw ? rankOf(asc) : ((["S","A","B","C","D"].indexOf(ev.rank)>=0)?ev.rank:rank);
-      state.repoScore=asc;
-      var rk2=document.getElementById("rank"); rk2.textContent=ar; rk2.className="rank wait "+ar;
-      if(ev.comment) say(ev.comment);
-      if(av) av.innerHTML='<div class="aiv"><b>AIの講評</b><p>よかった所：'+ph(ev.good)+'</p><p>次に試すこと：'+ph(ev.advice)+'</p></div>';
-      if(save){ var wasNew=beatsBest(asc, prevBest);
-        if(wasNew) BEST[mid]={score:asc,rank:ar}; else if(prevBest) BEST[mid]=prevBest; else delete BEST[mid];
-        saveBest(BEST);
-        var bl2=document.getElementById("bestLine"); if(bl2) bl2.innerHTML=bestHtml(wasNew, prevBest); }
-      startReveal(asc, ar, gift);
-    });
-  } else {
-    startReveal(total, rank, gift);
+    // 採点待ちの間に日付が変わっても、記録した時の目標と達成数を並べる。
+    const got=[pr.titles.length && "称号", (pr.stamp || pr.gold) && "スタンプ"].filter(Boolean).join("・");
+    day='<details class="daymore"><summary>きょうの目標 '+pr.goals.filter(goalDone).length+"/"+pr.goals.length+(got?"<span>"+got+"</span>":"")+"</summary>"+day+"</details>";
   }
+  return state.result={ ev:ev, save:save, total:total, rank:rank, eid:eid, wasNew:wasNew, prevBest:prevBest, isNewBest:isNewBest, gift:gift, oshi:oshi, day:day };
+}
+// AIの採点を待つ間に画面を離れる時は、ルールの点で決めて記録だけ残す
+function leaveResult(){ if(state.judging){ state.judging=null; decideResult(null); } }
+function showResult(){
+  checkMissions(true);
+  state.result=null; renderRepo();
+  const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
+  state.rememberOn=false; state.prevMem=null; syncRememberToggle();
+  document.querySelector(".repo-detail").open=false;   // 前の回で開いた採点を、次の回へ持ちこさない
+  showScreen("result");
+  if(HISTORY.length<2){ drawResult(decideResult(null)); return; }
+  // AIと話した回は、会話全体の採点を待ってから決める。待つ間は、点や結末を出さない
+  const mine=state.judging={};
+  scr.classList.add("judging"); document.getElementById("totalScore").textContent="…";
+  document.getElementById("bestLine").innerHTML='<div class="ailoading">'+ph("AIが会話を講評しています…")+"</div>";   // 点のすぐ下。スクロールしなくても、待っている理由が分かる
+  aiEvaluate().then(function(ev){ if(state.judging!==mine) return; state.judging=null; const r=decideResult(ev); if(!r.ev) r.ev=ev;   /* 待つ間に裏へ回って先に記録した回も、講評の文は出す */ drawResult(r); });
+}
+// 結果の一言（AIの一言が無い時）。3人の話し方で、点と起きた事に合わせる
+const RESULT_SAY={
+  yui:{ S:"今日めっちゃ楽しかった！まだ話し足りないから、またすぐ来てよね！", A:"いっぱい笑っちゃった！次はもっと長く話そ、約束だよ！", B:"来てくれてありがとう！今度は最近ハマってることも教えてよ！",
+    C:"えっ、もう終わり！？やっとエンジンかかってきたのに〜！", D:"緊張してた？わたしも噛みそうだったから、おあいこ！",
+    rude:"さっきのは、わたしイヤだったな。ああいうのは、もうナシね！", push:"ごめん、それはできないんだ！ダンスの話なら、いくらでもするよ！",
+    quiet:"声、聞きたかったな〜！次は「やっほー」だけでもいいから話して！", gaps:"途中、しーんとしたね！そういう時は、わたしがしゃべるよ！",
+    oneway:"たくさん話してくれたね！次はわたしの話も聞いてよ〜！", moody:"今日は、かみ合わなかったね〜！でも、こりずにまた来て！", jealous:"ほかの子の話、ちょっとやいちゃった！次はわたしのことも聞いてね？" },
+  hinano:{ S:"…もう終わり？時計、二回見ちゃった。また来てね。", A:"うち、今日はよくしゃべったと思う。…めずらしいんだよ。", B:"来てくれてありがとう。次は、もう少しゆっくり話したいな。",
+    C:"あっという間だったね。…まだ聞きたいこと、あったのに。", D:"うまく言えなかったこと、次に聞かせて。待ってるから。",
+    rude:"さっきの言葉は、悲しかった。冗談でも、うちは笑えないから。", push:"それは、できないんだ。…ごめんね。ほかの話なら、聞かせて。",
+    quiet:"静かだったね。静かなのは好きだけど、声も聞きたかったな。", gaps:"黙ってる時間も、嫌いじゃないよ。…急がなくていいから。",
+    oneway:"ふふ、よくしゃべるね。…うちにも、少しだけ時間をくれる？", moody:"今日は、少しうまく笑えなかった。…また、話しに来て。", jealous:"ほかの子の話、少しだけさみしかった。次は、うちの話もしよう？" },
+  koharu:{ S:"すっごく楽しかったの！帰っちゃやだ…また来てくれるよね？♡", A:"楽しかったの！次はね、こはるの名前、3回呼んでほしいな♡", B:"来てくれてうれしいの！今度は、好きなお菓子を教えてね！",
+    C:"もうおわりなの？こはる、まだお話したかったもん！", D:"きんちょうしちゃった？こはるは会えてうれしかったよ。",
+    rude:"…さっきの、かなしかった。もう言わないで。", push:"それは、だめなの！こはる、プリンの話がしたいもん！",
+    quiet:"こはるの声、きこえてた？次はお返事してほしいな。", gaps:"だまってる時、なに考えてたの？こはるに教えて？",
+    oneway:"いっぱいしゃべったね！次はこはるの番もちょうだい？", moody:"…こはる、今日はさみしかった。", jealous:"ほかの子の話、やきもちなの！次はこはるだけ見てほしいもん！" }
+};
+function sayKey(rank){
+  if(state.inappropriate>0) return "rude";
+  if(state.boundary>0) return "push";
+  if(state.exchanges===0) return "quiet";
+  if(state.silenceFills>=2) return "gaps";
+  if(state.oneSidedCount>0) return "oneway";
+  if(state.jealousyStrong && state.mood<62) return "jealous";
+  return state.mood<40 ? "moody" : rank;
+}
+// 採点の項目。g は 2＝◎、1＝○、0＝△。「次に試すこと」に選ぶ順に並べる
+function scoreItems(){
+  const s=state, exp=s.ticket.exp, own=s.exchanges-s.chipCount, item=function(good, ok, title, value, tip){ return { g:good?2:ok?1:0, title:title, value:value, tip:tip }; };
+  const slips=[[s.inappropriate,"きつい言葉"],[s.boundary,"踏み込みすぎ"],[s.oneSidedCount,"話しっぱなし"],[s.repeats,"くり返し"],[s.contradictions,"食いちがい"],[s.incoherent,"伝わらない言葉"],[s.jealousyStrong?1:0,"ほかの子の話"]].filter(function(x){ return x[0]>0; });
+  const all=[
+    item(!slips.length, !s.inappropriate && s.boundary<=1, "マナー", "機嫌"+Math.round(s.mood)+slips.map(function(x){ return "、"+x[1]+x[0]+"回"; }).join(""),
+      s.inappropriate ? "きつい言葉と体に触る話をやめるだけで、点は大きく上がります。"
+      : s.boundary ? "答えにくそうな質問は1回でやめて、好きな物の話に替えてみてください。"
+      : s.oneSidedCount ? "長く話したあとは、「どう思う？」と1回聞いてみてください。"
+      : s.repeats ? "一度言ったことを、もう一度言っていました。2回目は、別の話をしてみてください。"
+      : s.contradictions ? "前に言ったことと逆の話が出ていました。どちらかにそろえてください。"
+      : s.incoherent ? "日本語になっていない発言がありました。短くてもいいので、日本語で返してみてください。"
+      : "ほかの推しの名前は出さず、目の前の推しのことを聞いてみてください。"),
+    item(s.exchanges>=exp && !s.silenceFills, s.exchanges>0, "やりとり", s.exchanges+"往復"+(s.silenceFills?"、沈黙"+s.silenceFills+"回":"")+"、目安は"+exp+"往復",
+      !s.exchanges ? "言葉が出ない時は、下に出る候補を押すだけでも返事になります。"
+      : s.silenceFills ? "返事に迷ったら、「うん」や「楽しみ！」だけでも大丈夫です。"
+      : "相手が答えたら、話題を変える前に「なんで？」ともう1つ聞いてみてください。"),
+    item(!s.crammed, s.crammed<=1, "話の長さ", s.crammed?"長い発言が"+s.crammed+"回":"ちょうどいい", "1回に話すことを1つにすると、相手が返しやすくなります。"),
+    item(!s.cutoff, false, "時間配分", s.cutoff?"話の途中で時間切れ":"時間内に終われた", (s.rehearsal?"「まもなくお時間です」が出たら":"残り5秒になったら")+"、話の途中でも「またね」に切り替えてください。"),
+    item(own>0 && own*2>=s.exchanges, own>0, "自分の言葉", s.exchanges+"回中"+own+"回", own ? "候補のボタンは点が半分です。次は、半分より多く自分の言葉で返してみてください。" : "ボタンだけだと75点までです。1回でも自分の言葉で返してみてください。"),
+    item(s.affection>=70, s.affection>=55, "好感度", Math.round(s.affection)+"／100", "衣装や髪型をほめるか、推しの好きな話をすると上がります。"),
+    item(!s.fillerCount, s.fillerCount<=1, "言いよどみ", s.fillerCount+"回", "最初のひと言を先に決めておくと、「えーと」が減ります。")
+  ];
+  return s.exchanges ? all : all.slice(0,2);   // ひと言も話さなかった回は、話の長さや言いよどみを数えない
+}
+// 次に試すこと：AIの助言が無い時は、いちばん直したい項目の助言を1つだけ出す
+function tipHtml(ai, items){
+  const worst=items.filter(function(x){ return x.g===0; })[0] || items.filter(function(x){ return x.g===1; })[0], byAi=!!(ai && ai.advice), tip=byAi?ai.advice:(worst?worst.tip:""), good=ai && ai.good;
+  if(!tip && !good) return "";
+  return '<div class="tipcard">'+(tip?"<h2>次に試すこと"+(byAi?"<small>AIの講評</small>":"")+"</h2><p>"+ph(tip)+"</p>":"")+(good?"<p>"+ph("よかった所："+good)+"</p>":"")+"</div>";
+}
+// 決まった結果を画面に出す
+function drawResult(r){
+  const t=state.ticket, rank=r.rank, ev=r.ev, ed=ENDING_MAP[r.eid], rk=document.getElementById("rank");
+  const scr=document.getElementById("screen-result"); scr.classList.remove("judging"); scr.scrollTop=0;   // 待つ間に話したことを読んでいても、点から見せる
+  rk.textContent=rank; rk.className="rank wait "+rank;
+  const key=sayKey(rank), face={rude:"sad", push:"think", quiet:"think", oneway:"think", moody:"sad", jealous:"think"}[key] || (rank==="D"?"sad":rank==="C"?"normal":"happy");
+  document.getElementById("repoAv").innerHTML=renderFace(face, state.member);
+  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">設定で記録をオフ中</div>';
+  document.getElementById("oshiLine").innerHTML=r.oshi;
+  drawMeta();   // この回でもらった称号も入れる
+  document.getElementById("dayLine").innerHTML=r.day;
+  const nl=document.getElementById("noteLine"), nn=state.newNotes||[];
+  nl.innerHTML=(r.save && nn.length?'<div class="heard"><h2>'+esc(firstName(state.member))+"から<br>聞けたこと</h2><div>"+nn.map(function(n){ return "<p>"+esc(n.label)+"：<b>"+esc(n.ans)+"</b></p>"; }).join("")+"</div></div>":"")
+    +(state.quizDone?growRow("覚えてる？", "<p>"+ph(state.quizOk?"正解した":"次の通話で、また聞かれます")+"</p>"):"");
+  const endingInfo=rarityLabel(ed.rarity)+(r.wasNew?"<b>初発見</b>":"");
+  document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ph(ed.name)+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+endingInfo+'</span><button class="textbtn" type="button">図鑑を見る<small>'+dexCount()+'/'+ENDINGS.length+'</small></button></div>';
+
+  const items=scoreItems(), ai=state.inappropriate?null:ev;   // 暴言の回は、AIの褒め言葉や助言を出さない
+  document.getElementById("idolFb").innerHTML=ph(ai && ai.comment || RESULT_SAY[state.member.id][key]);
+  document.getElementById("nextTip").innerHTML=tipHtml(ai, items);
+  document.getElementById("items").innerHTML=items.map(evalItem).join("");
+  startReveal(r.total, rank, r.gift);
 }
 // ミーグリレポ：誰と何を話したかを1枚にまとめる
-function repoMeta(){
+function repoMeta(short){   // 画面は見出しと1行に収めるので月日だけ。保存する画像には年も入れる
   const t=state.ticket;
-  return new Date().toLocaleDateString("ja-JP")+"　"+(state.bu||1)+"部 "+t.label+(state.rehearsal?"・リハーサル":"")+(titleName()?"　"+titleName():"");
+  return new Date().toLocaleDateString("ja-JP", short?{month:"numeric",day:"numeric"}:undefined)+"　"+(state.bu||1)+"部 "+t.label+(state.rehearsal?"・リハーサル":"")+(titleName()?"　"+titleName():"");
 }
-function renderRepo(rank){
+function drawMeta(){ document.getElementById("repoMeta").innerHTML=repoMeta(true).split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join(""); }
+function renderRepo(){
   const m=state.member;
   document.getElementById("repo").style.setProperty("--mc", m.color);
-  document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), m);
+  document.getElementById("repoAv").innerHTML=renderFace("happy", m);   // 点が決まったら drawResult が替える
   document.getElementById("repoName").textContent=m.name;
-  document.getElementById("repoMeta").innerHTML=repoMeta().split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join("　");
-  document.getElementById("repoMissions").innerHTML=(state.missions||[]).map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
+  drawMeta();
+  const missions=state.missions||[];
+  document.getElementById("missionCount").textContent=missions.filter(function(x){ return x.done; }).length+"/"+missions.length;
+  document.getElementById("repoMissions").innerHTML=missions.map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
   const row=function(l){ return '<p class="'+l.who+'"><b>'+(l.who==="me"?"あなた":esc(firstName(m)))+'</b><span>'+ph(l.text)+'</span></p>'; };
   const log=state.log||[], head=log.slice(0,4), rest=log.slice(4);
   document.getElementById("repoLog").innerHTML=head.map(row).join("")+(rest.length?'<details><summary>続きを見る（あと'+rest.length+'件）</summary>'+rest.map(row).join("")+'</details>':"");
@@ -3310,9 +3456,9 @@ function saveRepoImage(){
     g.fillStyle="#fff6ea"; box(40,40,W-80,H-80,40); g.fill();
     g.fillStyle="#a01350"; g.font="800 44px "+F; g.textBaseline="alphabetic"; g.fillText("ミーグリレポ", 90, 130);
     g.fillStyle="#fff"; box(90,170,250,300,28); g.fill(); g.globalAlpha=.3; g.fillStyle=m.color; g.fill(); g.globalAlpha=1;
-    if(img) g.drawImage(img, 95, 176, 240, 300);
+    if(img){ g.save(); g.clip(); g.drawImage(img, 95, 176, 240, 300); g.restore(); }   // すぐ上で描いた写真の枠で切る
     g.fillStyle="#3a2b33"; g.font="800 56px "+F; g.fillText(m.name, 380, 250);
-    g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305);
+    g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305, 640);
     g.fillStyle="#a01350"; g.font="900 130px "+F; g.fillText(document.getElementById("rank").textContent, 380, 450);
     g.fillStyle="#3a2b33"; g.font="800 48px "+F; g.fillText(state.repoScore+" / 100点", 520, 440);
     let y=540;
@@ -3327,7 +3473,7 @@ function saveRepoImage(){
       if(!blob){ toast("画像を作れませんでした"); return; }
       const name="meegri-repo.png";
       const file=(typeof File==="function") ? new File([blob], name, {type:"image/png"}) : null;
-      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(){}); return; }
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(e){ if(!e || e.name!=="AbortError") toast("画像を保存できませんでした。もう一度押してください"); }); return; }
       const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
       toast("レポの画像を保存しました");
@@ -3341,12 +3487,13 @@ function saveRepoImage(){
 // 自己ベスト：一言も話していない回と0点は数えない
 function beatsBest(score, prev){ return state.exchanges>0 && score>0 && (!prev || score>prev.score); }
 function bestHtml(isNew, prev){
+  if(isNew && !prev) return '<div class="bestline">はじめての記録</div>';
   if(isNew) return '<span class="newbest">自己ベスト更新！</span>';
-  return '<div class="bestline">自己ベスト：'+(prev?prev.rank+'・'+prev.score+'点':'まだありません')+'</div>';
+  return '<div class="bestline">自己ベスト：'+(prev?prev.rank+'・'+prev.score+'点':'なし')+'</div>';
 }
-function evalItem(good, ok, title, value, tip){
-  const mk = good?'<span class="mk ok">◎</span>':(ok?'<span class="mk warn">○</span>':'<span class="mk bad">△</span>');
-  return '<div class="item">'+mk+'<div class="tx"><b>'+title+'</b>（'+value+'）<p>'+ph(tip)+'</p></div></div>';
+function evalItem(x){
+  const mk=x.g===2?'<span class="mk ok">◎</span>':x.g===1?'<span class="mk warn">○</span>':'<span class="mk bad">△</span>';
+  return '<div class="item">'+mk+'<div class="tx"><b>'+x.title+"</b>　"+ph(x.value)+(x.g===2?"":"<p>"+ph(x.tip)+"</p>")+"</div></div>";
 }
 
 // ===== 図鑑・設定・シェア =====
@@ -3448,9 +3595,9 @@ function openSettings(){
 function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"ミーグリって？", b:"推しのアイドルと1対1で話せる、短い特別な時間。このアプリで、短い持ち時間で話す練習ができるよ！"},
+  {t:"ミーグリって？", b:"アイドルと1対1でビデオ通話するイベントだよ。このアプリでは券1枚で約10秒。短い時間で話す練習ができるよ。"},
   {t:"話しかけよう", b:"持ち時間内に、「押して話す」か、文字で話しかけよう。言葉が出ない時は、下の候補を押してもOK。自分の言葉で話すほど点が伸びるよ。"},
-  {t:"機嫌に気をつけて", b:"褒めたり、推しの好きな話題を当てると好感度と機嫌が上がるよ。同じ話の繰り返し・失礼・一方的・無言は機嫌が下がるよ。"},
+  {t:"機嫌に気をつけて", b:"衣装をほめたり、推しの好きな話をしたりすると、機嫌と好感度が上がるよ。ひとりで話し続けたり、ずっと黙ったりすると機嫌が下がるよ。同じ話のくり返しや失礼な言葉にも気をつけてね。"},
   {t:"推しノートを使おう", b:"推しが話してくれたことは、推しノートにたまるよ。次の通話で「覚えてる？」と聞かれたら、答えて喜んでもらおう！"},
   {t:"いろいろ集めよう", b:"終わり方ごとの結末、来場スタンプ、称号を集められるよ。ホームの「目標」は、毎日3つずつ変わるよ。"},
 ];
@@ -3540,7 +3687,7 @@ function camLoop(){
 }
 function toggleCamera(){
   if(cam.on){ stopCamera(); return; }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("この環境ではカメラが使えません（https/localhostで）"); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("カメラを使えません。SafariかChromeでサイトを開いてみてください"); return; }
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:720}, height:{ideal:960}}, audio:false}).then(function(stream){
     // 許可の返事が通話の後に届いたら（または二重に届いたら）、すぐ止める
     if(!state.running || cam.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
@@ -3548,7 +3695,7 @@ function toggleCamera(){
     var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=stream; cam.video=v;
     v.play().catch(function(){});
     document.getElementById("camPip").style.display="block";
-    if(!cam.gl){ if(!setupCamGL()){ toast("カメラ加工の初期化に失敗しました"); } }
+    if(!cam.gl){ if(!setupCamGL()){ toast("カメラの映像を加工できませんでした"); } }
     cam.on=true; document.getElementById("camBtn").textContent="自分のカメラを止める";
     cancelAnimationFrame(cam.raf); camLoop();
     toast("カメラを映しています（端末の中だけ。録画・送信なし）");
@@ -3606,8 +3753,9 @@ function toggleMic(){
     recog=new SR(); recog.lang="ja-JP"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
     var input=document.getElementById("talkInput");
     state.micFinal="";
+    recog.onstart=function(){ state.micWait=0; state.lastActivityAt=performance.now(); if(!input.value) document.getElementById("draft").textContent="聞いています…"; };
     recog.onresult=function(e){
-      var interim="";
+      var interim=""; state.micWait=0;
       for(var i=e.resultIndex;i<e.results.length;i++){
         var tr=fixSpeech(e.results[i][0].transcript);
         if(e.results[i].isFinal) state.micFinal+=tr; else interim+=tr;
@@ -3624,12 +3772,13 @@ function toggleMic(){
       notice(denied ? "マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "音声入力が止まりました。文字で入力してね");
     };
     recog.onend=function(){ if(state.recording){ try{ recog.start(); }catch(e){} } };  // ★自分でオフにするまで聞き続ける（途中の間で切れない）
-    state.recording=true; updateMicUI();
+    tts.stop();   // 推しの声を、マイクが拾わないように
+    state.recording=true; state.micWait=performance.now(); updateMicUI();
+    document.getElementById("draft").textContent="マイクを準備しています…";
     recog.start();
-    document.getElementById("draft").textContent="聞いています…";
   }catch(e){ state.recording=false; updateMicUI(); toast("音声入力を開始できませんでした"); }
 }
-function detachRecog(r){ r.onresult=r.onerror=r.onend=null; }
+function detachRecog(r){ r.onstart=r.onresult=r.onerror=r.onend=null; }
 function cancelPendingMic(){
   if(!micPending) return;
   var r=micPending.r; clearTimeout(micPending.timer); micPending=null;
@@ -3638,7 +3787,7 @@ function cancelPendingMic(){
 function stopMic(submit){
   cancelPendingMic();
   var wasRec=state.recording, r=recog;
-  state.recording=false; recog=null; updateMicUI();
+  state.recording=false; state.micWait=0; recog=null; updateMicUI();
   if(!r) return;
   if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} return; }
   // 最後の認識結果を受け取ってから、1回だけ送る
@@ -3657,10 +3806,10 @@ function toast(msg){
 }
 function shareResult(){
   const ed=ENDING_MAP[state.lastEnding]||{}, m=state.member;
-  const txt="【meegri ミーグリ練習】"+(m?m.name:"")+"とのミーグリ → "+(ed.icon||"")+(ed.name||"")+"！ ランク"+document.getElementById("rank").textContent+"／"+document.getElementById("totalScore").textContent+"点 #ミーグリ練習 #meegri";
+  const txt="【meegri ミーグリ練習】"+(m?m.name:"")+"とのミーグリ → "+(ed.icon||"")+(ed.name||"")+"！ ランク"+(state.result||{}).rank+"／"+state.repoScore+"点 #ミーグリ練習 #meegri";
   if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
   else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("結果をコピーしました！"); }).catch(function(){ toast("コピーできませんでした"); }); }
-  else { toast("シェア非対応の環境です"); }
+  else { toast("このブラウザでは結果を共有できません"); }
 }
 
 /* ============================================================
@@ -3687,7 +3836,7 @@ function init(){
   // 窓の外側を押したら閉じる
   document.getElementById("screen-result").addEventListener("click", skipReveal);
   document.getElementById("giftOk").onclick=closeGift;
-  document.getElementById("giftModal").addEventListener("click", function(e){ if(e.target===this) closeGift(); });
+  document.getElementById("giftModal").addEventListener("click", function(e){ if(e.target===this && performance.now()-(state.giftAt||0)>600) closeGift(); });
   document.getElementById("homeDay").onclick=openDay; document.getElementById("dayDone").onclick=closeDay;
   document.getElementById("daySheet").addEventListener("click", function(e){ if(e.target===this) closeDay(); });
   document.getElementById("dayToTitle").onclick=function(){ closeDay(); dexTab="title"; renderDex(); showScreen("dex"); };
@@ -3710,8 +3859,10 @@ function init(){
     if(!state.member) return;
     state.rememberOn=!state.rememberOn;
     var cnm=(state.callName!=null)?state.callName:parseName(state.nickname).name;
-    if(state.rememberOn){ rememberConversation(state.member.id, cnm); toast("この会話を覚えました（次回ホームで「前回の続き」を選べます）"); }
+    if(state.rememberOn){ state.prevMem=getMem(state.member.id, cnm); rememberConversation(state.member.id, cnm); toast("今日の話を覚えてもらいました"); }
+    else if(state.prevMem){ MEM[pkey(state.member.id, cnm)]=state.prevMem; saveMemStore(MEM); }   // 切った時は、前に覚えてもらった会話へ戻す
     else { forgetConversation(state.member.id, cnm); }
+    state.useMemory=state.rememberOn || !!state.prevMem;   // 「もう一度並ぶ」でも、ホームからでも、次の通話で続きになる
     syncRememberToggle();
   };
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
@@ -3734,8 +3885,8 @@ function init(){
   // キーボードを閉じた後に、画面がずれたまま残らないようにする
   document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;
-  document.getElementById("retry").onclick=()=>state.rehearsal?startRehearsal():startQueue();
-  document.getElementById("toHome").onclick=()=>{ buildHome(); showScreen("home"); };
+  document.getElementById("retry").onclick=()=>{ leaveResult(); state.rehearsal?startRehearsal():startQueue(); };
+  document.getElementById("toHome").onclick=()=>{ leaveResult(); buildHome(); showScreen("home"); };
   ["End","Note","Title"].forEach(function(n){ const t=n.toLowerCase(); document.getElementById("tab"+n).onclick=function(){ dexTab=t; renderDex(); document.getElementById("screen-dex").scrollTop=0; }; });
   document.getElementById("homeDex").onclick=()=>{ renderDex(); showScreen("dex"); };
   document.getElementById("homeSettings").onclick=openSettings;
@@ -3763,10 +3914,11 @@ function init(){
 }
 // 最初の操作で音を出せるようにし、ボタンには押した音を付ける（送る音・録音のボタンは別）
 document.addEventListener("click", function(e){
-  audio(); playMusic(music.song);
+  audio(); playMusic(music.song); tts.unlock();
   const b=e.target.closest && e.target.closest("button"); if(b && !b.closest("#chips,#sendBtn,#micBtn")) se("tap");
 }, true);
-document.addEventListener("visibilitychange", function(){ if(document.hidden) pauseTalk(); if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ pauseTalk(); if(state.judging) decideResult(null); } if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+window.addEventListener("pagehide", function(){ if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す（iPhoneは裏へ回った後に閉じると届かないので、すぐ上でも残す）
 window.addEventListener("popstate", function(){ nav.on=false; goBack(); syncNav(); });
 document.addEventListener("click", function(){ setTimeout(syncNav, 0); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !e.isComposing && topModal()) goBack(); });

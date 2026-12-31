@@ -1,0 +1,215 @@
+// 結果：AIの採点が決まってから、点・ランク・結末・推し度・目標・もらった物を1回で決める。AIは偽物。
+const test = require("node:test");
+const assert = require("node:assert");
+const loadApp = require("./load-app");
+
+const NAMES = ["state", "MEMBERS", "HISTORY", "BEST", "DEX", "REL", "ENDING_MAP", "SETTINGS", "decideResult", "decideEnding", "ruleScore", "rankOf", "showResult", "leaveResult",
+  "makeTicket", "today", "newPlay", "getPlay:()=>PLAY", "setPlay:(p)=>{PLAY=p}", "screen:()=>screenNow", "showScreen", "goBack", "repoMeta"];
+// 良い結末。どれも、62点以上（Bランク以上）の時だけ出てよい
+const GOOD = ["perfect", "great", "godtier", "boyfriend", "soulfan", "hype", "okaeri", "recover", "natural", "gachiSafe", "manners", "loyal"];
+const FINE_CALL = { result: null, judging: null, event: null, callName: "そら", nickname: "そら", bu: 2, rehearsal: false, exchanges: 6, chipCount: 0, mood: 80, minMood: 70, affection: 90,
+  fillerCount: 0, crammed: 0, cutoff: false, inappropriate: 0, boundary: 0, contradictions: 0, repeats: 0, incoherent: 0, silenceFills: 0, oneSidedCount: 0, maxCombo: 2, favHits: 0, loyaltyHits: 0,
+  jealousyStrong: false, jokedRomance: false, useMemory: false, quizOk: 0, quizDone: false, newNotes: [], missions: [], userTexts: ["こんにちは"], log: [] };
+// その結末の条件を満たす通話（点のほかは）
+const CALLS = {
+  ふつうに良い: {}, 神対応: { mood: 95, affection: 95 }, 盛り上がり: { maxCombo: 6 }, 好きな話題: { favHits: 3 }, 一途: { loyaltyHits: 2 }, 営業: { jokedRomance: true },
+  押せ押せ: { jokedRomance: true, boundary: 1 }, 持ち直し: { minMood: 30 }, 天然: { incoherent: 1 }, 前回の続き: { useMemory: true }, お題ぜんぶ: { missions: [{ done: true, text: "a" }] },
+};
+
+// ai＝偽の採点。null はAIの失敗、"wait" は返ってこない。answer() で後から返せる
+function setup(call = {}, ai = null) {
+  let send; const later = new Promise((r) => { send = r; });
+  const fetch = async () => { const v = ai === "wait" ? await later : ai; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => ({}) }; };
+  const a = loadApp(NAMES, { fetch, setTimeout: (f, ms) => setTimeout(f, ms).unref() });   // 演出の残りを待たずにテストを終える
+  Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4) }, FINE_CALL, call);
+  a.setPlay(a.newPlay());
+  a.HISTORY.push({ role: "user", text: "こんにちは" }, { role: "idol", text: "やっほー" });
+  a.answer = async (v) => { send(v); await tick(); };
+  a.saved = () => JSON.stringify([a.BEST, a.DEX, a.REL, a.getPlay()]);
+  a.oshi = () => Object.values(a.REL).reduce((n, r) => n + r.oshido, 0);
+  return a;
+}
+const tick = () => new Promise((r) => setTimeout(r, 5));
+const ev = (score, rank = "S") => ({ score, rank, good: "よい", advice: "次", comment: "またね" });
+
+test("AIの点が低い時は、どんな通話でも良い結末にならない", () => {
+  for (const [name, call] of Object.entries(CALLS)) for (const score of [0, 20, 42, 44, 45, 61]) {
+    const a = setup(call), r = a.decideResult(ev(score));
+    assert.ok(!GOOD.includes(r.eid), name + " " + score + "点で " + r.eid);
+    assert.strictEqual(r.total, score); assert.strictEqual(r.rank, a.rankOf(score));
+    assert.strictEqual(JSON.stringify(a.DEX), JSON.stringify({ [r.eid]: 1 }));
+  }
+});
+
+test("AIの点が高ければ、ルールの点が低くても良い結末になる", () => {
+  for (const [name, call] of Object.entries(CALLS)) {
+    const a = setup({ affection: 50, ...call }), r = a.decideResult(ev(92));
+    assert.strictEqual(r.rank, "S"); assert.ok(GOOD.includes(r.eid), name + " " + r.eid);
+  }
+});
+
+test("暴言があった回は、AIが高い点を付けても、ルールの点より上にしない", () => {
+  const a = setup({ inappropriate: 1, affection: 60 }), r = a.decideResult(ev(92));
+  assert.strictEqual(r.total, a.ruleScore()); assert.strictEqual(r.rank, a.rankOf(r.total)); assert.ok(r.total < 62); assert.strictEqual(a.BEST.yui.score, r.total);
+  assert.strictEqual(setup({ inappropriate: 1, affection: 90 }).decideResult(ev(10)).total, 10);   // AIのほうが低ければ、AIの点
+});
+
+test("AIの点とAIのランクが食い違ったら、点のほうからランクを決める", () => {
+  const r = setup().decideResult(ev(42, "S"));
+  assert.strictEqual(r.rank, "D"); assert.strictEqual(r.eid, "good");
+});
+
+test("推し度・自己ベスト・目標・称号も、AIの点で決まる", () => {
+  const run = (score) => { const a = setup(); a.today().goals = [{ id: "score", v: 0, n: 0 }]; const r = a.decideResult(ev(score)); return { a, r }; };
+  const low = run(42), high = run(92);
+  assert.strictEqual(high.a.oshi() - low.a.oshi(), 4);   // Sは+4、Dは+0
+  assert.deepStrictEqual([low.a.BEST.yui.score, low.a.BEST.yui.rank, high.a.BEST.yui.rank], [42, "D", "S"]);
+  assert.deepStrictEqual([low.a.today().goals[0].n, high.a.today().goals[0].n], [0, 1]);
+  assert.ok(!low.a.getPlay().titles.rankA && high.a.getPlay().titles.rankS);
+  assert.ok(!low.r.gift.join().includes("推しの特別") && high.r.gift.join().includes("推しの特別"));
+});
+
+test("ボタンだけの通話は、AIが何点を付けても75点・Bまで", () => {
+  const r = setup({ chipCount: 6 }).decideResult(ev(98));
+  assert.strictEqual(r.total, 75); assert.strictEqual(r.rank, "B");
+});
+
+test("AIが使えない時は、ルールの点で決まる", async () => {
+  for (const bad of [null, { score: "たかい", rank: "S" }]) {
+    const a = setup({}, bad), rule = a.ruleScore();
+    a.showResult(); await tick();
+    assert.strictEqual(a.state.result.total, rule); assert.strictEqual(a.state.result.ev, null);
+    assert.strictEqual(a.el("rank").textContent, a.rankOf(rule));
+  }
+});
+
+test("採点を待つ間は何も保存せず、結末も出さない。決まったら1回だけ保存する", async () => {
+  const a = setup({}, "wait"), before = a.saved();
+  a.showResult(); await tick();
+  assert.strictEqual(a.saved(), before); assert.strictEqual(a.el("endingCard").innerHTML, "");
+  assert.ok(a.el("screen-result").classList.contains("judging"));
+  await a.answer(ev(42));
+  assert.ok(!a.el("screen-result").classList.contains("judging"));
+  assert.strictEqual(a.el("rank").textContent, "D"); assert.ok(a.el("endingCard").innerHTML.replace(/<wbr>/g, "").includes(a.ENDING_MAP.good.name));
+  const after = a.saved(); a.decideResult(ev(95)); assert.strictEqual(a.saved(), after);
+  assert.strictEqual(a.getPlay().calls, 1);
+});
+
+test("採点を待つ間に画面を離れたら、ルールの点で1回だけ記録し、後から届いた採点は使わない", async () => {
+  const a = setup({}, "wait"), rule = a.ruleScore();
+  a.showResult(); await tick(); a.leaveResult();
+  assert.strictEqual(a.BEST.yui.score, rule);
+  const after = a.saved(); a.state.member = a.MEMBERS[1];
+  await a.answer(ev(12));
+  assert.strictEqual(a.saved(), after); assert.strictEqual(a.getPlay().calls, 1);
+});
+
+test("「記録を残す」を切っている時は、結果は出すが保存しない", async () => {
+  const a = setup({}, ev(80)); a.SETTINGS.saveRecords = false; const before = a.saved();
+  a.showResult(); await tick();
+  assert.strictEqual(a.state.result.rank, "A"); assert.strictEqual(a.saved(), before);
+  assert.ok(a.el("bestLine").innerHTML.includes("設定で記録をオフ中"));
+});
+
+test("暴言・無言・時間切れなどの結末は、点に関係なく起きた事で決まる", () => {
+  for (const [call, eid] of [[{ inappropriate: 1 }, "creep"], [{ exchanges: 0 }, "blank"], [{ mood: 20 }, "salt"], [{ oneSidedCount: 2 }, "oneway"], [{ incoherent: 2 }, "nazo"], [{ cutoff: true }, "maki"]])
+    for (const score of [30, 70]) assert.strictEqual(setup(call).decideResult(ev(score)).eid, eid);
+});
+
+// ---- 結果画面の並びと、出す文 ----
+const html = require("fs").readFileSync(require("path").join(__dirname, "..", "app", "index.html"), "utf8");
+
+test("見せる順：点→推しの一言→お題→次に試すこと→覚えてもらう→ノート→結末と保存・共有→進んだ物→採点→話したこと", () => {
+  const at = ["totalScore", "idolFb", "missionCount", "repoMissions", "nextTip", "rememberToggle", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "items", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
+  assert.ok(at.every((x) => x > 0)); assert.deepStrictEqual(at, [...at].sort((x, y) => x - y));
+});
+
+const texts = require("./load-app")(["RESULT_SAY", "MEMBERS", "phrases"]);
+test("結果の一言は、3人の話し方で、起きた事ごとに全部ある", () => {
+  const keys = ["S", "A", "B", "C", "D", "rude", "push", "quiet", "gaps", "oneway", "moody", "jealous"];
+  for (const m of texts.MEMBERS) {
+    const say = texts.RESULT_SAY[m.id];
+    assert.deepStrictEqual(Object.keys(say).sort(), [...keys].sort());
+    for (const t of Object.values(say)) {
+      assert.ok(t.length <= 36, t);
+      for (const me of ["わたし", "うち", "こはる"]) if (me !== m.ich) assert.ok(!t.includes(me), m.id + " " + t);
+      if (m.id === "hinano") assert.ok(!t.includes("！"), t);   // ひなのは「！」をほとんど使わない
+    }
+  }
+});
+
+function show(call, ev) { const a = setup(call, ev); a.showResult(); return tick().then(() => a); }
+test("次に試すこと：AIの助言があればそれを、無ければいちばん直したい項目を1つだけ出す", async () => {
+  const tip = async (call, e) => (await show(call, e)).el("nextTip").innerHTML.replace(/<wbr>/g, "");
+  const ai = await tip({}, ev(80));
+  assert.ok(ai.includes("AIの講評") && ai.includes("次</span>") && ai.includes("よかった所"));
+  assert.ok((await tip({ exchanges: 0 })).includes("候補を押すだけ"));
+  assert.ok((await tip({ crammed: 2 })).includes("1回に話すことを1つ"));
+  assert.ok(!(await tip({ crammed: 2 })).includes("AIの講評"));
+  assert.ok((await tip({ crammed: 1, cutoff: true })).includes("残り5秒"));   // ○より△を先に
+  assert.strictEqual(await tip({}), "");                                       // 直す所が無い時は、何も出さない
+  assert.ok((await tip({}, { ...ev(80), advice: "" })).includes("よかった所"));
+});
+
+test("暴言の回は、AIの褒め言葉も助言も出さない", async () => {
+  const a = await show({ inappropriate: 1 }, { ...ev(92), good: "とても自然でした", comment: "だいすき" });
+  assert.ok(!a.el("nextTip").innerHTML.includes("自然")); assert.ok(!a.el("idolFb").innerHTML.includes("だいすき"));
+  assert.ok(a.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("きつい言葉"));
+});
+
+test("もらった物は窓で見せているので、結果画面では畳んでおく", async () => {
+  const day = (await show({}, ev(92))).el("dayLine").innerHTML;
+  assert.ok(day.startsWith("<details") && !day.includes("<details open") && day.includes("きょうの目標"));
+});
+
+test("初回と図鑑で付け替えた後の称号は画像と同じで、図鑑からだけ読んでいた位置に戻る", async () => {
+  const a = await show({}, ev(92)), report = a.el("screen-result");
+  assert.ok(a.el("repoMeta").innerHTML.includes("はじめての列") && a.repoMeta().includes("はじめての列"));
+  report.scrollTop = 318;
+  a.showScreen("dex");
+  report.scrollTop = 0;
+  a.getPlay().title = "rankA";
+  a.goBack();
+  assert.strictEqual(a.screen(), "result");
+  assert.strictEqual(report.scrollTop, 318);
+  assert.ok(a.el("repoMeta").innerHTML.includes("話し上手") && a.repoMeta().includes("話し上手"));
+  a.showScreen("home"); a.showScreen("result");
+  assert.strictEqual(report.scrollTop, 0);
+});
+
+test("記録後、講評が届くまでに日付が変わっても、目標の数は記録した日と同じ", async () => {
+  const a = setup({}, "wait");
+  a.today().goals = ["talk", "score", "own"].map(id => ({ id, n: 0 }));
+  a.showResult(); await tick();
+  a.decideResult(null);   // 採点を待つ間に裏へ回った
+  a.getPlay().today = null;   // 次の日の目標は未達成
+  a.today();
+  await a.answer(ev(90));
+  const day = a.el("dayLine").innerHTML;
+  assert.ok(day.includes("きょうの目標 2/3") && day.includes("自分の言葉で8回話す"));
+  assert.strictEqual((day.match(/class="done"/g) || []).length, 2);
+});
+
+test("おかえりエンドは最初の1回だけ。2回目からは、点に合った結末になる", () => {
+  const a = setup({ useMemory: true });
+  assert.strictEqual(a.decideResult(ev(70)).eid, "okaeri");
+  a.state.result = null; assert.notStrictEqual(a.decideResult(ev(70)).eid, "okaeri");
+});
+
+test("採点の項目と一言は、起きた事に合わせる", async () => {
+  const items = async (call) => (await show(call)).el("items").innerHTML.replace(/<wbr>/g, "");
+  const quiet = await items({ exchanges: 0, cutoff: true });
+  assert.ok(quiet.includes("やりとり") && !quiet.includes("時間切れ") && !quiet.includes("ちょうどいい"));   // 話していない回に、話し方の評価を出さない
+  assert.ok((await items({ chipCount: 4 })).includes("半分より多く自分の言葉"));
+  assert.ok((await items({ chipCount: 6 })).includes("1回でも自分の言葉"));
+  assert.ok((await items({ rehearsal: true, cutoff: true })).includes("まもなくお時間です"));   // リハーサルでは残り時間が見えない
+  const other = await show({ jealousyStrong: true, mood: 50 });
+  assert.ok(other.el("idolFb").innerHTML.replace(/<wbr>/g, "").includes("ほかの子の話") && other.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("ほかの推しの名前"));
+});
+
+test("自己ベスト更新は、前の記録を超えた時だけ出す", async () => {
+  const first = await show({}, ev(80));
+  assert.ok(first.el("bestLine").innerHTML.includes("はじめての記録"));
+  const b = setup({}, ev(90)); b.BEST.yui = { score: 50, rank: "C" }; b.showResult(); await tick();
+  assert.ok(b.el("bestLine").innerHTML.includes("自己ベスト更新"));
+});

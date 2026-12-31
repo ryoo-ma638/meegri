@@ -20,6 +20,11 @@ for (const m of MEMBERS) {
     for (const [text, want] of cases) for (let i = 0; i < 12; i++) { reset(m); assert.match(reply(text).text, want, text); }
   });
 
+  test(m.name + "：「次いつ会える？」に、次のミーグリと答える", () => {
+    for (const text of ["次いつ会える？", "次はいつ会えるの？", "今度いつ会える", "またいつ会えるかな？", "次いつ？"]) { reset(m); assert.match(reply(text).text, /次のミーグリ/, text); }
+    for (const text of ["次いつライブあるの？", "誕生日はいつ？", "いつも会えるの楽しみ"]) { reset(m); assert.doesNotMatch(reply(text).text, /次のミーグリ/, text); }
+  });
+
   test(m.name + "：聞いたことへの答えを受ける", () => {
     reset(m);
     state.ask = reply("何色が好き？").ask;
