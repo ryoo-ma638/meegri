@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const loadApp = require("./load-app");
 
 const NAMES = ["state", "MEMBERS", "HISTORY", "BEST", "DEX", "REL", "ENDING_MAP", "SETTINGS", "decideResult", "decideEnding", "ruleScore", "rankOf", "showResult", "leaveResult",
-  "makeTicket", "today", "newPlay", "getPlay:()=>PLAY", "setPlay:(p)=>{PLAY=p}", "screen:()=>screenNow"];
+  "makeTicket", "today", "newPlay", "getPlay:()=>PLAY", "setPlay:(p)=>{PLAY=p}", "screen:()=>screenNow", "showScreen", "goBack", "repoMeta"];
 // 良い結末。どれも、62点以上（Bランク以上）の時だけ出てよい
 const GOOD = ["perfect", "great", "godtier", "boyfriend", "soulfan", "hype", "okaeri", "recover", "natural", "gachiSafe", "manners", "loyal"];
 const FINE_CALL = { result: null, judging: null, event: null, callName: "そら", nickname: "そら", bu: 2, rehearsal: false, exchanges: 6, chipCount: 0, mood: 80, minMood: 70, affection: 90,
@@ -108,7 +108,7 @@ test("「記録を残す」を切っている時は、結果は出すが保存�
   const a = setup({}, ev(80)); a.SETTINGS.saveRecords = false; const before = a.saved();
   a.showResult(); await tick();
   assert.strictEqual(a.state.result.rank, "A"); assert.strictEqual(a.saved(), before);
-  assert.ok(a.el("bestLine").innerHTML.includes("記録していません"));
+  assert.ok(a.el("bestLine").innerHTML.includes("設定で記録をオフ中"));
 });
 
 test("暴言・無言・時間切れなどの結末は、点に関係なく起きた事で決まる", () => {
@@ -119,8 +119,8 @@ test("暴言・無言・時間切れなどの結末は、点に関係なく起�
 // ---- 結果画面の並びと、出す文 ----
 const html = require("fs").readFileSync(require("path").join(__dirname, "..", "app", "index.html"), "utf8");
 
-test("見せる順：点→推しの一言→お題→次に試すこと→覚えてもらう→結末→進んだ物→採点→話したこと→保存", () => {
-  const at = ["totalScore", "idolFb", "repoMissions", "nextTip", "rememberToggle", "endingCard", "oshiLine", "dayLine", "items", "repoLog", "saveRepo", "retry"].map((id) => html.indexOf('id="' + id + '"'));
+test("見せる順：点→推しの一言→お題→次に試すこと→覚えてもらう→ノート→結末と保存・共有→進んだ物→採点→話したこと", () => {
+  const at = ["totalScore", "idolFb", "missionCount", "repoMissions", "nextTip", "rememberToggle", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "items", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
   assert.ok(at.every((x) => x > 0)); assert.deepStrictEqual(at, [...at].sort((x, y) => x - y));
 });
 
@@ -160,6 +160,34 @@ test("暴言の回は、AIの褒め言葉も助言も出さない", async () => 
 test("もらった物は窓で見せているので、結果画面では畳んでおく", async () => {
   const day = (await show({}, ev(92))).el("dayLine").innerHTML;
   assert.ok(day.startsWith("<details") && !day.includes("<details open") && day.includes("きょうの目標"));
+});
+
+test("初回と図鑑で付け替えた後の称号は画像と同じで、図鑑からだけ読んでいた位置に戻る", async () => {
+  const a = await show({}, ev(92)), report = a.el("screen-result");
+  assert.ok(a.el("repoMeta").innerHTML.includes("はじめての列") && a.repoMeta().includes("はじめての列"));
+  report.scrollTop = 318;
+  a.showScreen("dex");
+  report.scrollTop = 0;
+  a.getPlay().title = "rankA";
+  a.goBack();
+  assert.strictEqual(a.screen(), "result");
+  assert.strictEqual(report.scrollTop, 318);
+  assert.ok(a.el("repoMeta").innerHTML.includes("話し上手") && a.repoMeta().includes("話し上手"));
+  a.showScreen("home"); a.showScreen("result");
+  assert.strictEqual(report.scrollTop, 0);
+});
+
+test("記録後、講評が届くまでに日付が変わっても、目標の数は記録した日と同じ", async () => {
+  const a = setup({}, "wait");
+  a.today().goals = ["talk", "score", "own"].map(id => ({ id, n: 0 }));
+  a.showResult(); await tick();
+  a.decideResult(null);   // 採点を待つ間に裏へ回った
+  a.getPlay().today = null;   // 次の日の目標は未達成
+  a.today();
+  await a.answer(ev(90));
+  const day = a.el("dayLine").innerHTML;
+  assert.ok(day.includes("きょうの目標 2/3") && day.includes("自分の言葉で8回話す"));
+  assert.strictEqual((day.match(/class="done"/g) || []).length, 2);
 });
 
 test("おかえりエンドは最初の1回だけ。2回目からは、点に合った結末になる", () => {

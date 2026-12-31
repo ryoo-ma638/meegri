@@ -476,70 +476,144 @@
   @media (max-width:759px) and (max-height:640px){ .uchiwa{ width:82px; height:76px; font-size:19px; border-width:4px; } .uchiwa.right{ font-size:17px; } }
 
   /* ============ ミーグリレポ（紙） ============ */
-  .repo{ padding:14px 16px 16px; border-radius:16px; background:var(--paper); color:var(--ink); text-align:center; }
-  .repo-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 10px; padding-bottom:7px; border-bottom:2px dashed var(--paper-edge); text-align:left; font-size:13px; color:var(--muted); } .repo-top h1{ margin:0; font:800 17px/1.5 var(--display); color:var(--ink); }
-  .repo-head{ display:flex; align-items:center; gap:12px; padding-top:12px; text-align:left; }
-  .repo-av{ flex:0 0 auto; width:76px; height:90px; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
+  #screen-result{ --inset:16px; --space:10px; }
+  .repo{ padding:12px var(--inset); border-radius:16px; background:var(--paper); color:var(--ink); text-align:center; }
+  .repo-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px; padding-bottom:5px; border-bottom:2px dashed var(--paper-edge); text-align:left; font-size:13px; color:var(--muted); } .repo-top h1{ margin:0; font:800 17px/1.4 var(--display); color:var(--ink); }
+  #repoMeta{ display:flex; flex-wrap:wrap; gap:2px 10px; }
+  .repo-head{ display:flex; align-items:center; gap:12px; padding-top:9px; text-align:left; }
+  .repo-av{ flex:0 0 auto; width:70px; height:84px; border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--mc) 30%, #fff); }
   .repo-av .art{ width:100%; height:100%; display:block; }
-  .repo-title{ flex:1; min-width:0; line-height:1.4; } .repo-title > b{ display:block; font-size:17px; font-weight:800; word-break:keep-all; }
+  .repo-title{ flex:1; min-width:0; line-height:1.25; } .repo-title > b{ display:block; font-size:17px; font-weight:800; word-break:keep-all; }
   .rank{ flex:0 0 auto; width:72px; height:72px; display:flex; align-items:center; justify-content:center; border:4px double currentColor; border-radius:50%; font:900 40px/1 var(--display); animation:stamp .5s .35s cubic-bezier(.2,1.5,.4,1) both; }
   .rank.S{ color:#9a6200; } .rank.A{ color:#b41552; } .rank.B{ color:#1c6a9c; } .rank.C{ color:#6b6168; } .rank.D{ color:#8f4a26; }
   @keyframes stamp{ 0%{ opacity:0; transform:scale(2.4) rotate(14deg); } 100%{ opacity:1; transform:scale(1) rotate(-11deg); } }
-  .rank.wait, .idolfb.wait, #bestLine.wait, .repo-missions li.wait{ visibility:hidden; animation:none; } .repo-missions li{ animation:msgin .25s both; } #bestLine{ min-height:22px; }
+  .rank.wait, .idolfb.wait, #bestLine.wait, .repo-missions li.wait{ visibility:hidden; animation:none; } .repo-missions li{ animation:msgin .25s both; } #bestLine{ min-height:18px; }
   .giftbox ul{ list-style:none; margin:14px 0 0; padding:0; } .giftbox li{ position:relative; min-height:56px; padding:10px 14px; border-radius:14px; background:var(--raise2); font-size:15px; line-height:1.5; animation:giftin .42s cubic-bezier(.2,1.4,.4,1) both; } .giftbox li + li{ margin-top:8px; }
   .giftbox li > b, .giftbox li > span{ display:block; } .giftbox li > span{ font-size:13px; color:var(--soft); } .giftbox li .hearts{ font-size:15px; color:var(--mc); }
   .giftbox li:has(.endface){ min-height:88px; padding-left:92px; display:flex; flex-direction:column; justify-content:center; } .giftbox .endface{ position:absolute; left:10px; top:10px; bottom:10px; width:70px; height:auto; margin:0; border-radius:10px; } .giftbox .faceimg{ width:88px; margin-left:-44px; }
   @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
-  .judging .rank, .judging .idolfb, .judging .repo-missions, .judging .scorecard, .judging .repo .actions{ display:none; }   /* AIの採点を待つ間は、点で決まる物を出さない。すぐ下に、話したことが見える */
-  .scorecard, .talklog{ transition:opacity .3s; } .revealing .scorecard, .revealing .talklog{ visibility:hidden; opacity:0; transition:none; }   /* 点とランクが出るまでは、下の物を見せない */
+  .judging .rank, .judging .idolfb, .judging .repo-tasks, .judging .scorecard{ display:none; }   /* 採点待ちは話したことを読める */
+  .scorecard > *, .talklog{ transition:opacity .3s; } .revealing .scorecard > *, .revealing .talklog, .revealing #missionCount{ visibility:hidden; opacity:0; transition:none; }
   .total{ font-size:14px; color:var(--muted); white-space:nowrap; } .total b{ font:900 42px/1.05 var(--display); color:var(--ink); }
   @media (max-width:389px){ .total b{ font-size:36px; } }   /* 100点でも、ランクの丸に重ならない */
   .bestline{ font-size:13px; color:var(--muted); }
   .newbest{ display:inline-block; padding:2px 11px; border-radius:12px; background:var(--gold); color:#3a2200; font-size:13px; font-weight:800; white-space:nowrap; } @media (max-width:359px){ .newbest{ padding:2px 6px; font-size:12px; } .total{ font-size:12px; } .total b{ font-size:28px; } }
-  .repo-missions{ list-style:none; margin:9px 0 0; padding:0; text-align:left; } .repo-missions:empty{ display:none; }
-  .repo-missions li{ display:flex; gap:8px; align-items:center; font-size:14px; line-height:1.9; color:var(--muted); }
-  .repo-missions li::before{ content:""; flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:2px solid #b79f98; }
+  .repo-tasks{ display:flex; align-items:center; gap:12px; margin-top:9px; }
+  .repo-tasks:has(ul:empty){ display:none; }
+  .repo-tasks h2{ flex:none; margin:0; font-size:13px; color:var(--muted); }
+  #missionCount{ display:block; margin-top:2px; font:800 21px/1.2 var(--display); color:var(--wine); }
+  .repo-missions{ list-style:none; margin:0; padding:0 0 0 12px; border-left:1px solid var(--paper-edge); text-align:left; }
+  .repo-missions li{ display:flex; gap:5px; align-items:baseline; font-size:13px; line-height:1.5; color:var(--muted); text-wrap:balance; }
+  .repo-missions li::before{ content:"–"; flex:none; width:14px; text-align:center; }
   .repo-missions li.done{ color:var(--ink); font-weight:800; }
-  .repo-missions li.done::before{ content:"✓"; border-color:var(--wine); background:var(--wine); color:#fff; font-size:12px; line-height:14px; text-align:center; }
+  .repo-missions li.done::before{ content:"✓"; color:var(--wine); }
   .talklog{ margin-top:14px; } .talklog h2{ margin:0 0 9px; padding-bottom:7px; border-bottom:2px dashed var(--paper-edge); font-size:15px; font-weight:800; text-align:left; }
   .repo-log{ text-align:left; font-size:14px; line-height:1.6; }
-  .repo-log p{ display:flex; gap:8px; margin:0 0 5px; }
+  .repo-log p{ display:flex; gap:8px; margin:0 0 5px; text-wrap:balance; } .repo-log p span{ min-width:0; }
   .repo-log p b{ flex:0 0 3.6em; padding-top:1px; font-size:13px; color:var(--wine); } .repo-log p.me b{ color:var(--muted); }
   summary{ display:flex; align-items:center; min-height:44px; font-size:14px; font-weight:800; cursor:pointer; }
   summary::before{ content:"▸"; margin-right:6px; } details[open] > summary::before{ content:"▾"; } summary::-webkit-details-marker{ display:none; }
   .repo-log summary{ color:var(--wine); }
-  .repo .actions{ margin-top:10px; } .repo .actions .btn{ min-height:46px; padding:6px 8px; border:1.5px solid var(--wine); background:none; color:var(--wine); font-size:15px; }
 
   /* 採点と結末 */
-  .scorecard{ display:flex; flex-direction:column; gap:12px; margin-top:12px; } .scorecard > :empty{ display:none; } .scorecard .note{ margin:0; }
-  .endingcard{ display:grid; grid-template-columns:auto 1fr; column-gap:14px; align-items:center; padding:16px; border-radius:16px; background:var(--raise); }
+  .scorecard{ display:flex; flex-direction:column; gap:var(--space); } .scorecard > :empty{ display:none; }
+  .ending{ background:var(--raise); border-radius:14px; padding:0 var(--inset); }
+  .endingcard{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; align-items:center; padding:14px 0 10px; }
   .endico{ grid-row:1 / 4; } .endico .endface{ width:84px; height:96px; margin:0; border-radius:12px; } .endico .faceimg{ width:104px; margin-left:-52px; }
-  .endname{ font-size:18px; font-weight:800; } .enddesc{ margin-top:3px; font-size:14px; line-height:1.6; text-wrap:balance; } .endmeta{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; font-size:13px; color:var(--soft); white-space:nowrap; } .endmeta .textbtn{ margin:-2px -12px -10px 0; text-decoration:underline; text-underline-offset:4px; }
-  .newtag{ display:inline-block; padding:1px 8px; border-radius:10px; background:var(--gold); color:#3a2200; font-size:12px; font-weight:800; vertical-align:middle; }
+  .endname{ font-size:16px; font-weight:800; text-wrap:balance; } .enddesc{ margin-top:3px; font-size:14px; line-height:1.55; text-wrap:balance; }
+  .endmeta{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 6px; font-size:13px; color:var(--soft); }
+  .endmeta .textbtn{ margin:-5px -12px -5px auto; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+  .endmeta .textbtn small{ margin-left:5px; font-size:12px; font-weight:400; }
+  .endmeta span{ display:flex; flex-wrap:wrap; gap:0 8px; } .endmeta b{ color:var(--mc); }
+  .ending .actions{ margin:0; gap:0; border-top:1px solid var(--edge); padding:5px 0; }
+  .ending .actions button{ flex:1; background:none; color:white; padding:0; border:0; min-height:46px; font-size:15px; font-weight:700; cursor:pointer; }
+  .ending .actions button + button{ border-left:1px solid var(--edge); }
+  .ending .actions small{ display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--soft); }
   /* 今回で進んだ物：左に項目、右に中身。1つの箱に罫線で並べる */
-  .grow{ padding:3px 16px; border-radius:16px; background:var(--raise); } .grow:not(:has(.growrow)){ display:none; }
-  .growrow{ display:flex; gap:10px; padding:11px 0; border-top:1px solid rgba(255,255,255,.13); font-size:14px; line-height:1.6; } .grow > :first-child .growrow:first-child{ border-top:0; }
+  .grow{ padding:0 var(--inset); }
+  .growrow{ display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--edge); font-size:14px; line-height:1.55; } .grow > :first-child .growrow:first-child{ border-top:0; padding-top:0; }
+  .growrow p, .growrow li, .item p, .item .tx{ text-wrap:balance; }
+  .growrow p > b, .growrow .sub{ display:inline-block; max-width:100%; }
   .growrow > b{ flex:0 0 5.2em; font-weight:400; color:var(--soft); } .growrow > div{ flex:1; min-width:0; } .growrow p{ margin:0; } .growrow p + p{ margin-top:2px; } .growrow .sub{ font-size:13px; color:var(--soft); }
   .growrow .hearts, .mr-sub .hearts{ color:var(--mc); }
-  .daymore{ border-top:1px solid rgba(255,255,255,.13); } .daymore summary span{ margin-left:10px; font-weight:400; color:var(--soft); }
+  .daymore, #dayLine:not(:empty) + .repo-detail{ border-top:1px solid var(--edge); } .daymore summary span{ margin-left:10px; font-weight:400; color:var(--soft); }
+  .grow .goals li::before{ border:0; border-radius:0; content:"–"; top:0; text-align:center; }
+  .grow .goals li.done::before{ content:"✓"; color:var(--mc); background:none; }
+  .grow .goals li.done::after{ display:none; }
   /* 推しの一言。すぐ上の写真からの吹き出しにする */
-  .idolfb{ position:relative; margin-top:14px; padding:9px 14px; border-radius:16px; background:color-mix(in srgb, var(--mc) 20%, #fff); font-size:15px; font-weight:700; line-height:1.6; text-align:left; text-wrap:balance; animation:msgin .3s both; } .idolfb:empty{ display:none; }
+  .idolfb{ position:relative; margin-top:11px; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--mc) 20%, #fff); font-size:15px; font-weight:700; line-height:1.5; text-align:left; text-wrap:balance; animation:msgin .3s both; } .idolfb:empty{ display:none; }
   .idolfb::before{ content:""; position:absolute; left:28px; top:-9px; border:solid transparent; border-width:0 9px 10px; border-bottom-color:color-mix(in srgb, var(--mc) 20%, #fff); }
   /* 次に試すこと。今回の話から1つだけ */
-  .tipcard{ padding:12px 16px 13px; border-radius:16px; background:var(--raise); line-height:1.6; } .tipcard h2{ display:flex; justify-content:space-between; margin:0; font-size:14px; font-weight:700; color:var(--gold); } .tipcard h2 small{ font-size:12px; font-weight:400; color:var(--soft); }
-  .tipcard p{ margin:1px 0 0; font-size:16px; font-weight:700; text-wrap:balance; } .tipcard p + p{ margin-top:7px; font-size:14px; font-weight:400; color:var(--soft); }
+  .tipcard{ padding:0 var(--inset); line-height:1.5; }
+  .tipcard h2{ display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:700; color:var(--gold); }
+  .tipcard h2 small{ font-size:12px; font-weight:400; color:var(--soft); }
+  .tipcard p{ margin:2px 0 0; font-size:17px; font-weight:700; text-wrap:balance; }
+  .tipcard p + p{ margin-top:5px; font-size:14px; font-weight:400; color:var(--soft); }
+  #rememberToggle{ padding:8px var(--inset); border-radius:12px; box-shadow:inset 3px 0 var(--mc); }
+  #noteLine{ margin:0 var(--inset); font-size:14px; line-height:1.55; }
+  .heard{ display:flex; gap:12px; align-items:center; }
+  .heard h2{ flex:none; margin:0; font-size:13px; color:var(--mc); }
+  .heard > div{ padding-left:12px; border-left:1px solid var(--edge); }
+  .heard p{ margin:0; text-wrap:balance; } .heard + .growrow{ margin-top:5px; }
   .camtoggle small{ display:block; font-size:13px; font-weight:400; color:var(--soft); }
   .ailoading{ font-size:14px; font-weight:700; color:var(--muted); }
-  .repo-detail{ margin:-6px 0; }
-  .items{ padding:3px 16px; border-radius:16px; background:var(--raise); }
+  .repo-detail .note{ text-align:left; margin:4px 0; text-wrap:balance; }
+  .items{ padding:0; }
   .item{ display:flex; gap:10px; padding:10px 0; font-size:14px; line-height:1.55; } .item + .item{ border-top:1px solid rgba(255,255,255,.13); }
   .item p{ margin:2px 0 0; font-size:13px; color:var(--soft); }
   .mk{ font-size:18px; } .mk.ok{ color:#7fe3b0; } .mk.warn{ color:var(--gold); } .mk.bad{ color:#ff9db0; }
   /* スマホ：「もう一度並ぶ」は、どこまで読んでいても押せる所に置く。出た直後は、通話のボタンのつもりで押してしまわないように少し待つ */
   @media (max-width:759px){
-    #screen-result{ padding-bottom:0; scroll-padding-bottom:110px; } .resultfoot .actions{ margin-top:0; } .resultfoot{ position:sticky; bottom:0; z-index:4; margin:auto -16px 0; padding:22px 16px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--night) 20px); transition:opacity .25s; }
-    #screen-result.fresh .resultfoot{ opacity:0; pointer-events:none; }
+    #screen-result{ --button-h:56px; --base:calc(12px + env(safe-area-inset-bottom)); --foot:calc(var(--button-h) + var(--base)); padding-top:calc(var(--space) + env(safe-area-inset-top)); padding-bottom:0; scroll-padding-bottom:calc(var(--foot) + 16px); }
+    /* スイッチが下へはみ出す分だけ、固定ボタンの上で待たせる。本文が追いついたら一緒に上へ送る。 */
+    .scorecard{ display:contents; }
+    .scorecard > *{ margin-top:var(--space); flex:none; }
+    #rememberToggle{ position:sticky; bottom:calc(var(--foot) + 10px); z-index:3; box-shadow:inset 3px 0 var(--mc), 0 0 0 4px var(--night), 0 -5px 6px var(--night); }
+    #noteLine{ margin-top:var(--space); }
+    .resultfoot{ position:sticky; bottom:0; z-index:4; margin:auto -16px 0; padding:22px 16px var(--base); background:linear-gradient(transparent, var(--night) 20px); transition:opacity .25s; pointer-events:none; }
+    .resultfoot .actions{ margin-top:0; }
+    .resultfoot .btn{ min-height:var(--button-h); pointer-events:auto; }
+    #screen-result.fresh .resultfoot{ opacity:0; }
+    #screen-result.fresh .resultfoot .btn{ pointer-events:none; }
+  }
+  @media (max-width:389px), (max-width:759px) and (max-height:640px){
+    #screen-result{ --inset:12px; --space:9px; }
+    #repo{ padding-block:9px; } .repo-head{ padding-top:6px; gap:8px; }
+    .repo-top{ font-size:12px; padding-bottom:3px; } .repo-top h1{ font-size:16px; }
+    .idolfb{ padding:6px 10px; font-size:14px; margin-top:9px; }
+    .repo-tasks{ gap:8px; margin-top:6px; } .repo-missions{ padding-left:8px; }
+    .tipcard p{ font-size:16px; }
+    .tipcard p + p{ margin-top:3px; font-size:13px; }
+    #rememberToggle{ padding-block:7px; gap:8px; }
+  }
+  @media (max-width:359px){
+    .repo-top h1{ font-size:14px; } #repoMeta{ column-gap:6px; }
+    .repo-title > b{ font-size:15px; } .bestline{ font-size:12px; text-wrap:balance; }
+    .repo-tasks h2{ font-size:12px; } .repo-missions li{ font-size:12px; gap:3px; }
+    .repo-missions li::before{ width:11px; }
+    .endingcard{ column-gap:10px; } .endico .endface{ width:62px; height:74px; }
+    .endico .faceimg{ width:80px; margin-left:-40px; } .endmeta{ font-size:12px; }
+    .daymore summary span{ margin-left:6px; font-size:12px; }
+    .growrow > b{ flex-basis:4.2em; } .growrow{ gap:6px; }
+    #rememberToggle small{ font-size:12px; }
+    .heard{ gap:8px; font-size:13px; } .heard > div{ padding-left:8px; }
+  }
+  @media (max-width:759px) and (max-height:570px){
+    #screen-result{ --space:7px; --button-h:50px; --base:calc(8px + env(safe-area-inset-bottom)); }
+    #repo{ padding-block:7px; } .repo-head{ padding-top:5px; }
+    .repo-missions li{ line-height:1.4; }
+    .idolfb, .tipcard{ line-height:1.4; }
+    #rememberToggle{ padding-block:6px; }
+  }
+  @media (max-width:359px) and (max-height:500px){
+    #screen-result{ --space:6px; }
+    #repo .repo-av{ width:52px; height:62px; }
+    #bestLine{ min-height:15px; }
+    .repo-tasks{ margin-top:4px; }
+    .idolfb{ padding:5px 8px; margin-top:8px; }
+    .tipcard p{ font-size:15px; }
+    #rememberToggle{ min-height:48px; }
   }
   @media (min-width:760px){
     .dexgrid:not(.notes):not(.titles){ grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
@@ -776,20 +850,35 @@
         <div class="rank" id="rank">A</div>
       </div>
       <div class="idolfb" id="idolFb"></div>
-      <ul class="repo-missions" id="repoMissions"></ul>
+      <div class="repo-tasks">
+        <h2>今回のお題<span id="missionCount"></span></h2>
+        <ul class="repo-missions" id="repoMissions"></ul>
+      </div>
     </div>
     <div class="scorecard">
       <div id="nextTip"></div>
-      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="display:none;"><span class="ctxt">今回の会話を覚えてもらう<small>次の通話で、今日の話の続きができます。</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <div class="endingcard" id="endingCard"></div>
-      <div class="grow"><div id="oshiLine"></div><div id="noteLine"></div><div id="dayLine"></div></div>
-      <details class="repo-detail"><summary>くわしい採点を見る</summary><div class="items" id="items"></div></details>
-      <p class="note">点数とアドバイスは、このアプリ独自の基準です。</p>
+      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="display:none;"><span class="ctxt">今回の会話を覚えてもらう<small>次も同じ名前なら続きを話せます。</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <div id="noteLine"></div>
+      <div class="ending">
+        <div class="endingcard" id="endingCard"></div>
+        <div class="actions">
+          <button id="saveRepo">画像で保存<small>会話つきのレポ</small></button>
+          <button id="shareBtn">結果を共有<small>結末・ランク・点数</small></button>
+        </div>
+      </div>
+      <div class="grow">
+        <div id="oshiLine"></div>
+        <div id="dayLine"></div>
+        <details class="repo-detail">
+          <summary>くわしい採点を見る</summary>
+          <div class="items" id="items"></div>
+          <p class="note">点数とアドバイスは、このアプリ独自の基準です。</p>
+        </details>
+      </div>
     </div>
     <div class="repo talklog">
       <h2>話したこと</h2>
       <div class="repo-log" id="repoLog"></div>
-      <div class="actions"><button class="btn" id="saveRepo">画像で保存</button><button class="btn" id="shareBtn">結果を共有</button></div>
     </div>
     <div class="resultfoot">
       <div class="actions">
@@ -1239,10 +1328,13 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
    2. 画面ルーター
    ============================================================ */
 function showScreen(name){
+  const backToReport=name==="result" && screenNow==="dex" && dexFrom==="result";
+  if(name==="dex" && screenNow==="result") resultScrollTop=document.getElementById("screen-result").scrollTop;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   const scr=document.getElementById("screen-"+name); scr.classList.add("active");
   if(name==="dex" && screenNow!=="dex"){ dexFrom=screenNow; document.getElementById("dexBack").textContent=screenNow==="result"?"レポへ戻る":"ホームへ"; }
-  if(screenNow!==name) scr.scrollTop=0;
+  if(backToReport) drawMeta();   // 図鑑で付け替えた称号を反映してから、読んでいた位置へ
+  if(screenNow!==name) scr.scrollTop=backToReport?resultScrollTop:0;
   if(name!=="queue") setTint(name==="prep"?"#f8fbfa":"#150a20");   // 順番待ちの色は queueView が決める
   screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
@@ -1967,7 +2059,7 @@ function hideModal(id){
   modalTimer[id]=setTimeout(function(){ e.style.display="none"; e.classList.remove("closing"); }, 170);
 }
 function topModal(){ return Object.keys(MODALS).filter(function(id){ const e=document.getElementById(id); return e.style.display==="flex" && !e.classList.contains("closing"); })[0]||""; }
-let screenNow="home", dexFrom="home";
+let screenNow="home", dexFrom="home", resultScrollTop=0;
 // 端末の「戻る」：アプリを閉じずに、窓→前の画面の順に戻る。通話中は、退出の確認を出す
 const nav={ on:false };
 function syncNav(){ if(!nav.on && (screenNow!=="home" || topModal())){ try{ history.pushState({ meegri:1 }, ""); nav.on=true; }catch(e){} } }
@@ -3203,7 +3295,7 @@ function decideResult(ev){
     var oshiGain = Math.round(state.affection/14) + (rank==="S"?4:rank==="A"?2:rank==="B"?1:0) + Math.min(4,(state.loyaltyHits||0)*2) - (state.jealousyStrong?4:0) - (state.inappropriate>0?5:0) + 2*(state.missions||[]).filter(function(x){ return x.done; }).length;
     relAddSession(mid, cn, oshiGain);
     var nt=oshidoTier(getRel(mid, cn).oshido);
-    oshi=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?' <span class="newtag">Lv.UP!</span></p>':"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("Lv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
+    oshi=growRow("推し度", "<p>"+hearts(nt.hearts)+' <b>Lv.'+nt.lv+'</b> '+nt.title+(nt.lv>prevTier.lv?'<span class="nw">になった</span></p>':"</p>"+(LV_GET[nt.lv+1]?'<p class="sub">'+ph("Lv."+(nt.lv+1)+"で開くもの："+LV_GET[nt.lv+1])+"</p>":"")));
     if(nt.lv>prevTier.lv) gift.push(hearts(nt.hearts)+"<b>"+ph("推し度がLv."+nt.lv+"「"+nt.title+"」になった")+"</b><span>"+ph(LV_GET.slice(prevTier.lv+1, nt.lv+1).join("、"))+"</span>");
     const pr=recordPlay(total);
     if(wasNew) gift.unshift(endFace(eid, state.member)+"<b><span class=\"nw\">新しい結末</span><wbr><span class=\"nw\">「"+ed.name+"」</span></b><span>図鑑 "+dexCount()+"/"+ENDINGS.length+"</span>");
@@ -3213,6 +3305,9 @@ function decideResult(ev){
     day=(pr.titles.length?growRow("称号", pr.titles.map(function(x){ return "<p><b>"+x.name+'</b> <span class="sub">'+ph(x.how)+"</span></p>"; }).join("")):"")
       +growRow("目標", '<ul class="goals">'+pr.goals.map(function(g){ return goalHtml(g); }).join("")+"</ul>")
       +(pr.stamp?growRow("スタンプ", "<p>"+PLAY.days.length+"個め"+(pr.gold?"。目標がそろって、金のふちになった":"")+"</p>"):pr.gold?growRow("スタンプ", "<p>目標がそろって、金のふちになった</p>"):"");
+    // 採点待ちの間に日付が変わっても、記録した時の目標と達成数を並べる。
+    const got=[pr.titles.length && "称号", (pr.stamp || pr.gold) && "スタンプ"].filter(Boolean).join("・");
+    day='<details class="daymore"><summary>きょうの目標 '+pr.goals.filter(goalDone).length+"/"+pr.goals.length+(got?"<span>"+got+"</span>":"")+"</summary>"+day+"</details>";
   }
   return state.result={ ev:ev, save:save, total:total, rank:rank, eid:eid, wasNew:wasNew, prevBest:prevBest, isNewBest:isNewBest, gift:gift, oshi:oshi, day:day };
 }
@@ -3295,19 +3390,20 @@ function drawResult(r){
   const t=state.ticket, rank=r.rank, ev=r.ev, ed=ENDING_MAP[r.eid], rk=document.getElementById("rank");
   const scr=document.getElementById("screen-result"); scr.classList.remove("judging"); scr.scrollTop=0;   // 待つ間に話したことを読んでいても、点から見せる
   rk.textContent=rank; rk.className="rank wait "+rank;
-  document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), state.member);
-  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">'+ph("記録していません（設定でオフ）")+"</div>";
+  const key=sayKey(rank), face={rude:"sad", push:"think", quiet:"think", oneway:"think", moody:"sad", jealous:"think"}[key] || (rank==="D"?"sad":rank==="C"?"normal":"happy");
+  document.getElementById("repoAv").innerHTML=renderFace(face, state.member);
+  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">設定で記録をオフ中</div>';
   document.getElementById("oshiLine").innerHTML=r.oshi;
   drawMeta();   // この回でもらった称号も入れる
-  const got=["称号","スタンプ"].filter(function(x){ return r.day.indexOf("<b>"+x+"</b>")>=0; }).join("・");   // 中にある物だけを見出しに書く
-  document.getElementById("dayLine").innerHTML=r.day ? '<details class="daymore"><summary>きょうの目標 '+goalsDone()+"/"+today().goals.length+(got?"<span>"+got+"</span>":"")+"</summary>"+r.day+"</details>" : "";   // もらった物は直前の窓でも見せているので、畳んでおく
+  document.getElementById("dayLine").innerHTML=r.day;
   const nl=document.getElementById("noteLine"), nn=state.newNotes||[];
-  nl.innerHTML=(r.save && nn.length?growRow("ノート", nn.map(function(n){ return "<p>"+n.label+"：<b>"+n.ans+"</b></p>"; }).join("")):"")
+  nl.innerHTML=(r.save && nn.length?'<div class="heard"><h2>'+esc(firstName(state.member))+"から<br>聞けたこと</h2><div>"+nn.map(function(n){ return "<p>"+esc(n.label)+"：<b>"+esc(n.ans)+"</b></p>"; }).join("")+"</div></div>":"")
     +(state.quizDone?growRow("覚えてる？", "<p>"+ph(state.quizOk?"正解した":"次の通話で、また聞かれます")+"</p>"):"");
-  document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ph(ed.name)+(r.wasNew?' <span class="newtag">NEW!</span>':'')+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+rarityLabel(ed.rarity)+'　'+dexCount()+'/'+ENDINGS.length+'</span><button class="textbtn" type="button">図鑑を見る</button></div>';
+  const endingInfo=rarityLabel(ed.rarity)+(r.wasNew?"<b>初発見</b>":"");
+  document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ph(ed.name)+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+endingInfo+'</span><button class="textbtn" type="button">図鑑を見る<small>'+dexCount()+'/'+ENDINGS.length+'</small></button></div>';
 
   const items=scoreItems(), ai=state.inappropriate?null:ev;   // 暴言の回は、AIの褒め言葉や助言を出さない
-  document.getElementById("idolFb").innerHTML=ph(ai && ai.comment || RESULT_SAY[state.member.id][sayKey(rank)]);
+  document.getElementById("idolFb").innerHTML=ph(ai && ai.comment || RESULT_SAY[state.member.id][key]);
   document.getElementById("nextTip").innerHTML=tipHtml(ai, items);
   document.getElementById("items").innerHTML=items.map(evalItem).join("");
   startReveal(r.total, rank, r.gift);
@@ -3317,14 +3413,16 @@ function repoMeta(short){   // 画面は見出しと1行に収めるので月日
   const t=state.ticket;
   return new Date().toLocaleDateString("ja-JP", short?{month:"numeric",day:"numeric"}:undefined)+"　"+(state.bu||1)+"部 "+t.label+(state.rehearsal?"・リハーサル":"")+(titleName()?"　"+titleName():"");
 }
-function drawMeta(){ document.getElementById("repoMeta").innerHTML=repoMeta(true).split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join("　"); }
+function drawMeta(){ document.getElementById("repoMeta").innerHTML=repoMeta(true).split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join(""); }
 function renderRepo(){
   const m=state.member;
   document.getElementById("repo").style.setProperty("--mc", m.color);
   document.getElementById("repoAv").innerHTML=renderFace("happy", m);   // 点が決まったら drawResult が替える
   document.getElementById("repoName").textContent=m.name;
   drawMeta();
-  document.getElementById("repoMissions").innerHTML=(state.missions||[]).map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
+  const missions=state.missions||[];
+  document.getElementById("missionCount").textContent=missions.filter(function(x){ return x.done; }).length+"/"+missions.length;
+  document.getElementById("repoMissions").innerHTML=missions.map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
   const row=function(l){ return '<p class="'+l.who+'"><b>'+(l.who==="me"?"あなた":esc(firstName(m)))+'</b><span>'+ph(l.text)+'</span></p>'; };
   const log=state.log||[], head=log.slice(0,4), rest=log.slice(4);
   document.getElementById("repoLog").innerHTML=head.map(row).join("")+(rest.length?'<details><summary>続きを見る（あと'+rest.length+'件）</summary>'+rest.map(row).join("")+'</details>':"");
