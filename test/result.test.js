@@ -90,7 +90,7 @@ test("採点を待つ間は何も保存せず、結末も出さない。決ま�
   assert.ok(a.el("screen-result").classList.contains("judging"));
   await a.answer(ev(42));
   assert.ok(!a.el("screen-result").classList.contains("judging"));
-  assert.strictEqual(a.el("rank").textContent, "D"); assert.ok(a.el("endingCard").innerHTML.includes(a.ENDING_MAP.good.name));
+  assert.strictEqual(a.el("rank").textContent, "D"); assert.ok(a.el("endingCard").innerHTML.replace(/<wbr>/g, "").includes(a.ENDING_MAP.good.name));
   const after = a.saved(); a.decideResult(ev(95)); assert.strictEqual(a.saved(), after);
   assert.strictEqual(a.getPlay().calls, 1);
 });
@@ -114,4 +114,50 @@ test("「記録を残す」を切っている時は、結果は出すが保存�
 test("暴言・無言・時間切れなどの結末は、点に関係なく起きた事で決まる", () => {
   for (const [call, eid] of [[{ inappropriate: 1 }, "creep"], [{ exchanges: 0 }, "blank"], [{ mood: 20 }, "salt"], [{ oneSidedCount: 2 }, "oneway"], [{ incoherent: 2 }, "nazo"], [{ cutoff: true }, "maki"]])
     for (const score of [30, 70]) assert.strictEqual(setup(call).decideResult(ev(score)).eid, eid);
+});
+
+// ---- 結果画面の並びと、出す文 ----
+const html = require("fs").readFileSync(require("path").join(__dirname, "..", "app", "index.html"), "utf8");
+
+test("見せる順：点→推しの一言→お題→次に試すこと→覚えてもらう→結末→進んだ物→採点→話したこと→保存", () => {
+  const at = ["totalScore", "idolFb", "repoMissions", "nextTip", "rememberToggle", "endingCard", "oshiLine", "dayLine", "items", "repoLog", "saveRepo", "retry"].map((id) => html.indexOf('id="' + id + '"'));
+  assert.ok(at.every((x) => x > 0)); assert.deepStrictEqual(at, [...at].sort((x, y) => x - y));
+});
+
+const texts = require("./load-app")(["RESULT_SAY", "MEMBERS", "phrases"]);
+test("結果の一言は、3人の話し方で、起きた事ごとに全部ある", () => {
+  const keys = ["S", "A", "B", "C", "D", "rude", "push", "quiet", "gaps", "oneway", "moody"];
+  for (const m of texts.MEMBERS) {
+    const say = texts.RESULT_SAY[m.id];
+    assert.deepStrictEqual(Object.keys(say).sort(), [...keys].sort());
+    for (const t of Object.values(say)) {
+      assert.ok(t.length <= 36, t);
+      for (const me of ["わたし", "うち", "こはる"]) if (me !== m.ich) assert.ok(!t.includes(me), m.id + " " + t);
+      if (m.id === "hinano") assert.ok(!t.includes("！"), t);   // ひなのは「！」をほとんど使わない
+    }
+  }
+});
+
+function show(call, ev) { const a = setup(call, ev); a.showResult(); return tick().then(() => a); }
+test("次に試すこと：AIの助言があればそれを、無ければいちばん直したい項目を1つだけ出す", async () => {
+  const tip = async (call, e) => (await show(call, e)).el("nextTip").innerHTML.replace(/<wbr>/g, "");
+  const ai = await tip({}, ev(80));
+  assert.ok(ai.includes("AIの講評") && ai.includes("次</span>") && ai.includes("よかった所"));
+  assert.ok((await tip({ exchanges: 0 })).includes("候補を押すだけ"));
+  assert.ok((await tip({ crammed: 2 })).includes("1回に話すことを1つ"));
+  assert.ok(!(await tip({ crammed: 2 })).includes("AIの講評"));
+  assert.ok((await tip({ crammed: 1, cutoff: true })).includes("残り5秒"));   // ○より△を先に
+  assert.strictEqual(await tip({}), "");                                       // 直す所が無い時は、何も出さない
+  assert.ok((await tip({}, { ...ev(80), advice: "" })).includes("よかった所"));
+});
+
+test("暴言の回は、AIの褒め言葉も助言も出さない", async () => {
+  const a = await show({ inappropriate: 1 }, { ...ev(92), good: "とても自然でした", comment: "だいすき" });
+  assert.ok(!a.el("nextTip").innerHTML.includes("自然")); assert.ok(!a.el("idolFb").innerHTML.includes("だいすき"));
+  assert.ok(a.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("きつい言葉"));
+});
+
+test("もらった物は窓で見せているので、結果画面では畳んでおく", async () => {
+  const day = (await show({}, ev(92))).el("dayLine").innerHTML;
+  assert.ok(day.startsWith("<details") && !day.includes("<details open") && day.includes("きょうの目標"));
 });
