@@ -48,6 +48,12 @@ test("AIの点が高ければ、ルールの点が低くても良い結末にな
   }
 });
 
+test("暴言があった回は、AIが高い点を付けても、ルールの点より上にしない", () => {
+  const a = setup({ inappropriate: 1, affection: 60 }), r = a.decideResult(ev(92));
+  assert.strictEqual(r.total, a.ruleScore()); assert.strictEqual(r.rank, a.rankOf(r.total)); assert.ok(r.total < 62); assert.strictEqual(a.BEST.yui.score, r.total);
+  assert.strictEqual(setup({ inappropriate: 1, affection: 90 }).decideResult(ev(10)).total, 10);   // AIのほうが低ければ、AIの点
+});
+
 test("AIの点とAIのランクが食い違ったら、点のほうからランクを決める", () => {
   const r = setup().decideResult(ev(42, "S"));
   assert.strictEqual(r.rank, "D"); assert.strictEqual(r.eid, "good");

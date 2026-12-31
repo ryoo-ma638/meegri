@@ -44,6 +44,8 @@ const AI_SAID = [
   ["yui", "好きな食べ物は？", "唐揚げ！毎日でもいけるよ〜！", "food"], ["yui", "休みの日は何してる？", "友だちとバドミントンしてるよ！", "holiday"], ["yui", "将来の夢は？", "いちばん後ろの席まで手を振ること！", "dream"],
   ["hinano", "誕生日はいつ？", "11月8日だよ。覚えててくれる？", "bday"], ["hinano", "休みの日は何してる？", "喫茶店で本を読んでるよ。", "holiday"], ["koharu", "ぬいぐるみ好き？", "お部屋にうさぎさんが5匹いるの！", "plush"],
   ["yui", "ライブ楽しみ！", "わたしもライブ大好きだよ！", null], ["yui", "新曲のダンスすごい", "何回も練習したんだよ！", null], ["yui", "今日の衣装かわいい", "ありがとう！ピンクのリボンだよ！", null],
+  ["hinano", "今日お休みなんだ", "本当？ゆっくりしてね。", null], ["koharu", "会えて夢みたい！", "夢じゃないの！プリン半分あげるね♡", null], ["yui", "最前の席で夢みたいだった", "いい席だったじゃん！", null],
+  ["koharu", "普段は何してるの？", "お部屋でお菓子づくりしてるよ♡", "holiday"], ["hinano", "いつも何飲んでるの？", "紅茶だよ。", "drink"],
   ["hinano", "眠いなあ", "紅茶でも飲む？", null], ["koharu", "プリン食べたい", "半分あげるの！", null], ["yui", "好きな色は？", "それはひみつ！", null],
 ];
 test("AIが自分の言い方で答えても、聞いた事の答えならノートに書き、関係ない話では書かない", () => {
@@ -51,6 +53,12 @@ test("AIが自分の言い方で答えても、聞いた事の答えならノー
     const m = MEMBERS.find((x) => x.id === id); reset(m); app.takeNote(said, m, asked);
     assert.deepStrictEqual(Array.from(state.newNotes, (n) => n.id), want ? [want] : [], asked + " → " + said);
   }
+});
+
+test("「覚えてる？」の問いに出た言葉は、推しの答えとして数えない", () => {
+  const m = MEMBERS.find((x) => x.id === "koharu"), said = "サンドイッチなの！", text = said + "もんだいなの！こはるの一度に食べられるプリンの数は、なーんだ？";
+  reset(m); app.takeNote(text, m, "お昼何食べた？", said); assert.strictEqual(state.newNotes.length, 0);
+  reset(m); app.takeNote("プリンなの！" + text, m, "お昼何食べた？", "プリンなの！"); assert.strictEqual(state.newNotes[0].id, "food");
 });
 
 test("どのノートも、書いてある聞き方で聞いて答えを言われれば、AIの返事でも書ける", () => {

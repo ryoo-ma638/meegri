@@ -147,8 +147,15 @@ test("AIの答えは、画面が使う範囲にそろえる", async () => {
   assert.deepEqual((await go(talk(), { reply: "あ".repeat(500), emotion: "rage", aff: 999, mood: "x" })).body, { reply: "あ".repeat(140), emotion: "happy", aff: 12, mood: 0 });
   assert.deepEqual((await go(talk(), "```json\n" + JSON.stringify(GOOD) + "\n```")).body, GOOD);
   assert.equal((await go(evaluate(), { ...VERDICT, score: 500 })).body.score, 100);
-  assert.equal((await go(evaluate(), { ...VERDICT, rank: "SSS" })).status, 502);
+  assert.deepEqual((await go(evaluate(), { ...VERDICT, rank: "A+" })).body, { ...VERDICT, rank: "" });   // 画面は点からランクを決めるので、ランクが崩れても講評は捨てない
   assert.equal((await go(evaluate(), { ...VERDICT, score: undefined })).status, 502);
+});
+
+test("推しの第一声など、AIが作っていない直前の言葉を、AIへ伝える", async () => {
+  const ai = fakeAI(GOOD); await answer("POST", talk({ user: "聞こえちゃった", lead: "おなかが鳴りそうだったの。\n聞こえた？" }), ai.deps); await answer("POST", talk(), ai.deps);
+  const sys = ai.calls.map((c) => c.body.systemInstruction.parts[0].text);
+  assert.match(sys[0], /【直前に自分が言った言葉】「おなかが鳴りそうだったの。 聞こえた？」/); assert.doesNotMatch(sys[1], /直前に自分が言った/);
+  assert.equal((await answer("POST", talk({ lead: "あ".repeat(301) }), ai.deps)).status, 400);
 });
 
 test("オーナーコードは、合えば200、違うときと未設定のときは403", async () => {

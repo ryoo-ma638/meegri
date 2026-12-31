@@ -490,7 +490,7 @@
   .giftbox li:has(.endface){ min-height:88px; padding-left:92px; display:flex; flex-direction:column; justify-content:center; } .giftbox .endface{ position:absolute; left:10px; top:10px; bottom:10px; width:70px; height:auto; margin:0; border-radius:10px; } .giftbox .faceimg{ width:88px; margin-left:-44px; }
   @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
-  .judging .rank, .judging #bestLine, .judging .repo-missions, .judging .repo .actions{ visibility:hidden; } .judging .idolfb, .judging .endingcard, .judging .grow, .judging .repo-detail, .judging .note{ display:none; }   /* AIの採点を待つ間は、点で決まる物を出さない */
+  .judging .rank, .judging .repo-missions, .judging .repo .actions{ visibility:hidden; } .judging .idolfb, .judging .endingcard, .judging .grow, .judging .repo-detail, .judging .note{ display:none; }   /* AIの採点を待つ間は、点で決まる物を出さない */
   .total{ margin-top:8px; font-size:15px; color:var(--muted); } .total b{ font:900 44px/1.1 var(--display); color:var(--ink); }
   .bestline{ font-size:13px; color:var(--muted); }
   .newbest{ display:inline-block; padding:5px 14px; border-radius:16px; background:var(--gold); color:#3a2200; font-size:14px; font-weight:800; }
@@ -522,7 +522,7 @@
   .idolfb{ position:relative; padding:13px 16px; border-radius:18px; background:#fff; color:var(--ink); font-size:15px; font-weight:700; line-height:1.65; }
   .idolfb small{ display:block; font-size:12px; color:var(--muted); }
   .aiv{ margin-top:12px; padding:13px 16px; border-radius:16px; background:var(--raise); font-size:14px; line-height:1.7; } .aiv p{ margin:4px 0 0; }
-  .ailoading{ margin-top:12px; font-size:14px; color:var(--soft); }
+  .ailoading{ font-size:14px; font-weight:700; color:var(--muted); }
   .repo-detail{ margin-top:6px; }
   .items{ display:flex; flex-direction:column; gap:8px; }
   .item{ display:flex; gap:10px; padding:11px 14px; border-radius:14px; background:var(--raise); font-size:14px; line-height:1.55; }
@@ -955,7 +955,7 @@ const FAV = {
 };
 // 自己ベスト（ローカル保存）
 const BEST_KEY="meegri_best_v1";
-function loadBest(){ try{ return JSON.parse(localStorage.getItem(BEST_KEY))||{}; }catch(e){ return {}; } }
+function loadBest(){ try{ const b=JSON.parse(localStorage.getItem(BEST_KEY))||{}; Object.keys(b).forEach(function(k){ b[k].rank=rankOf(b[k].score); }); return b; }catch(e){ return {}; } }   // 前の版は、点と合わないランクを残していることがある
 function saveBest(b){ try{ localStorage.setItem(BEST_KEY, JSON.stringify(b)); }catch(e){} }
 let BEST = loadBest();
 
@@ -1112,6 +1112,7 @@ function allProfiles(){
 // 浮気バレ：他メンの名前が出たら検知（言い方しだいで強さが変わる）
 function detectJealousy(text){
   if(!state.member || typeof MEMBERS==="undefined") return null;
+  text=text.replace(/[かばず]ゆい/g,"");   // 「目がかゆい」「まばゆい」を、ゆいの名前と間違えない
   for(var i=0;i<MEMBERS.length;i++){
     var o=MEMBERS[i]; if(o.id===state.member.id) continue;
     var given=String(o.name).split(/\s+/).pop(), full=String(o.name).replace(/\s+/g,"");
@@ -1438,7 +1439,11 @@ const tts = {
       speechSynthesis.speak(u);
     }catch(e){}
   },
-  stop(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  stop(){ try{ speechSynthesis.cancel(); }catch(e){} },
+  unlock(){   // iPhoneは、押した時に一度話させておかないと、そのあとの声が鳴らない。最初の操作で、無音を1回だけ話させる
+    if(this.ready || !("speechSynthesis" in window)) return; this.ready=true;
+    try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  }
 };
 
 /* ============================================================
@@ -1839,13 +1844,15 @@ const EMOS=["normal","happy","shy","surprised","think","sad","annoyed","angry"];
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function clampNum(v,a,b){ v=Number(v); if(isNaN(v)) v=0; return Math.max(a,Math.min(b,Math.round(v))); }
 const AI_TEXT_MAX=300;       // 1つの発言をAIへ送る上限。声の入力は長くなるので切る（サーバーの上限 lib/ai.js の MAX.text と同じ）
+// AIが知らない、直前の推しの言葉（第一声・沈黙の時の声かけなど、台本の分）。AIが言った言葉なら HISTORY にあるので、空にする
+function leadLine(){ const l=(state.log||[]).filter(function(x){ return x.who!=="me"; }).pop(), h=HISTORY[HISTORY.length-1]; return l && !(h && h.text.slice(0,140)===l.text) ? l.text.slice(0,AI_TEXT_MAX) : ""; }
 async function aiReply(text, m){
   text=text.slice(0,AI_TEXT_MAX);
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 4500), call=state.callId;
   try{
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ member:m.id,   // 名前や性格は、サーバー側（lib/ai.js）が番号から引く
-        nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(-8), user:text,
+        nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(-8), lead:leadLine(), user:text,
         memory:(state.useMemory && state.memory)?state.memory:null,
         relation: state.jealousy ? {type:"jealousy", name:state.jealousy.name, intensity:state.jealousy.intensity} : (state.loyalty ? {type:"loyalty"} : null), pass:ownerPass() }) });
     clearTimeout(to);
@@ -2158,29 +2165,29 @@ const NOTES={
     { id:"color", label:"好きな色", ans:"ピンク", key:"客席がピンク", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["黄色","水色"] },
     { id:"food", label:"好きな食べ物", ans:"からあげ", key:"からあげ！ライブの前", q:/(食べ物|食べもの|好物|何食べ)/, got:/(からあげ|唐揚げ|から揚げ)/, how:"好きな食べ物は？", ng:["カレー","おすし"] },
     { id:"bday", label:"誕生日", ans:"7月7日", key:"7月7日", q:/誕生日/, how:"誕生日はいつ？", ng:["6月7日","8月7日"] },
-    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", q:/(休みの日|休日|お休み|オフ|趣味)/, how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
+    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
     { id:"morning", label:"朝の日課", ans:"走ること", ok:/(走|ランニング|ジョギング)/, key:"朝に走ってる", q:/(朝|日課|スポーツ|運動)/, how:"スポーツが好きなんだ", ng:["ヨガ","お散歩"] },
     { id:"dance", label:"新曲のむずかしい所", ans:"くるっと回る所", ok:/回/, key:"くるって回る所", q:/(新曲|ダンス|振り付け|振付)/, got:/(くるっ|回る|まわる)/, how:"ダンスの話がしたい", ng:["ジャンプする所","さいごのポーズ"] },
     { id:"view", label:"いちばん好きな景色", ans:"ライブの景色", ok:/ライブ/, key:"あの景色がいちばん好き", q:/(ライブ|景色)/, got:/景色/, how:"ライブの話がしたい", ng:["海の景色","山の上の景色"] },
-    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ|席)/, key:"いちばん後ろの席まで", q:/(夢|目標)/, how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
+    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ)/, key:"いちばん後ろの席まで", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
   hinano:[
     { id:"color", label:"好きな色", ans:"紫", ok:/(紫|むらさき)/, key:"紫かな", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["白","紺色"] },
     { id:"food", label:"好きな食べ物", ans:"オムライス", key:"オムライスかな", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ナポリタン","シチュー"] },
     { id:"bday", label:"誕生日", ans:"11月8日", key:"11月8日", q:/誕生日/, how:"誕生日はいつ？", ng:["10月8日","11月18日"] },
-    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本|読書)/, key:"喫茶店で本を読んで", q:/(休みの日|休日|お休み|オフ|趣味)/, how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
+    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本(?!当|気|番|人|日)|読書)/, key:"喫茶店で本を読んで", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
     { id:"seat", label:"喫茶店で座る席", ans:"窓のそば", ok:/窓/, key:"窓のそば", q:/(カフェ|喫茶|席)/, how:"カフェの話がしたい", ng:["いちばん奥","カウンター"] },
-    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", q:/(カフェ|喫茶|紅茶|飲み物|飲む)/, how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
+    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", q:/(カフェ|喫茶|紅茶|飲み物|飲[むんみ])/, how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
     { id:"sound", label:"本を読む時に聞く音", ans:"雨の音", ok:/雨/, key:"雨の音を聞きながら", q:/(本(?!当|気)|読書|音)/, how:"本が好きなんだ", ng:["波の音","ピアノの曲"] },
-    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", q:/(夢|目標)/, how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
+    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
   koharu:[
     { id:"color", label:"好きな色", ans:"ミント色", ok:/ミント/, key:"ミント色", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["レモン色","さくら色"] },
     { id:"food", label:"好きな食べ物", ans:"プリン", key:"プリンなの", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ケーキ","いちご"] },
     { id:"bday", label:"誕生日", ans:"3月3日", ok:/(3月3日|ひなまつり)/, key:"3月3日", q:/誕生日/, how:"誕生日はいつ？", ng:["3月13日","4月3日"] },
-    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", q:/(休みの日|休日|お休み|オフ|趣味)/, got:/お菓子(づくり|作り|をつく|を作)/, how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
+    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", q:/(休みの日|休みは|休日|お休み|オフ|趣味|普段|ふだん)/, got:/お菓子(づくり|作り|をつく|を作)/, how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
     { id:"animal", label:"いちばん好きな動物", ans:"うさぎ", key:"うさぎがいちばん", q:/動物/, how:"動物が好きなんだ", ng:["ねこ","ハムスター"] },
     { id:"plush", label:"お部屋のうさぎのぬいぐるみの数", ans:"5匹", ok:/(5|５|五)/, key:"うさぎの子が5匹", q:/ぬいぐるみ/, got:/(5|５|五)(匹|つ|個|こ)/, how:"ぬいぐるみが好きなんだ", ng:["3匹","10匹"] },
     { id:"pudding", label:"一度に食べられるプリンの数", ans:"3個", ok:/(3|３|三)/, key:"プリンなら3個", q:/(プリン|甘い|スイーツ)/, got:/(3|３|三)(個|こ|つ)/, how:"甘いものが好きなんだ", ng:["2個","6個"] },
-    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン/, key:"プリンのお店", q:/(夢|目標)/, how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
+    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン.*(店|屋)/, key:"プリンのお店", q:/(夢(?!みたい|のよう|じゃ|中)|目標)/, how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
 };
 const QUIZ={
   yui:{ ask:"ねえねえ、わたしの{x}、覚えてる？", ok:"せいかーい！覚えててくれたの！？うれしすぎる〜！", ng:"ぶっぶー！「{x}」だよ〜。次は当ててね！" },
@@ -2196,8 +2203,8 @@ function knownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return not
 function unknownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return noteOf(mid)[n.id]==null; }); }
 function noteTotal(){ return MEMBERS.reduce(function(a,m){ return a+knownNotes(m.id).length; },0); }
 // 推しの返事に、まだ書いていない話があればノートへ
-function takeNote(text, m, asked){   // asked＝AIの返事の時だけ、その前のあなたの言葉
-  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0 || (asked && x.q.test(asked) && (x.got||x.ok||new RegExp(x.ans)).test(text)); })[0]; if(!n) return null;
+function takeNote(text, m, asked, said){   // asked＝AIの返事の時だけ、その前のあなたの言葉。said＝AIが言った分（後ろに足した「覚えてる？」の問いは、答えとして数えない）
+  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0 || (asked && x.q.test(asked) && (x.got||x.ok||new RegExp(x.ans)).test(said||text)); })[0]; if(!n) return null;
   if((state.newNotes||[]).some(function(x){ return x.id===n.id; })) return null;
   (state.newNotes||(state.newNotes=[])).push(n);
   if(SETTINGS.saveRecords!==false){ (NOTE[m.id]||(NOTE[m.id]={}))[n.id]=0; saveNote(); }
@@ -2281,7 +2288,7 @@ function secretReply(text, m){
   if(!RX_SECRET.test(text) || state.rehearsal) return null;
   if(lvNow()<4) return { text:SECRET_NO[m.id], emotion:"shy", aff:4, mood:2, sg:ASK_SG };
   const t=freshLine(SECRET[m.id]); if(!t) return null;
-  state.secretDone=true; return { text:fill(t,m), emotion:"shy", aff:9, mood:6, sg:["ないしょにするね","教えてくれてありがとう","もっと知りたい"] };
+  const first=!state.secretDone; state.secretDone=true; return { secret:first, text:fill(t,m), emotion:"shy", aff:9, mood:6, sg:["ないしょにするね","教えてくれてありがとう","もっと知りたい"] };
 }
 
 // ===== きょうの目標・来場スタンプ・称号 =====
@@ -2649,7 +2656,8 @@ function tickTimer(){
   const typing = (state.typingUntil||0) > now;
   // フェアタイマー：AI/相手の思考・返答中(busy)と、タイピング中は止める。喋っている間は進む（本番のミーグリ時間）
   // フェアタイマー：AIの“返信思考”中(aiThinking)とタイピング中だけ止める。通信ラグ演出・喋りは時間に含む（本番のミーグリ準拠）
-  if(state.aiThinking || typing){ state.endAt += (now - (state.lastTick||now)); }
+  const asking = state.recording && state.micWait>0 && now-state.micWait<15000;   // マイクの許可を聞かれている間（返事が来ない端末のため、15秒まで）
+  if(state.aiThinking || typing || asking){ state.endAt += (now - (state.lastTick||now)); }
   state.lastTick=now;
   const left = state.endAt - now;
   const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
@@ -2722,7 +2730,7 @@ function startReveal(total, rank, gift){
     [350, function(){}],
     [1000, function(skip){ if(skip) num.textContent=total; else countUp(num, total, 850); }],
     [560, function(skip){ num.dataset.stop="1"; num.textContent=total; rk.classList.remove("wait"); if(!skip) se("stamp"); }],
-    [420, function(skip){ bl.classList.remove("wait"); if(rank==="S"||rank==="A") spawnConfetti(); if(!skip && rank==="S") se("fanfare"); else if(!skip && rank==="A") se("mission"); }]
+    [420, function(skip){ bl.classList.remove("wait"); if((rank==="S"||rank==="A") && screenNow==="result") spawnConfetti(); if(!skip && rank==="S") se("fanfare"); else if(!skip && rank==="A") se("mission"); }]
   ].concat(lis.map(function(li){ return [200, function(skip){ li.classList.remove("wait"); if(!skip) se(li.classList.contains("done")?"note":"pip"); }]; }));
   if(gift && gift.length) REVEAL.list.push([350, function(){}], [0, function(){ if(screenNow==="result") openGift(gift); }]);
   if(calm) skipReveal(); else revealNext();
@@ -2885,7 +2893,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   const hand=(r && r.hand) || handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
   idolMsg(text);
-  takeNote(text, state.member, r && r.asked);
+  takeNote(text, state.member, r && r.asked, r && r.said);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((!state.rehearsal && (BUS[state.bu]||{}).hype)||1)); }
@@ -2908,14 +2916,16 @@ function nextSay(){
   if(own.length>2 && fresh(nx).length) own.splice(2, own.length, fresh(nx)[0]);   // 3つ目の候補は、まだ聞いていないこと
   return own.concat(fresh(nx).slice(0,2), fresh(state.exchanges?SAY.mid:SAY.first), fresh(SAY.mid)).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,3);
 }
+function noTail(t){ return t.replace(/\u2060?([！？])$/,"\u2060$1"); }   // 最後の「！」「？」を、前の字と同じ行に残す
 function renderChips(){
   const cc=document.getElementById("chips"); cc.innerHTML="";
   nextSay().forEach(function(t){
     const b=document.createElement("button"); b.className="chip"+(t.length<=7?" s":""); b.innerHTML=ph(t);
+    if(t.length>7 && !b.querySelector("wbr")) b.textContent=noTail(t);   // 文節の切れ目が無い長い言葉は、「！」だけが次の行に落ちないように折る
     b.onclick=function(){ submitText(t, true); };
     cc.appendChild(b);
   });
-  if(cc.offsetHeight>58) Array.from(cc.children).forEach(function(b){ b.textContent=b.textContent.replace(/([！？])$/,"\u2060$1"); });   // 狭い画面で3行になる時は、文節で折らずに2行に収める
+  if(cc.offsetHeight>58) Array.from(cc.children).forEach(function(b){ b.textContent=noTail(b.textContent); });   // 狭い画面で3行になる時は、文節で折らずに2行に収める
 }
 function updateSendBtn(){
   document.getElementById("sendBtn").disabled = state.busy || !document.getElementById("talkInput").value.trim();
@@ -2992,7 +3002,8 @@ async function respond(text, a, chip){
   const abuse=(a.category==="insult"||a.category==="physical"), qa=abuse?null:answerQuiz(text, m);
   if(qa) r=qa;
   const t0=performance.now();
-  if(!abuse && !qa && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.asked=text; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(r.secret && state.aiAllowed) HISTORY.push({role:"user",text:text},{role:"idol",text:r.text});   // 用意した「ひみつ」を話し、AIには話した事だけ伝える
+  if(!abuse && !qa && !r.secret && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.asked=text; r.said=ai.text; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
   if(el<wait) await sleep(wait-el);
   t.remove();
@@ -3167,7 +3178,8 @@ function ruleScore(){
 function decideResult(ev){
   if(state.result) return state.result;
   const save = SETTINGS.saveRecords!==false;   // 「記録を残す」設定（OFF＝練習モード・保存しない）
-  const total=ev?capOwn(clampNum(ev.score,0,100)):ruleScore(), rank=rankOf(total), eid=decideEnding(total, rank), ed=ENDING_MAP[eid];
+  const rule=ruleScore(), ai=ev?capOwn(clampNum(ev.score,0,100)):rule;
+  const total=state.inappropriate>0?Math.min(ai,rule):ai, rank=rankOf(total), eid=decideEnding(total, rank), ed=ENDING_MAP[eid];
   const mid=state.member.id, prevBest=BEST[mid], isNewBest=beatsBest(total, prevBest), wasNew=save && !DEX[eid], gift=[];
   let oshi="", day="";
   state.lastEnding=eid; state.repoScore=total;
@@ -3205,8 +3217,8 @@ function showResult(){
   // AIと話した回は、会話全体の採点を待ってから決める。待つ間は、点や結末を出さない
   const mine=state.judging={};
   scr.classList.add("judging"); document.getElementById("totalScore").textContent="…";
-  av.innerHTML='<div class="ailoading">AIが会話を講評しています…</div>';
-  aiEvaluate().then(function(ev){ if(state.judging!==mine) return; state.judging=null; drawResult(decideResult(ev)); });
+  document.getElementById("bestLine").innerHTML='<div class="ailoading">AIが会話を講評しています…</div>';   // 点のすぐ下。スクロールしなくても、待っている理由が分かる
+  aiEvaluate().then(function(ev){ if(state.judging!==mine) return; state.judging=null; const r=decideResult(ev); if(!r.ev) r.ev=ev;   /* 待つ間に裏へ回って先に記録した回も、講評の文は出す */ drawResult(r); });
 }
 // 決まった結果を画面に出す
 function drawResult(r){
@@ -3234,7 +3246,7 @@ function drawResult(r){
   else if(state.silenceFills>=2) fb="言葉に詰まっちゃったかな？焦らなくて平気。短い一言でもわたしはうれしいよ♡";
   else if(state.oneSidedCount>0) fb="いっぱいお話してくれてうれしい！次はわたしの話も聞いてくれると、もっと楽しいな♡";
   else if(state.mood<40) fb="うーん…今日はちょっと困っちゃう場面もあったかも。でも来てくれてありがとう、また話そ？";
-  document.getElementById("idolFb").innerHTML="<small>"+esc(state.member.name)+"より</small>"+ph(ev && ev.comment || asIch(fb, state.member));
+  document.getElementById("idolFb").innerHTML="<small>"+esc(state.member.name)+"より</small>"+ph(ev && !state.inappropriate && ev.comment || asIch(fb, state.member));
   document.getElementById("aiVerdict").innerHTML=ev?'<div class="aiv"><b>AIの講評</b><p>よかった所：'+ph(ev.good)+'</p><p>次に試すこと：'+ph(ev.advice)+'</p></div>':"";
 
   const items=[];
@@ -3308,9 +3320,9 @@ function saveRepoImage(){
     g.fillStyle="#fff6ea"; box(40,40,W-80,H-80,40); g.fill();
     g.fillStyle="#a01350"; g.font="800 44px "+F; g.textBaseline="alphabetic"; g.fillText("ミーグリレポ", 90, 130);
     g.fillStyle="#fff"; box(90,170,250,300,28); g.fill(); g.globalAlpha=.3; g.fillStyle=m.color; g.fill(); g.globalAlpha=1;
-    if(img) g.drawImage(img, 95, 176, 240, 300);
+    if(img){ g.save(); g.clip(); g.drawImage(img, 95, 176, 240, 300); g.restore(); }   // すぐ上で描いた写真の枠で切る
     g.fillStyle="#3a2b33"; g.font="800 56px "+F; g.fillText(m.name, 380, 250);
-    g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305);
+    g.fillStyle="#75636c"; g.font="32px "+F; g.fillText(repoMeta(), 380, 305, 640);
     g.fillStyle="#a01350"; g.font="900 130px "+F; g.fillText(document.getElementById("rank").textContent, 380, 450);
     g.fillStyle="#3a2b33"; g.font="800 48px "+F; g.fillText(state.repoScore+" / 100点", 520, 440);
     let y=540;
@@ -3325,7 +3337,7 @@ function saveRepoImage(){
       if(!blob){ toast("画像を作れませんでした"); return; }
       const name="meegri-repo.png";
       const file=(typeof File==="function") ? new File([blob], name, {type:"image/png"}) : null;
-      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(){}); return; }
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(e){ if(!e || e.name!=="AbortError") toast("画像を保存できませんでした。もう一度押してください"); }); return; }
       const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
       toast("レポの画像を保存しました");
@@ -3604,8 +3616,9 @@ function toggleMic(){
     recog=new SR(); recog.lang="ja-JP"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
     var input=document.getElementById("talkInput");
     state.micFinal="";
+    recog.onstart=function(){ state.micWait=0; state.lastActivityAt=performance.now(); if(!input.value) document.getElementById("draft").textContent="聞いています…"; };
     recog.onresult=function(e){
-      var interim="";
+      var interim=""; state.micWait=0;
       for(var i=e.resultIndex;i<e.results.length;i++){
         var tr=fixSpeech(e.results[i][0].transcript);
         if(e.results[i].isFinal) state.micFinal+=tr; else interim+=tr;
@@ -3622,12 +3635,13 @@ function toggleMic(){
       notice(denied ? "マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "音声入力が止まりました。文字で入力してね");
     };
     recog.onend=function(){ if(state.recording){ try{ recog.start(); }catch(e){} } };  // ★自分でオフにするまで聞き続ける（途中の間で切れない）
-    state.recording=true; updateMicUI();
+    tts.stop();   // 推しの声を、マイクが拾わないように
+    state.recording=true; state.micWait=performance.now(); updateMicUI();
+    document.getElementById("draft").textContent="マイクを準備しています…";
     recog.start();
-    document.getElementById("draft").textContent="聞いています…";
   }catch(e){ state.recording=false; updateMicUI(); toast("音声入力を開始できませんでした"); }
 }
-function detachRecog(r){ r.onresult=r.onerror=r.onend=null; }
+function detachRecog(r){ r.onstart=r.onresult=r.onerror=r.onend=null; }
 function cancelPendingMic(){
   if(!micPending) return;
   var r=micPending.r; clearTimeout(micPending.timer); micPending=null;
@@ -3636,7 +3650,7 @@ function cancelPendingMic(){
 function stopMic(submit){
   cancelPendingMic();
   var wasRec=state.recording, r=recog;
-  state.recording=false; recog=null; updateMicUI();
+  state.recording=false; state.micWait=0; recog=null; updateMicUI();
   if(!r) return;
   if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} return; }
   // 最後の認識結果を受け取ってから、1回だけ送る
@@ -3655,7 +3669,7 @@ function toast(msg){
 }
 function shareResult(){
   const ed=ENDING_MAP[state.lastEnding]||{}, m=state.member;
-  const txt="【meegri ミーグリ練習】"+(m?m.name:"")+"とのミーグリ → "+(ed.icon||"")+(ed.name||"")+"！ ランク"+document.getElementById("rank").textContent+"／"+document.getElementById("totalScore").textContent+"点 #ミーグリ練習 #meegri";
+  const txt="【meegri ミーグリ練習】"+(m?m.name:"")+"とのミーグリ → "+(ed.icon||"")+(ed.name||"")+"！ ランク"+(state.result||{}).rank+"／"+state.repoScore+"点 #ミーグリ練習 #meegri";
   if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
   else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("結果をコピーしました！"); }).catch(function(){ toast("コピーできませんでした"); }); }
   else { toast("シェア非対応の環境です"); }
@@ -3761,11 +3775,11 @@ function init(){
 }
 // 最初の操作で音を出せるようにし、ボタンには押した音を付ける（送る音・録音のボタンは別）
 document.addEventListener("click", function(e){
-  audio(); playMusic(music.song);
+  audio(); playMusic(music.song); tts.unlock();
   const b=e.target.closest && e.target.closest("button"); if(b && !b.closest("#chips,#sendBtn,#micBtn")) se("tap");
 }, true);
-document.addEventListener("visibilitychange", function(){ if(document.hidden) pauseTalk(); if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
-window.addEventListener("pagehide", function(){ if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ pauseTalk(); if(state.judging) decideResult(null); } if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+window.addEventListener("pagehide", function(){ if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す（iPhoneは裏へ回った後に閉じると届かないので、すぐ上でも残す）
 window.addEventListener("popstate", function(){ nav.on=false; goBack(); syncNav(); });
 document.addEventListener("click", function(){ setTimeout(syncNav, 0); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !e.isComposing && topModal()) goBack(); });
