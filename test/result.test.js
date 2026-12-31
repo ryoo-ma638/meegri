@@ -126,7 +126,7 @@ test("見せる順：点→推しの一言→お題→次に試すこと→覚�
 
 const texts = require("./load-app")(["RESULT_SAY", "MEMBERS", "phrases"]);
 test("結果の一言は、3人の話し方で、起きた事ごとに全部ある", () => {
-  const keys = ["S", "A", "B", "C", "D", "rude", "push", "quiet", "gaps", "oneway", "moody"];
+  const keys = ["S", "A", "B", "C", "D", "rude", "push", "quiet", "gaps", "oneway", "moody", "jealous"];
   for (const m of texts.MEMBERS) {
     const say = texts.RESULT_SAY[m.id];
     assert.deepStrictEqual(Object.keys(say).sort(), [...keys].sort());
@@ -160,4 +160,28 @@ test("暴言の回は、AIの褒め言葉も助言も出さない", async () => 
 test("もらった物は窓で見せているので、結果画面では畳んでおく", async () => {
   const day = (await show({}, ev(92))).el("dayLine").innerHTML;
   assert.ok(day.startsWith("<details") && !day.includes("<details open") && day.includes("きょうの目標"));
+});
+
+test("おかえりエンドは最初の1回だけ。2回目からは、点に合った結末になる", () => {
+  const a = setup({ useMemory: true });
+  assert.strictEqual(a.decideResult(ev(70)).eid, "okaeri");
+  a.state.result = null; assert.notStrictEqual(a.decideResult(ev(70)).eid, "okaeri");
+});
+
+test("採点の項目と一言は、起きた事に合わせる", async () => {
+  const items = async (call) => (await show(call)).el("items").innerHTML.replace(/<wbr>/g, "");
+  const quiet = await items({ exchanges: 0, cutoff: true });
+  assert.ok(quiet.includes("やりとり") && !quiet.includes("時間切れ") && !quiet.includes("ちょうどいい"));   // 話していない回に、話し方の評価を出さない
+  assert.ok((await items({ chipCount: 4 })).includes("半分より多く自分の言葉"));
+  assert.ok((await items({ chipCount: 6 })).includes("1回でも自分の言葉"));
+  assert.ok((await items({ rehearsal: true, cutoff: true })).includes("まもなくお時間です"));   // リハーサルでは残り時間が見えない
+  const other = await show({ jealousyStrong: true, mood: 50 });
+  assert.ok(other.el("idolFb").innerHTML.replace(/<wbr>/g, "").includes("ほかの子の話") && other.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("ほかの推しの名前"));
+});
+
+test("自己ベスト更新は、前の記録を超えた時だけ出す", async () => {
+  const first = await show({}, ev(80));
+  assert.ok(first.el("bestLine").innerHTML.includes("はじめての記録"));
+  const b = setup({}, ev(90)); b.BEST.yui = { score: 50, rank: "C" }; b.showResult(); await tick();
+  assert.ok(b.el("bestLine").innerHTML.includes("自己ベスト更新"));
 });

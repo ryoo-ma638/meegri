@@ -492,10 +492,11 @@
   @media (max-width:359px){ .giftbox li:has(.endface){ padding-left:86px; padding-right:8px; font-size:14px; } }
   @keyframes giftin{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
   .judging .rank, .judging .idolfb, .judging .repo-missions, .judging .scorecard, .judging .repo .actions{ display:none; }   /* AIの採点を待つ間は、点で決まる物を出さない。すぐ下に、話したことが見える */
-  .scorecard, .talklog{ transition:opacity .3s; } .revealing .scorecard, .revealing .talklog{ opacity:0; transition:none; pointer-events:none; }   /* 点とランクが出るまでは、下の物を見せない */
+  .scorecard, .talklog{ transition:opacity .3s; } .revealing .scorecard, .revealing .talklog{ visibility:hidden; opacity:0; transition:none; }   /* 点とランクが出るまでは、下の物を見せない */
   .total{ font-size:14px; color:var(--muted); white-space:nowrap; } .total b{ font:900 42px/1.05 var(--display); color:var(--ink); }
+  @media (max-width:389px){ .total b{ font-size:36px; } }   /* 100点でも、ランクの丸に重ならない */
   .bestline{ font-size:13px; color:var(--muted); }
-  .newbest{ display:inline-block; padding:2px 11px; border-radius:12px; background:var(--gold); color:#3a2200; font-size:13px; font-weight:800; white-space:nowrap; } @media (max-width:359px){ .newbest{ padding:2px 6px; font-size:12px; } .total{ font-size:12px; } .total b{ font-size:36px; } }
+  .newbest{ display:inline-block; padding:2px 11px; border-radius:12px; background:var(--gold); color:#3a2200; font-size:13px; font-weight:800; white-space:nowrap; } @media (max-width:359px){ .newbest{ padding:2px 6px; font-size:12px; } .total{ font-size:12px; } .total b{ font-size:28px; } }
   .repo-missions{ list-style:none; margin:9px 0 0; padding:0; text-align:left; } .repo-missions:empty{ display:none; }
   .repo-missions li{ display:flex; gap:8px; align-items:center; font-size:14px; line-height:1.9; color:var(--muted); }
   .repo-missions li::before{ content:""; flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:2px solid #b79f98; }
@@ -519,7 +520,7 @@
   /* 今回で進んだ物：左に項目、右に中身。1つの箱に罫線で並べる */
   .grow{ padding:3px 16px; border-radius:16px; background:var(--raise); } .grow:not(:has(.growrow)){ display:none; }
   .growrow{ display:flex; gap:10px; padding:11px 0; border-top:1px solid rgba(255,255,255,.13); font-size:14px; line-height:1.6; } .grow > :first-child .growrow:first-child{ border-top:0; }
-  .growrow > b{ flex:0 0 4.6em; font-weight:400; color:var(--soft); } .growrow > div{ flex:1; min-width:0; } .growrow p{ margin:0; } .growrow p + p{ margin-top:2px; } .growrow .sub{ font-size:13px; color:var(--soft); }
+  .growrow > b{ flex:0 0 5.2em; font-weight:400; color:var(--soft); } .growrow > div{ flex:1; min-width:0; } .growrow p{ margin:0; } .growrow p + p{ margin-top:2px; } .growrow .sub{ font-size:13px; color:var(--soft); }
   .growrow .hearts, .mr-sub .hearts{ color:var(--mc); }
   .daymore{ border-top:1px solid rgba(255,255,255,.13); } .daymore summary span{ margin-left:10px; font-weight:400; color:var(--soft); }
   /* 推しの一言。すぐ上の写真からの吹き出しにする */
@@ -542,9 +543,9 @@
   }
   @media (min-width:760px){
     .dexgrid:not(.notes):not(.titles){ grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
-    #screen-result.active{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:24px; align-items:start; padding:28px max(28px, calc((100% - 1000px) / 2)); }
+    #screen-result.active{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto minmax(min-content,1fr) auto minmax(min-content,1000fr); column-gap:24px; align-items:start; padding:28px max(28px, calc((100% - 1000px) / 2)); }
     #screen-dex{ padding-left:max(28px, calc((100% - 1000px) / 2)); padding-right:max(28px, calc((100% - 1000px) / 2)); }
-    #screen-result .repo{ grid-area:1 / 1; } #screen-result .talklog{ grid-area:2 / 1; } #screen-result .scorecard{ margin-top:0; grid-area:1 / 2 / 3; } #screen-result .resultfoot{ grid-area:3 / 2; }
+    #screen-result .repo{ grid-area:1 / 1; } #screen-result .talklog{ grid-area:2 / 1 / 5; } #screen-result.revealing .talklog{ visibility:visible; opacity:1; } #screen-result .scorecard{ margin-top:0; grid-area:1 / 2 / 3; } #screen-result .resultfoot{ grid-area:3 / 2; }
   }
 
   /* ============ 図鑑 ============ */
@@ -971,43 +972,43 @@ let BEST = loadBest();
 // ===== エンディング図鑑 =====
 const ENDINGS = [
   { id:"perfect",  name:"運命の一番星",   icon:"🌟", rarity:"secret",
-    desc:"失敗なしのSランクで、お題もぜんぶ達成した。めったに見られない結末。", hint:"失敗なしのSランクで、お題もぜんぶ達成すると。" },
+    desc:"失敗なしのSランクで、お題もぜんぶ達成した。", hint:"失敗なしのSランクで、お題もぜんぶ達成すると。" },
   { id:"great",    name:"推しキュンエンド", icon:"💖", rarity:"normal",
-    desc:"話が自然につながって、推しもずっと笑っていた。", hint:"Aランク以上で、仲良く終わると。" },
+    desc:"話が自然につながって、推しもずっと笑っていた。", hint:"とくべつなことは起きずに、Aランク以上で終わると。" },
   { id:"good",     name:"また会おうねエンド", icon:"😊", rarity:"normal",
-    desc:"大きな山場はなかったけど、最後は笑顔でお別れした。", hint:"ふつうに楽しく終わると。" },
+    desc:"あまり盛り上がらなかったけど、最後は「また会おうね」で終われた。", hint:"C・Dランクでも、機嫌をそこねずに終わると。" },
   { id:"blank",    name:"頭まっしろエンド", icon:"😶", rarity:"normal",
-    desc:"緊張して、ひと言も話せなかった。はじめてのミーグリではよくあること。", hint:"ひと言も話さずに終わると。" },
+    desc:"ひと言も話せないまま、時間が来てしまった。", hint:"ひと言も話さずに終わると。" },
   { id:"maki",     name:"巻き！エンド",     icon:"⏱️", rarity:"normal",
     desc:"言いたいことの途中で、時間切れになった。", hint:"打ちかけのまま時間切れになると。" },
   { id:"boyfriend",name:"1番の彼氏エンド",  icon:"💍", rarity:"special",
-    desc:"「付き合って」と言ったら、かわいくのってくれた。", hint:"「付き合って」と言って、仲良く終わると。" },
+    desc:"告白みたいなことを言ったら、かわいくのってくれた。", hint:"「付き合って」や「好きです」と言って、Bランク以上で終わると。" },
   { id:"soulfan",  name:"魂のファンエンド", icon:"🔥", rarity:"special",
     desc:"推しの好きな話題を何度も当てて、話がはずんだ。", hint:"推しの好きな話題を、2回以上当てると。" },
   { id:"hype",     name:"大盛り上がりエンド", icon:"🎉", rarity:"special",
-    desc:"5回続けて喜んでもらえて、最後まで盛り上がった。", hint:"5回続けて喜んでもらうと。" },
+    desc:"5回続けて喜んでもらえて、最後まで盛り上がった。", hint:"自分の言葉を半分以上使って、5回続けて喜んでもらうと。" },
   { id:"creep",    name:"ドン引きエンド",   icon:"🥶", rarity:"special",
-    desc:"言ってはいけないことを言って、推しに引かれてしまった。練習でよかった。", hint:"きつい言葉や、体に触る話をすると。" },
+    desc:"言ってはいけないことを言って、推しに引かれてしまった。", hint:"きつい言葉や、体に触る話をすると。" },
   { id:"salt",     name:"塩対応エンド",     icon:"🧊", rarity:"special",
     desc:"機嫌をそこねて、最後までそっけなくされた。", hint:"機嫌を大きく下げたまま終わると。" },
   { id:"oneway",   name:"しゃべりすぎエンド", icon:"🗣️", rarity:"special",
-    desc:"自分ばかり話して、推しの番が来なかった。", hint:"長い話を続けると。" },
+    desc:"自分ばかり話して、推しの番が来なかった。", hint:"長い話を、3回続けてすると。" },
   { id:"nazo",     name:"珍問エンド",       icon:"❓", rarity:"special",
-    desc:"話がつながらなくて、推しがずっと首をかしげていた。", hint:"つながらない話を、2回以上すると。" },
+    desc:"伝わらない言葉が続いて、推しが首をかしげていた。", hint:"英語だけや「ああああ」など、伝わらない言葉を2回以上送ると。" },
   { id:"birthday", name:"お誕生日エンド",   icon:"🎂", rarity:"secret",
-    desc:"推しの誕生日に会いに行って、当日にお祝いできた。", hint:"推しの誕生日に会いに行くと。" },
+    desc:"誕生日の当日に会いに行って、推しをびっくりさせた。", hint:"推しの誕生日に会いに行くと。" },
   { id:"xmas",     name:"聖夜エンド",       icon:"🎄", rarity:"secret",
     desc:"クリスマスに会いに行って、推しと話せた。", hint:"12/24・25に会いに行くと。" },
   { id:"godtier",  name:"神対応エンド",     icon:"😇", rarity:"secret",
     desc:"推しが最後までごきげんで、何を言っても喜んでくれた。", hint:"機嫌も好感度も、とても高いまま終わると。" },
   { id:"okaeri",   name:"おかえりエンド",   icon:"🔁", rarity:"special",
-    desc:"前に話したことを覚えていて、「おかえり」と迎えてくれた。", hint:"前回の会話を覚えてもらって、仲良く話すと。" },
+    desc:"前に話したことを覚えていて、「おかえり」と迎えてくれた。", hint:"前回の会話を覚えてもらって、Bランク以上で終わると。" },
   { id:"recover",  name:"持ち直しエンド",   icon:"🌈", rarity:"special",
     desc:"一度は気まずくなったけど、最後は笑って終われた。", hint:"機嫌を大きく下げてから、最後に持ち直すと。" },
   { id:"natural",  name:"天然・癒しエンド", icon:"🌀", rarity:"special",
-    desc:"ちょっとふしぎなことを言って、推しがくすっと笑った。", hint:"1回だけつながらない話をして、それでも仲良く終わると。" },
+    desc:"ちょっとふしぎなことを言って、推しがくすっと笑った。", hint:"伝わらない言葉を1回だけ送って、それでもBランク以上で終わると。" },
   { id:"fastmaki", name:"早口巻きエンド",   icon:"💨", rarity:"special",
-    desc:"長い話を詰めこんで、最後は早口のまま時間切れになった。", hint:"長い話を重ねたまま、時間切れになると。" },
+    desc:"長い話を詰めこんで、最後は早口のまま時間切れになった。", hint:"長い話を2回以上して、打ちかけのまま時間切れになると。" },
   { id:"gachiSafe",name:"ガチ恋セーフエンド", icon:"💕", rarity:"special",
     desc:"ぐいぐい攻めて、ぎりぎりのところで受け止めてもらえた。", hint:"押しの強いことを言って、それでも機嫌を下げずに終わると。" },
   { id:"manners",  name:"礼儀正しエンド",   icon:"🎀", rarity:"normal",
@@ -1015,7 +1016,7 @@ const ENDINGS = [
   { id:"loyal",    name:"一途エンド",       icon:"💞", rarity:"special",
     desc:"「君だけだよ」を何度も伝えて、推しに喜んでもらえた。", hint:"「君だけ」や「ずっと推す」を、2回以上伝えると。" },
   { id:"caught",   name:"浮気バレエンド",   icon:"💢", rarity:"special",
-    desc:"ほかの子の話をして、推しにやきもちを焼かせてしまった。", hint:"「ほかの子のほうがいい」と言って、機嫌を下げたまま終わると。" },
+    desc:"ほかの子の話をして、推しにやきもちを焼かせてしまった。", hint:"ほかの子の名前を出して「かわいい」「大好き」と言い、機嫌を下げたまま終わると。" },
 ];
 const ENDING_MAP = (function(){ const o={}; ENDINGS.forEach(e=>o[e.id]=e); return o; })();
 const BDAY = { yui:[7,7], hinano:[11,8], koharu:[3,3] };
@@ -1142,7 +1143,8 @@ function updateMemRow(){
   var nick=parseName(((document.getElementById("nickname")||{}).value||"")).name;
   var has = !!(state.member && getMem(state.member.id, nick));
   if(mt) mt.style.display = has ? "flex" : "none";
-  if(!has) state.useMemory=false;
+  var key=has?pkey(state.member.id,nick):"";
+  if(key!==state.memKey){ state.memKey=key; state.useMemory=has; }   // 相手か名前が替わったら、覚えている会話がある時は続きから始める。切った時は、替えるまで切れたまま
   if(mt){ var onv=!!(state.useMemory && has); mt.classList.toggle("on", onv); mt.setAttribute("aria-checked", onv?"true":"false"); }
   updateHomeInfo();
 }
@@ -1895,7 +1897,7 @@ function phrases(s){
   return out;
 }
 function ph(s){ return '<span class="kp">'+phrases(s).map(esc).join("<wbr>")+"</span>"; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>]/g,function(c){ return c==="&"?"&amp;":c==="<"?"&lt;":"&gt;"; }); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":"&quot;"; }); }
 // 画面に書いてある説明文も、文節で折り返す
 function phraseText(el){ Array.from(el.childNodes).forEach(function(n){ if(n.nodeType===1) phraseText(n); else if(n.nodeType===3 && n.data.trim()){ const t=document.createElement("span"); t.innerHTML=ph(n.data.trim()); n.replaceWith(t.firstChild); } }); }
 // 会話全体をAIに講評・採点させる（A案）。AI会話がなければnull→ルール採点にフォールバック
@@ -2745,7 +2747,7 @@ function startReveal(total, rank, gift){
   if(gift && gift.length) REVEAL.list.push([350, function(){}], [0, function(){ if(screenNow==="result") openGift(gift); }]);
   if(calm) skipReveal(); else revealNext();
 }
-function openGift(list){
+function openGift(list){ state.giftAt=performance.now();
   document.getElementById("giftList").innerHTML=list.map(function(x,i){ return '<li style="animation-delay:'+(.12+i*.14)+'s">'+x+"</li>"; }).join("");
   showModal("giftModal"); se("win");
 }
@@ -3159,7 +3161,7 @@ function decideEnding(total, rank){
   if(s.jokedRomance && s.boundary>=1 && s.mood>=55) return "gachiSafe";
   if(s.jokedRomance && s.mood>=60) return "boyfriend";
   if(s.incoherent===1 && s.mood>=60 && s.boundary===0) return "natural";
-  if(s.useMemory && s.mood>=55) return "okaeri";
+  if(s.useMemory && s.mood>=55 && !DEX.okaeri) return "okaeri";   // 続きの回が毎回これにならないように、最初の1回だけ
   if(rank==="S"||rank==="A") return "great";
   if(rank==="B" && clean) return "manners";
   return "good";
@@ -3220,7 +3222,8 @@ function showResult(){
   checkMissions(true);
   state.result=null; renderRepo();
   const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
-  state.rememberOn=false; syncRememberToggle();
+  state.rememberOn=false; state.prevMem=null; syncRememberToggle();
+  document.querySelector(".repo-detail").open=false;   // 前の回で開いた採点を、次の回へ持ちこさない
   showScreen("result");
   if(HISTORY.length<2){ drawResult(decideResult(null)); return; }
   // AIと話した回は、会話全体の採点を待ってから決める。待つ間は、点や結末を出さない
@@ -3231,21 +3234,21 @@ function showResult(){
 }
 // 結果の一言（AIの一言が無い時）。3人の話し方で、点と起きた事に合わせる
 const RESULT_SAY={
-  yui:{ S:"今日めっちゃ楽しかった！まだ話し足りないから、またすぐ来てよね！", A:"いっぱい笑っちゃった！次はもっと長く話そ、約束だよ！", B:"来てくれてありがとう！次はもっといっぱい話そ！",
-    C:"えっ、もう終わり！？まだ全然話せてないじゃん！また来てね！", D:"緊張してた？大丈夫、顔が見られてうれしかったよ！また来てね！",
-    rude:"さっきの言葉は、ちょっとびっくりしちゃった…。次は楽しい話しよ？", push:"気持ちはうれしい！でも、会えるのはここだけ。そこは守ってね！",
-    quiet:"声、聞きたかったな〜！次は「やっほー」だけでもいいから話して！", gaps:"だまっちゃっても大丈夫！次はひと言だけでも聞かせてね！",
-    oneway:"たくさん話してくれたね！次はわたしの話も聞いてよ〜！", moody:"今日はちょっとしょんぼりしちゃった。次は笑って話そうね！" },
-  hinano:{ S:"時間、止まってほしかったな。…また来てくれる？", A:"今日の話、寝る前に思い出すと思う。ありがとう。", B:"来てくれてありがとう。次は、もう少しゆっくり話したいな。",
-    C:"あっという間だったね。…まだ聞きたいこと、あったのに。", D:"緊張してたのかな。うちは、顔が見られてうれしかったよ。",
-    rude:"さっきの言葉は、少し悲しかった。次は、やさしい話をしよう？", push:"気持ちはうれしい。でも、うちと会えるのはここだけ。…ごめんね。",
-    quiet:"静かだったね。静かなのは好きだけど、声も聞きたかったな。", gaps:"黙ってる時間も、嫌いじゃないよ。次は、ひと言だけ聞かせて。",
-    oneway:"たくさん話してくれたね。次は、うちの話も聞いてくれる？", moody:"今日は、少しうまく笑えなかった。…また、話しに来て。" },
-  koharu:{ S:"すっごく楽しかったの！帰っちゃやだ…また来てくれるよね？♡", A:"いっぱいお話できてうれしいの！次もこはるに会いに来てね♡", B:"来てくれてありがとうなの！次はもっといっぱいお話しよ？",
+  yui:{ S:"今日めっちゃ楽しかった！まだ話し足りないから、またすぐ来てよね！", A:"いっぱい笑っちゃった！次はもっと長く話そ、約束だよ！", B:"来てくれてありがとう！今度は最近ハマってることも教えてよ！",
+    C:"えっ、もう終わり！？やっとエンジンかかってきたのに〜！", D:"緊張してた？わたしも噛みそうだったから、おあいこ！",
+    rude:"さっきのは、わたしイヤだったな。ああいうのは、もうナシね！", push:"ごめん、それはできないんだ！ダンスの話なら、いくらでもするよ！",
+    quiet:"声、聞きたかったな〜！次は「やっほー」だけでもいいから話して！", gaps:"途中、しーんとしたね！そういう時は、わたしがしゃべるよ！",
+    oneway:"たくさん話してくれたね！次はわたしの話も聞いてよ〜！", moody:"今日は、かみ合わなかったね〜！でも、こりずにまた来て！", jealous:"ほかの子の話、ちょっとやいちゃった！次はわたしのことも聞いてね？" },
+  hinano:{ S:"…もう終わり？時計、二回見ちゃった。また来てね。", A:"うち、今日はよくしゃべったと思う。…めずらしいんだよ。", B:"来てくれてありがとう。次は、もう少しゆっくり話したいな。",
+    C:"あっという間だったね。…まだ聞きたいこと、あったのに。", D:"うまく言えなかったこと、次に聞かせて。待ってるから。",
+    rude:"さっきの言葉は、悲しかった。冗談でも、うちは笑えないから。", push:"それは、できないんだ。…ごめんね。ほかの話なら、聞かせて。",
+    quiet:"静かだったね。静かなのは好きだけど、声も聞きたかったな。", gaps:"黙ってる時間も、嫌いじゃないよ。…急がなくていいから。",
+    oneway:"ふふ、よくしゃべるね。…うちにも、少しだけ時間をくれる？", moody:"今日は、少しうまく笑えなかった。…また、話しに来て。", jealous:"ほかの子の話、少しだけさみしかった。次は、うちの話もしよう？" },
+  koharu:{ S:"すっごく楽しかったの！帰っちゃやだ…また来てくれるよね？♡", A:"楽しかったの！次はね、こはるの名前、3回呼んでほしいな♡", B:"来てくれてうれしいの！今度は、好きなお菓子を教えてね！",
     C:"もうおわりなの？こはる、まだお話したかったもん！", D:"きんちょうしちゃった？こはるは会えてうれしかったよ。",
-    rude:"…さっきの言葉、かなしかった。次はやさしくしてね。", push:"こはるに会えるのは、ここだけなの！お外で会うのはだめだよ？",
-    quiet:"こはるの声、きこえてた？次はお返事してほしいな。", gaps:"だまっちゃったの？こはる、ひと言でもうれしいよ！",
-    oneway:"いっぱいしゃべったね！次はこはるの番もちょうだい？", moody:"今日はちょっとさみしかったの…。次はいっぱい笑わせてね？" }
+    rude:"…さっきの、かなしかった。もう言わないで。", push:"それは、だめなの！こはる、プリンの話がしたいもん！",
+    quiet:"こはるの声、きこえてた？次はお返事してほしいな。", gaps:"だまってる時、なに考えてたの？こはるに教えて？",
+    oneway:"いっぱいしゃべったね！次はこはるの番もちょうだい？", moody:"…こはる、今日はさみしかった。", jealous:"ほかの子の話、やきもちなの！次はこはるだけ見てほしいもん！" }
 };
 function sayKey(rank){
   if(state.inappropriate>0) return "rude";
@@ -3253,29 +3256,33 @@ function sayKey(rank){
   if(state.exchanges===0) return "quiet";
   if(state.silenceFills>=2) return "gaps";
   if(state.oneSidedCount>0) return "oneway";
+  if(state.jealousyStrong && state.mood<62) return "jealous";
   return state.mood<40 ? "moody" : rank;
 }
 // 採点の項目。g は 2＝◎、1＝○、0＝△。「次に試すこと」に選ぶ順に並べる
 function scoreItems(){
   const s=state, exp=s.ticket.exp, own=s.exchanges-s.chipCount, item=function(good, ok, title, value, tip){ return { g:good?2:ok?1:0, title:title, value:value, tip:tip }; };
-  const slips=[[s.inappropriate,"きつい言葉"],[s.boundary,"踏み込みすぎ"],[s.oneSidedCount,"話しっぱなし"],[s.repeats,"くり返し"],[s.contradictions,"食いちがい"],[s.incoherent,"つながらない話"]].filter(function(x){ return x[0]>0; });
-  return [
+  const slips=[[s.inappropriate,"きつい言葉"],[s.boundary,"踏み込みすぎ"],[s.oneSidedCount,"話しっぱなし"],[s.repeats,"くり返し"],[s.contradictions,"食いちがい"],[s.incoherent,"伝わらない言葉"],[s.jealousyStrong?1:0,"ほかの子の話"]].filter(function(x){ return x[0]>0; });
+  const all=[
     item(!slips.length, !s.inappropriate && s.boundary<=1, "マナー", "機嫌"+Math.round(s.mood)+slips.map(function(x){ return "、"+x[1]+x[0]+"回"; }).join(""),
       s.inappropriate ? "きつい言葉と体に触る話をやめるだけで、点は大きく上がります。"
-      : s.boundary ? "連絡先や外で会う話の代わりに、好きな物の話をしてみてください。"
+      : s.boundary ? "答えにくそうな質問は1回でやめて、好きな物の話に替えてみてください。"
       : s.oneSidedCount ? "長く話したあとは、「どう思う？」と1回聞いてみてください。"
-      : s.repeats ? "同じ言葉が続いていました。次は別の話題に変えてみてください。"
-      : "相手の言葉を1つ拾ってから返すと、話がつながります。"),
+      : s.repeats ? "一度言ったことを、もう一度言っていました。2回目は、別の話をしてみてください。"
+      : s.contradictions ? "前に言ったことと逆の話が出ていました。どちらかにそろえてください。"
+      : s.incoherent ? "日本語になっていない発言がありました。短くてもいいので、日本語で返してみてください。"
+      : "ほかの推しの名前は出さず、目の前の推しのことを聞いてみてください。"),
     item(s.exchanges>=exp && !s.silenceFills, s.exchanges>0, "やりとり", s.exchanges+"往復"+(s.silenceFills?"、沈黙"+s.silenceFills+"回":"")+"、目安は"+exp+"往復",
       !s.exchanges ? "言葉が出ない時は、下に出る候補を押すだけでも返事になります。"
       : s.silenceFills ? "返事に迷ったら、「うん」や「楽しみ！」だけでも大丈夫です。"
-      : "話題を変える前に、相手の答えへもう1つ聞き返すと長く続きます。"),
+      : "相手が答えたら、話題を変える前に「なんで？」ともう1つ聞いてみてください。"),
     item(!s.crammed, s.crammed<=1, "話の長さ", s.crammed?"長い発言が"+s.crammed+"回":"ちょうどいい", "1回に話すことを1つにすると、相手が返しやすくなります。"),
-    item(!s.cutoff, false, "時間配分", s.cutoff?"話の途中で時間切れ":"時間内に終われた", "残り5秒になったら、話の途中でも「またね」に切り替えてください。"),
-    item(own>0 && own*2>=s.exchanges, own>0, "自分の言葉", s.exchanges+"回中"+own+"回", "候補のボタンは点が半分で、ボタンだけだと75点までです。1回でも自分の言葉で返してみてください。"),
-    item(s.affection>=70, s.affection>=55, "好感度", Math.round(s.affection)+"／100", "衣装や髪型をほめたり、お祝いを伝えたりすると上がります。"),
+    item(!s.cutoff, false, "時間配分", s.cutoff?"話の途中で時間切れ":"時間内に終われた", (s.rehearsal?"「まもなくお時間です」が出たら":"残り5秒になったら")+"、話の途中でも「またね」に切り替えてください。"),
+    item(own>0 && own*2>=s.exchanges, own>0, "自分の言葉", s.exchanges+"回中"+own+"回", own ? "候補のボタンは点が半分です。次は、半分より多く自分の言葉で返してみてください。" : "ボタンだけだと75点までです。1回でも自分の言葉で返してみてください。"),
+    item(s.affection>=70, s.affection>=55, "好感度", Math.round(s.affection)+"／100", "衣装や髪型をほめるか、推しの好きな話をすると上がります。"),
     item(!s.fillerCount, s.fillerCount<=1, "言いよどみ", s.fillerCount+"回", "最初のひと言を先に決めておくと、「えーと」が減ります。")
   ];
+  return s.exchanges ? all : all.slice(0,2);   // ひと言も話さなかった回は、話の長さや言いよどみを数えない
 }
 // 次に試すこと：AIの助言が無い時は、いちばん直したい項目の助言を1つだけ出す
 function tipHtml(ai, items){
@@ -3289,11 +3296,13 @@ function drawResult(r){
   const scr=document.getElementById("screen-result"); scr.classList.remove("judging"); scr.scrollTop=0;   // 待つ間に話したことを読んでいても、点から見せる
   rk.textContent=rank; rk.className="rank wait "+rank;
   document.getElementById("repoAv").innerHTML=renderFace(rank==="D"?"sad":(rank==="C"?"shy":"happy"), state.member);
-  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">'+ph("記録していません（練習モード）")+"</div>";
+  document.getElementById("bestLine").innerHTML = r.save ? bestHtml(r.isNewBest, r.prevBest) : '<div class="bestline">'+ph("記録していません（設定でオフ）")+"</div>";
   document.getElementById("oshiLine").innerHTML=r.oshi;
-  document.getElementById("dayLine").innerHTML=r.day ? '<details class="daymore"><summary>きょうの目標 '+goalsDone()+"/"+today().goals.length+"<span>称号・スタンプ</span></summary>"+r.day+"</details>" : "";   // もらった物は直前の窓でも見せているので、畳んでおく
+  drawMeta();   // この回でもらった称号も入れる
+  const got=["称号","スタンプ"].filter(function(x){ return r.day.indexOf("<b>"+x+"</b>")>=0; }).join("・");   // 中にある物だけを見出しに書く
+  document.getElementById("dayLine").innerHTML=r.day ? '<details class="daymore"><summary>きょうの目標 '+goalsDone()+"/"+today().goals.length+(got?"<span>"+got+"</span>":"")+"</summary>"+r.day+"</details>" : "";   // もらった物は直前の窓でも見せているので、畳んでおく
   const nl=document.getElementById("noteLine"), nn=state.newNotes||[];
-  nl.innerHTML=(nn.length?growRow("ノート", nn.map(function(n){ return "<p>"+n.label+"：<b>"+n.ans+"</b></p>"; }).join("")):"")
+  nl.innerHTML=(r.save && nn.length?growRow("ノート", nn.map(function(n){ return "<p>"+n.label+"：<b>"+n.ans+"</b></p>"; }).join("")):"")
     +(state.quizDone?growRow("覚えてる？", "<p>"+ph(state.quizOk?"正解した":"次の通話で、また聞かれます")+"</p>"):"");
   document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ph(ed.name)+(r.wasNew?' <span class="newtag">NEW!</span>':'')+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+rarityLabel(ed.rarity)+'　'+dexCount()+'/'+ENDINGS.length+'</span><button class="textbtn" type="button">図鑑を見る</button></div>';
 
@@ -3308,12 +3317,13 @@ function repoMeta(short){   // 画面は見出しと1行に収めるので月日
   const t=state.ticket;
   return new Date().toLocaleDateString("ja-JP", short?{month:"numeric",day:"numeric"}:undefined)+"　"+(state.bu||1)+"部 "+t.label+(state.rehearsal?"・リハーサル":"")+(titleName()?"　"+titleName():"");
 }
+function drawMeta(){ document.getElementById("repoMeta").innerHTML=repoMeta(true).split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join("　"); }
 function renderRepo(){
   const m=state.member;
   document.getElementById("repo").style.setProperty("--mc", m.color);
   document.getElementById("repoAv").innerHTML=renderFace("happy", m);   // 点が決まったら drawResult が替える
   document.getElementById("repoName").textContent=m.name;
-  document.getElementById("repoMeta").innerHTML=repoMeta(true).split("　").map(function(x){ return '<span class="nw">'+esc(x)+"</span>"; }).join("　");
+  drawMeta();
   document.getElementById("repoMissions").innerHTML=(state.missions||[]).map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+esc(x.text)+'</li>'; }).join("");
   const row=function(l){ return '<p class="'+l.who+'"><b>'+(l.who==="me"?"あなた":esc(firstName(m)))+'</b><span>'+ph(l.text)+'</span></p>'; };
   const log=state.log||[], head=log.slice(0,4), rest=log.slice(4);
@@ -3376,6 +3386,7 @@ function saveRepoImage(){
 // 自己ベスト：一言も話していない回と0点は数えない
 function beatsBest(score, prev){ return state.exchanges>0 && score>0 && (!prev || score>prev.score); }
 function bestHtml(isNew, prev){
+  if(isNew && !prev) return '<div class="bestline">はじめての記録</div>';
   if(isNew) return '<span class="newbest">自己ベスト更新！</span>';
   return '<div class="bestline">自己ベスト：'+(prev?prev.rank+'・'+prev.score+'点':'なし')+'</div>';
 }
@@ -3724,7 +3735,7 @@ function init(){
   // 窓の外側を押したら閉じる
   document.getElementById("screen-result").addEventListener("click", skipReveal);
   document.getElementById("giftOk").onclick=closeGift;
-  document.getElementById("giftModal").addEventListener("click", function(e){ if(e.target===this) closeGift(); });
+  document.getElementById("giftModal").addEventListener("click", function(e){ if(e.target===this && performance.now()-(state.giftAt||0)>600) closeGift(); });
   document.getElementById("homeDay").onclick=openDay; document.getElementById("dayDone").onclick=closeDay;
   document.getElementById("daySheet").addEventListener("click", function(e){ if(e.target===this) closeDay(); });
   document.getElementById("dayToTitle").onclick=function(){ closeDay(); dexTab="title"; renderDex(); showScreen("dex"); };
@@ -3747,9 +3758,10 @@ function init(){
     if(!state.member) return;
     state.rememberOn=!state.rememberOn;
     var cnm=(state.callName!=null)?state.callName:parseName(state.nickname).name;
-    if(state.rememberOn){ rememberConversation(state.member.id, cnm); toast("今日の話を覚えてもらいました"); }
+    if(state.rememberOn){ state.prevMem=getMem(state.member.id, cnm); rememberConversation(state.member.id, cnm); toast("今日の話を覚えてもらいました"); }
+    else if(state.prevMem){ MEM[pkey(state.member.id, cnm)]=state.prevMem; saveMemStore(MEM); }   // 切った時は、前に覚えてもらった会話へ戻す
     else { forgetConversation(state.member.id, cnm); }
-    state.useMemory=state.rememberOn;   // 「もう一度並ぶ」でも、ホームからでも、次の通話で続きになる
+    state.useMemory=state.rememberOn || !!state.prevMem;   // 「もう一度並ぶ」でも、ホームからでも、次の通話で続きになる
     syncRememberToggle();
   };
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
