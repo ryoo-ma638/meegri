@@ -357,8 +357,10 @@
   @keyframes blink{ 0%,60%,100%{ opacity:.25; transform:translateY(0); } 30%{ opacity:1; transform:translateY(-3px); } }
 
   .chips{ display:flex; gap:8px; transition:opacity .15s; }
-  .chip{ flex:1 1 auto; min-width:64px; text-wrap:balance; min-height:50px; border-radius:14px; border:1.5px solid rgba(255,255,255,.55); background:rgba(20,8,28,.72); color:#fff; font:700 13.5px/1.35 var(--text); padding:5px 6px; cursor:pointer; }
+  .chip{ flex:1 1 auto; min-width:min-content; text-wrap:balance; min-height:50px; border-radius:14px; border:1.5px solid rgba(255,255,255,.55); background:rgba(20,8,28,.72); color:#fff; font:700 13.5px/1.35 var(--text); padding:5px 6px; cursor:pointer; }
   .chip.s{ flex-shrink:0; }
+  .chip .kp{ overflow-wrap:normal; }   /* 言葉の途中では折らない。入りきらない組は tight、それでも無理なら wrap（fitChips） */
+  .chips.tight .chip{ font-size:12px; padding:5px 3px; } .chips.wrap{ flex-wrap:wrap; }
   .chip:active{ background:var(--mc); color:var(--on-mc); }
   .controls{ display:flex; align-items:center; justify-content:space-between; }
   .rbtn{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(255,255,255,.17); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
@@ -1037,6 +1039,8 @@ function talkSec(ticket, diff){ return Math.round(ticket.sec*(diff?diff.secMul:1
 // 返しの候補。3つずつ出し、言った物は外す
 const SAY = {
   first:["はじめまして！","今日の衣装、似合ってる","名前を呼んで！"],
+  again:["また会いに来たよ","今日の衣装、似合ってる","名前を呼んで！"],   // 前に通話したことがある相手
+  back:["ただいま！","会いたかった！","元気だった？"],   // 推しが「おかえり」と言った通話
   mid:["休みの日は何してる？","ハートして！","好きな色は？","最近ハマってることは？","手を振って！","新曲、楽しみ！"],
   last:["また来るね！","今日はありがとう！","ずっと応援してる！"]
 };
@@ -1297,12 +1301,18 @@ function detectEvent(m){
   return null;
 }
 const EVENT = {
-  birthday:{ led:"HAPPY BIRTHDAY", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂" },
-  xmas:    { led:"MERRY XMAS",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄" },
-  valentine:{ led:"VALENTINE",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！" },
-  halloween:{ led:"HALLOWEEN",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃" },
-  newyear: { led:"HAPPY NEW YEAR",          open:"あけましておめでとう！今年もよろしくね🎍" },
-  tanabata:{ led:"TANABATA",             open:"短冊に何お願いした？わたしは…ナイショ✨" },
+  birthday:{ led:"HAPPY BIRTHDAY", open:"今日は…わたしの誕生日に会いに来てくれたの！？うれしすぎる…！🎂",
+      sg:["誕生日おめでとう！","今日の衣装、似合ってる","名前を呼んで！"] },
+  xmas:    { led:"MERRY XMAS",  open:"メリークリスマス！聖夜に会えるなんて特別だね🎄",
+      sg:["メリークリスマス！","今日の衣装、似合ってる","名前を呼んで！"] },
+  valentine:{ led:"VALENTINE",  open:"はい、チョコ…なんてね♡ バレンタインに会えてうれしい！",
+      sg:["チョコ、ほしい！","今日の衣装、似合ってる","名前を呼んで！"] },
+  halloween:{ led:"HALLOWEEN",        open:"トリックオアトリート！お菓子くれなきゃ…なんちゃって🎃",
+      sg:["お菓子あげる！","いたずらして！","今日の衣装、似合ってる"] },
+  newyear: { led:"HAPPY NEW YEAR",          open:"あけましておめでとう！今年もよろしくね🎍",
+      sg:["あけましておめでとう！","今年もよろしくね","今日の衣装、似合ってる"] },
+  tanabata:{ led:"TANABATA",             open:"短冊に何お願いした？わたしは…ナイショ✨",
+      sg:["また会えますように","こっちもナイショ","ヒントちょうだい！"] },
 };
 
 /* ============================================================
@@ -1786,6 +1796,16 @@ const TOPICS=[
   { id:"support", re:/応援して(る|ます|い)/, emo:"happy", aff:7, say:{ yui:["その言葉でもう1曲踊れる！ほんとにありがとう！","ちゃんと届いてるよ。だからがんばれるんだ！"], hinano:["ありがとう。その一言、帰ってからも思い出すと思う。","…うん。背中、押してもらった気がする。"], koharu:["うれしいの〜！こはる、もっとがんばるもん！","えへへ、いちばん近くで見ててね♡"] }, sg:["ずっと見てるよ","次のライブ行くね","無理しないでね"] },
   { id:"cheer", re:/(応援|励まし|元気(を)?(ちょうだい|ください|出して|わけて)|よしよし|ほめて|褒めて)/, emo:"happy", aff:8, say:{ yui:["まかせて！フレー、フレー、{nick}！いま何をがんばってるの？","{nick}ならできる！わたしが保証する！"], hinano:["うん。{nick}は、ちゃんとやれてるよ。いま何をがんばってるの？","大丈夫。うちが見てるから、いつも通りでね。"], koharu:["がんばれがんばれ〜♡ なにをがんばってるの？","よしよし、えらいの！こはるが花まるあげるもん！"] }, sg:["仕事だよ","テスト勉強！","元気出た！"] },
   { id:"tsuri", re:/釣って/, emo:"wink", aff:9, say:{ yui:["今日は{nick}しか見えてないよ！…釣れた？"], hinano:["…ねえ。帰らないでって言ったら、困る？"], koharu:["こはるのこと、いちばんにしてくれなきゃやだもん♡"] }, sg:["釣られた！","心臓に悪い","もう一回！"] },
+  // --- 第一声の候補への返し ---
+  { id:"tadaima", re:/ただいま/, emo:"happy", aff:7, say:{ yui:["えへへ、ただいまって言われるの、うれしい！今日はどんな一日だった？"], hinano:["ふふ、ただいま、だって。…うれしいな。今日はどんな日だった？"], koharu:["えへへ、ただいまなの！？お家みたいでうれしいもん♡今日は何してたの？"] }, sg:["楽しい一日だったよ","ちょっと疲れてる","会いたかった！"] },
+  { id:"xmas", re:/メリ.?クリ/, emo:"happy", aff:8, say:{ yui:["メリークリスマス！今日は{nick}がいちばんのプレゼント！"], hinano:["メリークリスマス。…{nick}と過ごせて、あったかいな。"], koharu:["メリークリスマスなの！サンタさんに、{nick}に会いたいってお願いしたもん♡"] }, sg:["今日の衣装、似合ってる","名前を呼んで！","ハートして！"] },
+  { id:"choco", re:/チョコ.{0,3}(ほしい|欲しい|ちょうだい)/, emo:"shy", aff:8, say:{ yui:["ほんと！？じゃあ画面ごしに、はいっ！ちゃんと受け取って！"], hinano:["ふふ、はい。…画面ごしだから、気持ちだけね。"], koharu:["はい、あーんなの！…画面だから届かないもん！気持ちはあげる♡"] }, sg:["ありがとう！","名前を呼んで！","ハートして！"] },
+  { id:"treat", re:/お菓子.{0,3}(あげる|どうぞ)/, emo:"happy", aff:8, say:{ yui:["やったー！じゃあ、いたずらはなしにしてあげる！"], hinano:["ありがとう。…じゃあ、いたずらは我慢するね。"], koharu:["わーいなの！お菓子くれる{nick}、だいすきだもん♡"] }, sg:["ハートして！","名前を呼んで！","好きな食べ物は？"] },
+  { id:"trick", re:/いたずらして/, emo:"wink", aff:8, say:{ yui:["いいの！？じゃあ…わっ！！…びっくりした？"], hinano:["いいの？…じゃあ、目をそらさないで。…ふふ、それだけ。"], koharu:["えーい、くすぐり攻撃なの〜！…届かないもん！"] }, sg:["びっくりした！","かわいい！","ハートして！"] },
+  { id:"newyear", re:/(あけまして|明けまして|今年もよろしく)/, emo:"happy", aff:8, say:{ yui:["あけましておめでとう！今年もいっぱい会いに来てね！"], hinano:["あけましておめでとう。今年も、{nick}の話をたくさん聞かせてね。"], koharu:["あけましておめでとうなの！今年もこはると、いっぱいお話してね♡"] }, sg:["今日の衣装、似合ってる","名前を呼んで！","将来の夢は？"] },
+  { id:"wish", re:/会えますように/, emo:"shy", aff:8, say:{ yui:["えっ、それ絶対かなうやつ！わたしもお願いしとく！"], hinano:["…そのお願い、うちも同じにしていい？"], koharu:["こはるもおんなじお願いするもん！ぜったいかなうの♡"] }, sg:["ハートして！","手を振って！","名前を呼んで！"] },
+  { id:"secretwish", re:/こっちもナイショ/, emo:"wink", aff:6, say:{ yui:["えーっ、気になる！じゃあ、かなったら教えてね？"], hinano:["ふふ、おあいこだね。…かなったら、こっそり教えて。"], koharu:["ずるいの〜！じゃあ、かなったら教えっこするもん♡"] }, sg:["ヒントちょうだい！","ハートして！","名前を呼んで！"] },
+  { id:"hint", re:/ヒントちょうだい/, emo:"shy", aff:6, say:{ yui:["ヒントはね…今日、もうちょっとかなった！"], hinano:["ヒント？…いま、画面の向こうにいる人のこと。"], koharu:["ヒントはね、大好きな人のことなの！…言いすぎたもん！"] }, sg:["うれしい！","ハートして！","名前を呼んで！"] },
   // --- 相手の話 ---
   { id:"hbd", re:/誕生日.*おめでと|おめでと.*誕生日/, emo:"happy", aff:9, say:{ yui:["ありがとう〜！覚えててくれたの、うれしすぎる！"], hinano:["ありがとう。…いちばんうれしい言葉かも。"], koharu:["わーい！ケーキより先にもらっちゃったもん♡"] }, sg:["いい一年にしてね","ケーキ食べた？","来年も言うね"] },
   { id:"mybday", re:/誕生日/, kind:"s", not:/(いつ|ゆい|ひなの|こはる|きみの|君の|あなたの)/, emo:"surprised", aff:6, say:{ yui:["えーっ、おめでとう！先にお祝いしちゃう！ほしいものある？"], hinano:["お誕生日なんだ。おめでとう。どんなふうに過ごすの？"], koharu:["おめでとうなの〜！ケーキ選んであげるもん！何味がいい？"] }, sg:["ケーキ！","{me}に会えたら十分","のんびりするよ"] },
@@ -1972,6 +1992,7 @@ async function aiReply(text, m){
 }
 // 日本語を、言葉の途中で折り返さないように、文節くらいの長さに区切る（区切れない端末では、そのまま返す）
 const SEG=(typeof Intl!=="undefined" && Intl.Segmenter) ? new Intl.Segmenter("ja",{ granularity:"word" }) : null;
+const PH_HEAD=/^(おめでとう|ちょうだい|クリスマス|よろしく)/;   // 前の字が何でも、ここでは区切れる
 const PH_WORD=/推し度|推しノート|呼ばれ方|終わり方|話し方|自己ベスト|押して話す|覚えてる/g, PH_KANA=/^(ちゃんと|ずっと|もっと|とっても|とても|いちばん|ありがとう|いっぱい|たくさん|ゆっくり|みんな|わたし|こはる|ひなの|また|いい|ほんと|うれしい|かわいい|おはよう)/;
 function phrases(s){
   s=String(s==null?"":s); if(!SEG) return [s];
@@ -1981,7 +2002,7 @@ function phrases(s){
     const w=x.segment, at=x.index, last=cur.slice(-1), hold=keep.some(function(k){ return at>k[0] && at<k[1]; });
     // 句読点や閉じかっこの後、かなの後の漢字・カタカナ・開きかっこ、よく使うかなの言葉の前で区切る
     const kana=/^[ぁ-ん]/.test(w), cut=cur && !hold && !/^([、。！？!?…ー〜」』）・：♡♥♪]|って$|笑$)/.test(w) && /[^、。！？!?…「『（]/.test(cur) && !/[「『（]/.test(last) && !/^[おご]$/.test(prev)
-      && (/[、。！？!?…〜：♡♥♪　 ]/.test(last) || (/[」』）]/.test(last) && !kana) || (last==="・" && cur.length>4) || (cur.length>6 && w.length>1) || /^[「『（]/.test(w) || (/[ぁ-ん]/.test(last) && (!kana || PH_KANA.test(w))));
+      && (/[、。！？!?…〜：♡♥♪　 ]/.test(last) || (/[」』）]/.test(last) && !kana) || (last==="・" && cur.length>4) || (cur.length>6 && w.length>1) || /^[「『（]/.test(w) || PH_HEAD.test(w) || (/[ぁ-ん]/.test(last) && (!kana || PH_KANA.test(w))));
     if(cut){ out.push(cur); cur=w; } else cur+=w;
     prev=w;
   });
@@ -2726,9 +2747,20 @@ function startTalk(){
   if(state.rehearsal) state.missions=[]; else { if(!state.missions || !state.missions.length) state.missions=pickMissions(); state.missions.forEach(function(x){ x.done=false; }); }
   updateMissionChip();
   setStage();
+  // アイドルの第一声（イベント日＞前回の続き＞通常）
+  const ev=state.event && EVENT[state.event], buo=!state.rehearsal && BU_OPEN[state.bu], lvo=!state.rehearsal && (state.lv>=4?LV_OPEN[4]:state.lv>=2?LV_OPEN[2]:null), first=(lvo && Math.random()<.4) ? lvo[m.id] : (buo && Math.random()<.6) ? buo[m.id] : pick(m.open);
+  const openLine = ev ? asIch(ev.open, m)
+                  : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
+                  : fill(first[0], m);
+  // 第一声に合う候補。つながる前の表示にも、同じ物を出す
+  state.backHome=!ev && !!state.memory;
+  state.met=!!state.memory || getRel(m.id, state.callName).sessions>0;
+  const openSg=ev ? ev.sg : state.backHome ? SAY.back : first[1];
+  state.say=openSg.map(function(t){ return fill(t, m); });
   renderChips();
   document.getElementById("screen-talk").classList.toggle("rehearsal", !!state.rehearsal);
   showScreen("talk");
+  fitChips();
   sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+talkSec(t, state.diff)+"秒）"));
   if(state.rehearsal) notice("本番リハーサルでは、残り時間が出ません");
   const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
@@ -2739,13 +2771,8 @@ function startTalk(){
     if(SETTINGS.aiConsent===true) notice(rlLoad().full ? AI_FULL_TEXT : "今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
     else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
   }
-  // アイドルの第一声（イベント日＞前回の続き＞通常）
-  const ev=state.event && EVENT[state.event], buo=!state.rehearsal && BU_OPEN[state.bu], lvo=!state.rehearsal && (state.lv>=4?LV_OPEN[4]:state.lv>=2?LV_OPEN[2]:null), first=(lvo && Math.random()<.4) ? lvo[m.id] : (buo && Math.random()<.6) ? buo[m.id] : pick(m.open);
-  const openLine = ev ? asIch(ev.open, m)
-                  : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
-                  : fill(first[0], m);
   if(!ev && !state.memory && first[2]) state.buOpen=first;
-  idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? null : { sg:first[1], ask:first[2]?"":"open" }));
+  idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? { sg:openSg } : { sg:openSg, ask:first[2]?"":"open" }));
 
   clearInterval(state.idleTimer);
   state.idleTimer = setInterval(checkIdle, 1000); // 無言の検知
@@ -3013,6 +3040,8 @@ function finishIdolReply(text, emotion, aff, mood, r){
   renderChips();
   updateSendBtn();
 }
+// まだ話していない時の候補。第一声に合わせる（おかえり＞前に通話した相手＞はじめて）
+function openSay(){ return state.backHome ? SAY.back : state.met ? SAY.again : SAY.first; }
 function nextSay(){
   const fresh=function(list){ return list.filter(function(x){ return !state.userTexts.some(function(u){ return norm(u)===norm(x); }); }); };
   if(state.almostShown) return fresh(SAY.last).concat(SAY.last).slice(0,3);
@@ -3021,18 +3050,23 @@ function nextSay(){
   const own=fresh(state.say||[]).filter(function(x){ return heard.indexOf(x)<0; }), nx=(state.exchanges>0 && !state.rehearsal) ? unknownNotes(state.member.id).filter(function(n){ return !(state.newNotes||[]).some(function(x){ return x.id===n.id; }); }).slice(0,3).map(function(n){ return n.how; }) : [];
   if(state.lv>=4 && state.exchanges>1 && !state.secretDone && !state.rehearsal) nx.unshift("ひみつ、教えて？");
   if(own.length>2 && fresh(nx).length) own.splice(2, own.length, fresh(nx)[0]);   // 3つ目の候補は、まだ聞いていないこと
-  return own.concat(fresh(nx).slice(0,2), fresh(state.exchanges?SAY.mid:SAY.first), fresh(SAY.mid)).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,3);
+  return own.concat(fresh(nx).slice(0,2), fresh(state.exchanges?SAY.mid:openSay()), fresh(SAY.mid)).filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,3);
 }
-function noTail(t){ return t.replace(/\u2060?([！？])$/,"\u2060$1"); }   // 最後の「！」「？」を、前の字と同じ行に残す
 function renderChips(){
   const cc=document.getElementById("chips"); cc.innerHTML="";
   nextSay().forEach(function(t){
     const b=document.createElement("button"); b.className="chip"+(t.length<=7?" s":""); b.innerHTML=ph(t);
-    if(t.length>7 && !b.querySelector("wbr")) b.textContent=noTail(t);   // 文節の切れ目が無い長い言葉は、「！」だけが次の行に落ちないように折る
     b.onclick=function(){ submitText(t, true); };
     cc.appendChild(b);
   });
-  if(cc.offsetHeight>58) Array.from(cc.children).forEach(function(b){ b.textContent=noTail(b.textContent); });   // 狭い画面で3行になる時は、文節で折らずに2行に収める
+  fitChips();
+}
+// 3つが横に入らない・3行になる時は字を詰め、それでも無理なら2段にする。画面が出ていない間は測れないので何もしない
+function fitChips(){
+  const cc=document.getElementById("chips"); cc.classList.remove("tight","wrap");
+  const bad=function(){ return cc.clientWidth>0 && (cc.scrollWidth>cc.clientWidth+1 || Array.from(cc.children).some(function(b){ return b.offsetHeight>58; })); };
+  if(bad()) cc.classList.add("tight");
+  if(bad()) cc.classList.add("wrap");
 }
 function updateSendBtn(){
   document.getElementById("sendBtn").disabled = state.busy || !document.getElementById("talkInput").value.trim();
@@ -3731,7 +3765,7 @@ function updateMicUI(){
 }
 /* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
 function openKb(){ toggleMore(false); if(state.recording) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
-function closeKb(){ document.getElementById("screen-talk").classList.remove("kb"); var i=document.getElementById("talkInput"); if(i.blur) i.blur(); }
+function closeKb(){ document.getElementById("screen-talk").classList.remove("kb"); fitChips(); var i=document.getElementById("talkInput"); if(i.blur) i.blur(); }
 function toggleMore(on){
   var s=document.getElementById("moreSheet"); s.hidden=!on;
   document.getElementById("moreBtn").setAttribute("aria-expanded", on?"true":"false");
@@ -3882,6 +3916,7 @@ function init(){
   ["pointerdown","mousedown"].forEach(function(t){ document.getElementById("sendBtn").addEventListener(t, function(e){ e.preventDefault(); }); });
   document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && !i.value.trim()) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
   if(window.visualViewport){ ["resize","scroll"].forEach(function(t){ window.visualViewport.addEventListener(t, fitViewport); }); fitViewport(); }
+  window.addEventListener("resize", fitChips);   // 向きや幅が変わったら、候補の詰め方を測り直す
   // キーボードを閉じた後に、画面がずれたまま残らないようにする
   document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;

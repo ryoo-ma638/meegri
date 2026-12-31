@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const loadApp = require("./load-app");
 
-const app = loadApp(["analyze", "generateReply", "state", "MEMBERS", "TOPICS", "FAV_TALK", "ECHO", "SAY", "ASK_SG", "SILENCE_SG", "fill", "selfTalk"]);
+const app = loadApp(["analyze", "generateReply", "state", "MEMBERS", "TOPICS", "FAV_TALK", "ECHO", "SAY", "ASK_SG", "SILENCE_SG", "fill", "selfTalk", "EVENT"]);
 const { state, MEMBERS } = app;
 
 function reset(m, more = {}) {
@@ -49,7 +49,8 @@ for (const m of MEMBERS) {
 
   test(m.name + "：返しの候補は、どれを押しても減点されない", () => {
     const pool = [].concat(...m.open.map((o) => o[1]), ...app.TOPICS.map((t) => (Array.isArray(t.sg) ? t.sg : t.sg[m.id])),
-      ...app.FAV_TALK[m.id].map((t) => t.sg), ...app.ECHO.map((t) => t.sg), app.SAY.first, app.SAY.mid, app.SAY.last, app.ASK_SG, app.SILENCE_SG[m.id]);
+      ...app.FAV_TALK[m.id].map((t) => t.sg), ...app.ECHO.map((t) => t.sg), app.SAY.first, app.SAY.again, app.SAY.back, app.SAY.mid, app.SAY.last, app.ASK_SG, app.SILENCE_SG[m.id],
+      ...Object.values(app.EVENT).map((e) => e.sg));
     for (const raw of pool) {
       reset(m, { ask: "open" });
       const text = app.fill(raw, m), r = reply(text);
