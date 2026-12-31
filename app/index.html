@@ -2151,35 +2151,36 @@ const FAVTXT={ yui:"ダンス・スポーツ・ライブ", hinano:"本・映画�
 const FAVSAY={ yui:"ライブやスポーツ", hinano:"本や映画", koharu:"お菓子や動物" };   // お題は1行に収まる長さにする
 function firstName(m){ return String(m.name).split(/\s+/).pop(); }
 // ===== 推しノート：推しが話したことを人ごとにためて、次の通話の「覚えてる？」で使う =====
-// key は推しの返事にだけ出てくる言い回し（これが出たらノートに書く）、how はそれを聞き出す言葉、ng は「覚えてる？」の外れ
+// key は台本の返事にだけ出てくる言い回し（これが出たらノートに書く）。AIの返事は言い回しが決まらないので、q（あなたの言葉）と got（返事に出た答え。無ければ ok か ans）の両方がそろったら書く。
+// how はそれを聞き出す言葉、ng は「覚えてる？」の外れ
 const NOTES={
   yui:[
-    { id:"color", label:"好きな色", ans:"ピンク", key:"客席がピンク", how:"好きな色は？", ng:["黄色","水色"] },
-    { id:"food", label:"好きな食べ物", ans:"からあげ", key:"からあげ！ライブの前", how:"好きな食べ物は？", ng:["カレー","おすし"] },
-    { id:"bday", label:"誕生日", ans:"7月7日", key:"7月7日", how:"誕生日はいつ？", ng:["6月7日","8月7日"] },
-    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
-    { id:"morning", label:"朝の日課", ans:"走ること", ok:/(走|ランニング|ジョギング)/, key:"朝に走ってる", how:"スポーツが好きなんだ", ng:["ヨガ","お散歩"] },
-    { id:"dance", label:"新曲のむずかしい所", ans:"くるっと回る所", ok:/回/, key:"くるって回る所", how:"ダンスの話がしたい", ng:["ジャンプする所","さいごのポーズ"] },
-    { id:"view", label:"いちばん好きな景色", ans:"ライブの景色", ok:/ライブ/, key:"あの景色がいちばん好き", how:"ライブの話がしたい", ng:["海の景色","山の上の景色"] },
-    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ|席)/, key:"いちばん後ろの席まで", how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
+    { id:"color", label:"好きな色", ans:"ピンク", key:"客席がピンク", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["黄色","水色"] },
+    { id:"food", label:"好きな食べ物", ans:"からあげ", key:"からあげ！ライブの前", q:/(食べ物|食べもの|好物|何食べ)/, got:/(からあげ|唐揚げ|から揚げ)/, how:"好きな食べ物は？", ng:["カレー","おすし"] },
+    { id:"bday", label:"誕生日", ans:"7月7日", key:"7月7日", q:/誕生日/, how:"誕生日はいつ？", ng:["6月7日","8月7日"] },
+    { id:"holiday", label:"休みの日の遊び", ans:"バドミントン", key:"友だちとバドミントン", q:/(休みの日|休日|お休み|オフ|趣味)/, how:"休みの日は何してる？", ng:["ボウリング","釣り"] },
+    { id:"morning", label:"朝の日課", ans:"走ること", ok:/(走|ランニング|ジョギング)/, key:"朝に走ってる", q:/(朝|日課|スポーツ|運動)/, how:"スポーツが好きなんだ", ng:["ヨガ","お散歩"] },
+    { id:"dance", label:"新曲のむずかしい所", ans:"くるっと回る所", ok:/回/, key:"くるって回る所", q:/(新曲|ダンス|振り付け|振付)/, got:/(くるっ|回る|まわる)/, how:"ダンスの話がしたい", ng:["ジャンプする所","さいごのポーズ"] },
+    { id:"view", label:"いちばん好きな景色", ans:"ライブの景色", ok:/ライブ/, key:"あの景色がいちばん好き", q:/(ライブ|景色)/, got:/景色/, how:"ライブの話がしたい", ng:["海の景色","山の上の景色"] },
+    { id:"dream", label:"夢", ans:"うしろの席まで手を振る", ok:/(うしろ|後ろ|席)/, key:"いちばん後ろの席まで", q:/(夢|目標)/, how:"将来の夢は？", ng:["海外でライブをする","振付の先生になる"] } ],
   hinano:[
-    { id:"color", label:"好きな色", ans:"紫", ok:/(紫|むらさき)/, key:"紫かな", how:"好きな色は？", ng:["白","紺色"] },
-    { id:"food", label:"好きな食べ物", ans:"オムライス", key:"オムライスかな", how:"好きな食べ物は？", ng:["ナポリタン","シチュー"] },
-    { id:"bday", label:"誕生日", ans:"11月8日", key:"11月8日", how:"誕生日はいつ？", ng:["10月8日","11月18日"] },
-    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本|読書)/, key:"喫茶店で本を読んで", how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
-    { id:"seat", label:"喫茶店で座る席", ans:"窓のそば", ok:/窓/, key:"窓のそば", how:"カフェの話がしたい", ng:["いちばん奥","カウンター"] },
-    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
-    { id:"sound", label:"本を読む時に聞く音", ans:"雨の音", ok:/雨/, key:"雨の音を聞きながら", how:"本が好きなんだ", ng:["波の音","ピアノの曲"] },
-    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
+    { id:"color", label:"好きな色", ans:"紫", ok:/(紫|むらさき)/, key:"紫かな", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["白","紺色"] },
+    { id:"food", label:"好きな食べ物", ans:"オムライス", key:"オムライスかな", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ナポリタン","シチュー"] },
+    { id:"bday", label:"誕生日", ans:"11月8日", key:"11月8日", q:/誕生日/, how:"誕生日はいつ？", ng:["10月8日","11月18日"] },
+    { id:"holiday", label:"休みの日のすごし方", ans:"喫茶店で読書", ok:/(喫茶|カフェ|本|読書)/, key:"喫茶店で本を読んで", q:/(休みの日|休日|お休み|オフ|趣味)/, how:"休みの日は何してる？", ng:["美術館めぐり","ひとりで旅行"] },
+    { id:"seat", label:"喫茶店で座る席", ans:"窓のそば", ok:/窓/, key:"窓のそば", q:/(カフェ|喫茶|席)/, how:"カフェの話がしたい", ng:["いちばん奥","カウンター"] },
+    { id:"drink", label:"いつもの飲み物", ans:"紅茶", key:"うちは紅茶かな", q:/(カフェ|喫茶|紅茶|飲み物|飲む)/, how:"紅茶が好きなんだ", ng:["コーヒー","ココア"] },
+    { id:"sound", label:"本を読む時に聞く音", ans:"雨の音", ok:/雨/, key:"雨の音を聞きながら", q:/(本(?!当|気)|読書|音)/, how:"本が好きなんだ", ng:["波の音","ピアノの曲"] },
+    { id:"dream", label:"夢", ans:"眠る前に聴ける歌を残す", ok:/歌/, key:"ひとつ残すこと", q:/(夢|目標)/, how:"将来の夢は？", ng:["小説を書く","喫茶店をひらく"] } ],
   koharu:[
-    { id:"color", label:"好きな色", ans:"ミント色", ok:/ミント/, key:"ミント色", how:"好きな色は？", ng:["レモン色","さくら色"] },
-    { id:"food", label:"好きな食べ物", ans:"プリン", key:"プリンなの", how:"好きな食べ物は？", ng:["ケーキ","いちご"] },
-    { id:"bday", label:"誕生日", ans:"3月3日", ok:/(3月3日|ひなまつり)/, key:"3月3日", how:"誕生日はいつ？", ng:["3月13日","4月3日"] },
-    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
-    { id:"animal", label:"いちばん好きな動物", ans:"うさぎ", key:"うさぎがいちばん", how:"動物が好きなんだ", ng:["ねこ","ハムスター"] },
-    { id:"plush", label:"お部屋のうさぎのぬいぐるみの数", ans:"5匹", ok:/(5|５|五)/, key:"うさぎの子が5匹", how:"ぬいぐるみが好きなんだ", ng:["3匹","10匹"] },
-    { id:"pudding", label:"一度に食べられるプリンの数", ans:"3個", ok:/(3|３|三)/, key:"プリンなら3個", how:"甘いものが好きなんだ", ng:["2個","6個"] },
-    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン/, key:"プリンのお店", how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
+    { id:"color", label:"好きな色", ans:"ミント色", ok:/ミント/, key:"ミント色", q:/(何色|好きな色|色は|色が)/, how:"好きな色は？", ng:["レモン色","さくら色"] },
+    { id:"food", label:"好きな食べ物", ans:"プリン", key:"プリンなの", q:/(食べ物|食べもの|好物|何食べ)/, how:"好きな食べ物は？", ng:["ケーキ","いちご"] },
+    { id:"bday", label:"誕生日", ans:"3月3日", ok:/(3月3日|ひなまつり)/, key:"3月3日", q:/誕生日/, how:"誕生日はいつ？", ng:["3月13日","4月3日"] },
+    { id:"holiday", label:"休みの日にすること", ans:"お菓子づくり", ok:/お菓子/, key:"お菓子をつくる", q:/(休みの日|休日|お休み|オフ|趣味)/, got:/お菓子(づくり|作り|をつく|を作)/, how:"休みの日は何してる？", ng:["お買い物","ゲーム"] },
+    { id:"animal", label:"いちばん好きな動物", ans:"うさぎ", key:"うさぎがいちばん", q:/動物/, how:"動物が好きなんだ", ng:["ねこ","ハムスター"] },
+    { id:"plush", label:"お部屋のうさぎのぬいぐるみの数", ans:"5匹", ok:/(5|５|五)/, key:"うさぎの子が5匹", q:/ぬいぐるみ/, got:/(5|５|五)(匹|つ|個|こ)/, how:"ぬいぐるみが好きなんだ", ng:["3匹","10匹"] },
+    { id:"pudding", label:"一度に食べられるプリンの数", ans:"3個", ok:/(3|３|三)/, key:"プリンなら3個", q:/(プリン|甘い|スイーツ)/, got:/(3|３|三)(個|こ|つ)/, how:"甘いものが好きなんだ", ng:["2個","6個"] },
+    { id:"dream", label:"やってみたいお店", ans:"プリンのお店", ok:/プリン/, key:"プリンのお店", q:/(夢|目標)/, how:"将来の夢は？", ng:["お花屋さん","ケーキのお店"] } ]
 };
 const QUIZ={
   yui:{ ask:"ねえねえ、わたしの{x}、覚えてる？", ok:"せいかーい！覚えててくれたの！？うれしすぎる〜！", ng:"ぶっぶー！「{x}」だよ〜。次は当ててね！" },
@@ -2195,8 +2196,8 @@ function knownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return not
 function unknownNotes(mid){ return (NOTES[mid]||[]).filter(function(n){ return noteOf(mid)[n.id]==null; }); }
 function noteTotal(){ return MEMBERS.reduce(function(a,m){ return a+knownNotes(m.id).length; },0); }
 // 推しの返事に、まだ書いていない話があればノートへ
-function takeNote(text, m){
-  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0; })[0]; if(!n) return null;
+function takeNote(text, m, asked){   // asked＝AIの返事の時だけ、その前のあなたの言葉
+  const n=unknownNotes(m.id).filter(function(x){ return text.indexOf(x.key)>=0 || (asked && x.q.test(asked) && (x.got||x.ok||new RegExp(x.ans)).test(text)); })[0]; if(!n) return null;
   if((state.newNotes||[]).some(function(x){ return x.id===n.id; })) return null;
   (state.newNotes||(state.newNotes=[])).push(n);
   if(SETTINGS.saveRecords!==false){ (NOTE[m.id]||(NOTE[m.id]={}))[n.id]=0; saveNote(); }
@@ -2884,7 +2885,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   const hand=(r && r.hand) || handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
   idolMsg(text);
-  takeNote(text, state.member);
+  takeNote(text, state.member, r && r.asked);
   tts.speak(text, emotion);
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((!state.rehearsal && (BUS[state.bu]||{}).hype)||1)); }
@@ -2991,7 +2992,7 @@ async function respond(text, a, chip){
   const abuse=(a.category==="insult"||a.category==="physical"), qa=abuse?null:answerQuiz(text, m);
   if(qa) r=qa;
   const t0=performance.now();
-  if(!abuse && !qa && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
+  if(!abuse && !qa && state.aiAllowed){ state.aiThinking=true; let ai=null; try{ ai=await aiReply(text, m); }catch(e){ ai=null; } if(call!==state.callId){ t.remove(); return; } state.aiThinking=false; if(ai){ r=ai; r.asked=text; r.sg=sayAfter(ai.text); r.ask=/[？?]\s*$/.test(ai.text)?"ai":""; } }   // AI思考の間だけタイマー停止（通信ラグは含む）
   const el=performance.now()-t0, wait=lagged(800+Math.random()*500);
   if(el<wait) await sleep(wait-el);
   t.remove();
