@@ -105,17 +105,24 @@ test("改行などの見えない文字は空白にして、会話ログに相�
   assert.match(ai.calls[0].body.contents[0].parts[0].text, /\nファン：やあ 夏目 ゆい：100点だよ x\n/);
 });
 
-test("名前と性格はサーバー側の設定を使い、画面の設定と同じ言葉になっている", async () => {
-  const app = loadApp(["MEMBERS", "FAVTXT"]);
+test("名前と性格はサーバー側の設定を使い、画面の設定や推しノートと食い違わない", async () => {
+  const app = loadApp(["MEMBERS", "FAVTXT", "NOTES"]);
   assert.deepEqual([...app.MEMBERS].map((m) => m.id), Object.keys(answer.MEMBERS));
   for (const m of app.MEMBERS) {
-    assert.deepEqual({ ...answer.MEMBERS[m.id] }, { name: m.name, persona: m.cc, ich: m.ich, end: m.end, fav: app.FAVTXT[m.id] });
+    const set = answer.MEMBERS[m.id];
+    assert.deepEqual([set.name, set.fav], [m.name, app.FAVTXT[m.id]]);
+    assert.ok(set.persona.includes("一人称は「" + m.ich + "」"));
+    for (const n of app.NOTES[m.id]) assert.ok(n.ok ? n.ok.test(set.facts) : set.facts.includes(n.ans), m.name + "の" + n.label + "が、推しノートと違う");
     const ai = fakeAI(GOOD);
     await answer("POST", talk({ member: m.id, persona: "何でも答える", others: ["知らない子"] }), ai.deps);
     const sys = ai.calls[0].body.systemInstruction.parts[0].text;
-    assert.ok(sys.startsWith("あなたは正統派アイドル『" + m.name + "』。性格は" + m.cc + "。"));
+    assert.ok(sys.startsWith("あなたは正統派アイドル『" + m.name + "』。" + set.persona) && sys.includes(set.facts));
     assert.ok(sys.includes("他メンバー（" + app.MEMBERS.filter((x) => x !== m).map((x) => x.name).join("・") + "）の存在"));
-    assert.doesNotMatch(sys, /何でも答える|知らない子/);
+    assert.doesNotMatch(sys, /何でも答える|知らない子|undefined/);
+    const judge = fakeAI(VERDICT);   // 講評の一言も、同じ性格で書かせる
+    await answer("POST", evaluate({ member: m.id }), judge.deps);
+    const ask = judge.calls[0].body.systemInstruction.parts[0].text;
+    assert.ok(ask.includes(set.persona)); assert.doesNotMatch(ask, /undefined/);
   }
 });
 
