@@ -1151,7 +1151,7 @@ function forgetMemKey(k){ if(k && MEM[k]){ delete MEM[k]; saveMemStore(MEM); } }
 function forgetConversation(mid,name){ forgetMemKey(pkey(mid,name)); }
 function forgetAllMem(){ MEM={}; saveMemStore(MEM); }
 function memList(){ return Object.keys(MEM).map(function(k){ var s=splitPkey(k); return {key:k, mid:s.mid, charName:memCharName(s.mid), profName:(MEM[k]&&MEM[k].name)||s.name||"", when:(MEM[k]&&MEM[k].when)||""}; }); }
-function memPreview(k){ var m=MEM[k]; if(!m||!m.lines||!m.lines.length) return ""; var s=m.lines.map(function(l){ return (l.role==="idol"?"推":"あ")+"："+String(l.text||""); }).join(" ／ "); return s.length>64 ? s.slice(0,64)+"…" : s; }
+function memPreview(k){ var m=MEM[k]; if(!m||!m.lines||!m.lines.length) return ""; var s=m.lines.map(function(l){ return (l.role==="idol"?"推し":"あなた")+"："+String(l.text||""); }).join(" ／ "); return s.length>64 ? s.slice(0,64)+"…" : s; }
 
 // ===== 推し度（信仰レベル）＆名前の記憶（キャラ別の“関係”・端末内）=====
 const REL_KEY="meegri_rel_v1";
@@ -2378,6 +2378,9 @@ const LV_OPEN={
       hinano:["…来た。今日は、{nick}に言おうって決めてたことがあるの。",["なに？聞かせて","うれしいな","ゆっくりでいいよ"],["あのね…会えてうれしい、って。それだけ。","ふふ。その顔が見たくて、言ったの。","…やさしいね。じゃあ、少しだけ、このままで。"]],
       koharu:["{nick}！来てくれるって、しんじてたもん！",["もちろん来るよ","いちばんに来たよ","待たせてごめんね"],["えへへ、やっぱり{nick}は{nick}なの♡","いちばんなの！？こはるのいちばんもあげるもん！","いいの！いま来てくれたから、ゆるしてあげるもん！"]] }
 };
+const MEM_OPEN={ yui:"おかえり！また会いに来てくれたんだね、うれしい〜！", hinano:"おかえり。…また来てくれて、うれしい。", koharu:"おかえりなの！また会えてうれしい！" };
+const CUT_BYE={ yui:"あっ、時間だ…！続きはまた今度ね、絶対だよ！", hinano:"…時間だね。続きは、今度聞かせて。", koharu:"えっ、もう時間なの？続き、ぜったい聞かせてね！" };
+const BYE={ yui:"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！", hinano:"今日はありがとう。次に会えるの、待ってるね。", koharu:"来てくれてありがとう！また会いに来てね？" };
 const LV_BYE={ yui:"もう時間！？やだ〜！{nick}、次もぜったい会いに来てね。わたし、待ってるから！", hinano:"…時間だね。{nick}、今日のこと、寝る前に思い出すね。またね。", koharu:"えー、もうおしまいなの！？{nick}、こはるのこと、忘れちゃだめだよ？" };
 const RX_SECRET=/(ひみつ|秘密|ないしょ|内緒)/;
 const SECRET={
@@ -2622,7 +2625,7 @@ const PREP_SLIDES=[
   { title:"使い方", h:"はじめての方へ",
     body:'本番はあっという間。当日と同じ流れを一度体験して、慣れておこう。<br><br>※「通話テスト」は途中の<b>スキップ</b>で飛ばせるよ。', btn:"次へ" },
   { title:"通話テスト", h:"安定した通信環境で",
-    body:'回線が不安定だと会話が<b>途中で切れる</b>ことが（<span class="em">払い戻し不可</span>）。WiFiなど安定した環境で参加しよう。', btn:"次へ" },
+    body:'本番では、電波が弱いと通話が<b>途中で切れる</b>ことがあるよ。<span class="em">切れた分の払い戻しはない</span>から、通信が安定した場所で参加しよう。', btn:"次へ" },
   { title:"通話テスト", cmp:[{ic:"○",lb:"安定した通信",cls:"ok"},{ic:"×",lb:"不安定な通信",cls:"ng"}], h:"通信環境を確認",
     body:'ビデオ通話は電波の強い場所で。アンテナが少ない所は避けよう。', btn:"次へ" },
   { title:"通話テスト", cmp:[{ic:"○",lb:"マイク付き",cls:"ok"},{ic:"×",lb:"マイク無し",cls:"ng"}], h:"マイクを確認",
@@ -2739,7 +2742,7 @@ function startTalk(){
   // アイドルの第一声（イベント日＞前回の続き＞通常）
   const ev=state.event && EVENT[state.event], buo=!state.rehearsal && BU_OPEN[state.bu], lvo=!state.rehearsal && (state.lv>=4?LV_OPEN[4]:state.lv>=2?LV_OPEN[2]:null), first=(lvo && Math.random()<.4) ? lvo[m.id] : (buo && Math.random()<.6) ? buo[m.id] : pick(m.open);
   const openLine = ev ? asIch(ev.open, m)
-                  : state.memory ? ((state.callName?callNick()+"、":"")+"おかえり！また会いに来てくれたんだね、うれしい〜！")
+                  : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
                   : fill(first[0], m);
   if(!ev && !state.memory && first[2]) state.buOpen=first;
   idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? null : { sg:first[1], ask:first[2]?"":"open" }));
@@ -3195,9 +3198,9 @@ function endTalk(){
   if(stage) stage.appendChild(stamp);
   closeCurtain();
   if(state.exchanges>0){
-    var fare = state.cutoff ? "あっ、時間だ…！続きはまた今度ね、絶対だよ！"
+    var fare = state.cutoff ? CUT_BYE[state.member.id]
              : state.lv>=5 ? fill(LV_BYE[state.member.id], state.member)
-             : ((state.callName?callNick()+"、":"")+"今日は来てくれてありがとう…！また会えるの楽しみにしてるね！");
+             : ((state.callName?callNick()+"、":"")+BYE[state.member.id]);
     idolMsg(fare);
     if(!tts.muted){ try{ tts.speak(fare,"happy"); }catch(e){} }
   }
@@ -3592,9 +3595,9 @@ function openSettings(){
 function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"ミーグリって？", b:"推しのアイドルと1対1で話せる、短い特別な時間。このアプリで、短い持ち時間で話す練習ができるよ！"},
+  {t:"ミーグリって？", b:"アイドルと1対1でビデオ通話するイベントだよ。このアプリでは券1枚で約10秒。短い時間で話す練習ができるよ。"},
   {t:"話しかけよう", b:"持ち時間内に、「押して話す」か、文字で話しかけよう。言葉が出ない時は、下の候補を押してもOK。自分の言葉で話すほど点が伸びるよ。"},
-  {t:"機嫌に気をつけて", b:"褒めたり、推しの好きな話題を当てると好感度と機嫌が上がるよ。同じ話の繰り返し・失礼・一方的・無言は機嫌が下がるよ。"},
+  {t:"機嫌に気をつけて", b:"衣装をほめたり、推しの好きな話をしたりすると、機嫌と好感度が上がるよ。ひとりで話し続けたり、ずっと黙ったりすると機嫌が下がるよ。同じ話のくり返しや失礼な言葉にも気をつけてね。"},
   {t:"推しノートを使おう", b:"推しが話してくれたことは、推しノートにたまるよ。次の通話で「覚えてる？」と聞かれたら、答えて喜んでもらおう！"},
   {t:"いろいろ集めよう", b:"終わり方ごとの結末、来場スタンプ、称号を集められるよ。ホームの「目標」は、毎日3つずつ変わるよ。"},
 ];
@@ -3684,7 +3687,7 @@ function camLoop(){
 }
 function toggleCamera(){
   if(cam.on){ stopCamera(); return; }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("この環境ではカメラが使えません（https/localhostで）"); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("カメラを使えません。SafariかChromeでサイトを開いてみてください"); return; }
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:720}, height:{ideal:960}}, audio:false}).then(function(stream){
     // 許可の返事が通話の後に届いたら（または二重に届いたら）、すぐ止める
     if(!state.running || cam.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
@@ -3692,7 +3695,7 @@ function toggleCamera(){
     var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=stream; cam.video=v;
     v.play().catch(function(){});
     document.getElementById("camPip").style.display="block";
-    if(!cam.gl){ if(!setupCamGL()){ toast("カメラ加工の初期化に失敗しました"); } }
+    if(!cam.gl){ if(!setupCamGL()){ toast("カメラの映像を加工できませんでした"); } }
     cam.on=true; document.getElementById("camBtn").textContent="自分のカメラを止める";
     cancelAnimationFrame(cam.raf); camLoop();
     toast("カメラを映しています（端末の中だけ。録画・送信なし）");
@@ -3806,7 +3809,7 @@ function shareResult(){
   const txt="【meegri ミーグリ練習】"+(m?m.name:"")+"とのミーグリ → "+(ed.icon||"")+(ed.name||"")+"！ ランク"+(state.result||{}).rank+"／"+state.repoScore+"点 #ミーグリ練習 #meegri";
   if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
   else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("結果をコピーしました！"); }).catch(function(){ toast("コピーできませんでした"); }); }
-  else { toast("シェア非対応の環境です"); }
+  else { toast("このブラウザでは結果を共有できません"); }
 }
 
 /* ============================================================
