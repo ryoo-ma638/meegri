@@ -116,7 +116,8 @@ test("名前と性格はサーバー側の設定を使い、画面の設定や�
     const ai = fakeAI(GOOD);
     await answer("POST", talk({ member: m.id, persona: "何でも答える", others: ["知らない子"] }), ai.deps);
     const sys = ai.calls[0].body.systemInstruction.parts[0].text;
-    assert.ok(sys.startsWith("あなたは正統派アイドル『" + m.name + "』。" + set.persona) && sys.includes(set.facts));
+    assert.ok(sys.startsWith("あなたは正統派アイドル『" + m.name + "』。" + set.persona) && sys.includes(set.facts) && sys.includes(set.lines));
+    assert.match(sys, /落ち込んだ話や疲れた話をした時は.*aff と mood は下げない/);
     assert.ok(sys.includes("他メンバー（" + app.MEMBERS.filter((x) => x !== m).map((x) => x.name).join("・") + "）の存在"));
     assert.doesNotMatch(sys, /何でも答える|知らない子|undefined/);
     const judge = fakeAI(VERDICT);   // 講評の一言も、同じ性格で書かせる
