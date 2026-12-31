@@ -329,8 +329,8 @@
   @keyframes sweepl{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(-34deg); } }
   @keyframes sweepr{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(32deg); } }
 
-  /* 客席のペンライト。data-lv（0〜3）で、機嫌と盛り上がりを勢いにして見せる */
-  .pens{ position:absolute; left:-6px; right:-6px; bottom:266px; height:88px; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; transform-origin:50% 100%; transition:transform .5s, opacity .5s; }
+  /* 客席のペンライト。推しの後ろに置き、根元は暗がりへ溶かす（前に出すと、宙に浮いて見えるため）。data-lv（0〜3）で、機嫌と盛り上がりを勢いにして見せる */
+  .pens{ position:absolute; left:-6px; right:-6px; bottom:266px; height:88px; z-index:0; -webkit-mask-image:linear-gradient(#000 55%, transparent 96%); mask-image:linear-gradient(#000 55%, transparent 96%); display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; transform-origin:50% 100%; transition:transform .5s, opacity .5s; }
   .pens i{ width:7px; border-radius:5px; background:linear-gradient(#fff, var(--mc)); box-shadow:0 0 14px 3px var(--mc); transform-origin:50% 150%; animation:pen 1s ease-in-out infinite alternate; }
   @keyframes pen{ from{ transform:rotate(-17deg); } to{ transform:rotate(17deg); } }
   .stage[data-lv="0"] .pens{ transform:scaleY(.45); opacity:.4; } .stage[data-lv="0"] .pens i{ animation-duration:2.4s; } .stage[data-lv="0"] .beam{ opacity:.12; }
