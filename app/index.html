@@ -941,6 +941,314 @@
     :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) :is(button,.knob,.swt,.caret,.av){ transition:none; }
     :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) .btn:active{ transform:none; }
   }
+
+  /* 舞台と参加券 */
+  body{--ground:var(--night);--ink2:#fff;--stage-sub:var(--soft);--accentInk:var(--on-mc);--sheet:var(--raise);--sheetInk:#fff;--edge2:var(--edge);--call:var(--night);--hot:#d3143f;--corner:14px}
+  #app{--stage-key:var(--mc);--hard:var(--mc)}
+  .ico{width:21px;height:21px;flex:none}
+  :is(#screen-home,.modes,#permModal,#screen-talk) button{cursor:pointer}
+  #screen-home{color:var(--ink2);background:var(--ground);font-family:var(--display)}
+  #screen-home .htop{background:transparent;padding:calc(4px + env(safe-area-inset-top)) 10px 4px 16px;gap:2px}
+  #screen-home .logo{letter-spacing:-.04em;line-height:1;font-size:23px;font-weight:850}
+  #screen-home .logo small{letter-spacing:.08em;font-size:12px;font-weight:500}
+  #screen-home .textbtn{font:500 14px/1.35 var(--display);padding-inline:7px;color:var(--ink2);text-shadow:none;white-space:nowrap}
+  #screen-home .htop span{color:var(--stage-sub);font-size:12px;line-height:1.25;letter-spacing:.025em}
+  #screen-home .htop button:not(.mode-opener) span:not(:empty){display:block}
+  #screen-home .hside{background:var(--ground);padding:12px 18px calc(10px + env(safe-area-inset-bottom));margin:0;gap:11px}
+  #screen-home .hwho h2{font:750 29px/1.23 var(--display);text-shadow:none;letter-spacing:.04em}
+  #screen-home .hwho p{font:400 13px/1.5 var(--display);color:var(--stage-sub);margin:2px 0 0;word-break:keep-all}
+  #screen-home #homeFav{color:var(--ink2);font-size:14px}
+  #screen-home #homeHow{top:-4px;right:-6px;font-size:13px;text-decoration-thickness:1px}
+  #screen-home .hstage{flex:1 0 210px;isolation:isolate}
+  #homeStage .members{top:calc(61px + env(safe-area-inset-top))}
+
+  #homeStage .member:not([data-pos="0"]){filter:brightness(.34) saturate(.75)}
+  #homeStage .led{top:calc(66px + env(safe-area-inset-top));opacity:.34}
+
+  #homeStage .harrow{top:55%;width:46px;height:54px;filter:none}
+  #homeStage .harrow svg{width:34px;height:34px;padding:6px;background:#191420de;stroke-width:2.4;border-radius:50%}
+  #homeStage .harrow.l{left:4px}#homeStage .harrow.r{right:4px}
+  #screen-home .pass{align-items:center;min-height:52px;border-radius:0;color:var(--ink2);background:none;border-block:1px solid var(--edge2)}
+  #screen-home .pass-main{display:flex;align-items:center;gap:14px;padding:4px 0}
+  #screen-home .pass-top{display:block;flex:0 0 auto}
+  #screen-home .pass label{font:500 13px/1.5 var(--display);color:var(--stage-sub)}
+  #screen-home .pass #nickname{flex:1 1 0;min-width:0;width:auto;margin:0;line-height:44px;height:44px;border:0;color:inherit;font:500 17px/1.3 var(--display)}
+  #screen-home .pass #nickname:focus{box-shadow:inset 0 -2px var(--stage-key)}
+  #screen-home .pass #nickname::placeholder{color:var(--stage-sub);opacity:1;font-weight:400}
+  #screen-home #homeTitle{font-size:12px;font-weight:500;color:inherit;display:block;padding:0}
+  #screen-home #goTalk,.modes #goQueue,#permModal #permMic{font:650 18px/1.3 var(--display);letter-spacing:.025em;border:0;border-radius:var(--corner);background:var(--stage-key);color:var(--accentInk);box-shadow:none;min-height:54px}
+  #screen-home #goTalk::after{content:"";width:9px;height:9px;position:absolute;right:23px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
+  #screen-home .note{color:var(--stage-sub);font:400 12px/1.42 var(--display);margin:0}
+  #screen-home .mode-opener{display:flex;gap:7px;align-items:center;justify-content:center;min-width:46px;min-height:44px;padding:0 8px;background:none;color:inherit;border:0;font:550 14px/1.4 var(--display)}
+  #screen-home :focus-visible,.modes :focus-visible,#permModal :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .modes{--ground:var(--raise);position:fixed;margin:auto;padding:8px 20px 12px;width:min(410px,calc(100% - 24px));max-height:94dvh;background:var(--ground);color:var(--ink2);border:1px solid var(--edge2);border-radius:var(--corner);font:400 14px/1.55 var(--display)}
+  .modes::backdrop{background:#080716b8}
+  .modes header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge2);min-height:54px}
+  .modes strong{font-size:20px}.modes .fold{min-width:52px;min-height:44px;background:none;color:inherit;font-size:14px;border:0}
+  .modes p{font-size:13px;word-break:keep-all;margin:12px 0;color:var(--stage-sub)}
+  .modes .golive{border:0;gap:4px}
+  .modes #goQueue{padding:8px 10px;letter-spacing:0}
+  .modes #passLine{font-size:12px;color:inherit;white-space:normal}
+  .modes #changePass{min-width:50px;min-height:44px;padding:0 4px;font:500 14px var(--display);color:var(--ink2)}
+  .modes #odaiToggle{background:none;color:inherit;min-height:58px;border:0;border-bottom:1px solid var(--edge2);padding:9px 0;text-align:left;border-radius:0}
+  .modes #odaiToggle small{display:block;font-size:12px;color:var(--stage-sub)}
+  .modes .swt{background:#6d5a7c}.modes .on .swt{background:var(--mc)}
+  /* 許可を求める前に、いつ何を聞かれるかを示す */
+  #permModal{background:#09091b99;padding:12px;align-items:center}
+  #permModal .modalbox{max-width:432px;max-height:calc(100dvh - 24px);border-radius:var(--corner);background:var(--sheet);color:var(--sheetInk);padding:21px 22px calc(16px + env(safe-area-inset-bottom));font:400 15px/1.5 var(--display);box-shadow:0 16px 52px #08041066;border:2px solid var(--raise2)}
+  #permModal #permH{margin:0;font-size:24px;line-height:1.33;font-weight:700;letter-spacing:.02em}
+  #permModal p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+  #permModal .pIntro{margin:6px 0 12px;font-size:15px}
+  #permModal .permitLine{display:grid;grid-template-columns:24px 74px auto;align-items:center;padding:9px 0;column-gap:7px;border-top:1px solid var(--edge2);font-size:13px;letter-spacing:0}
+  #permModal b{font-size:16px;font-weight:650}
+  #permModal .ico,#permModal b{color:var(--hard)}
+  #permModal .permNote{margin:3px 0 14px;font-size:13px}
+  #permModal .permFine{font-size:12px;text-align:center;margin-top:7px;line-height:1.55}
+  #permModal button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;background:none;color:inherit;font:500 16px var(--display);border:0}
+  #permModal #permMic{background:var(--hard);color:var(--on-mc);border-radius:28px;min-height:52px}
+  #permModal #permMic svg{color:inherit;position:absolute;right:19px}
+  #permModal #permNo{border-block:1px solid var(--edge2)}
+  #permModal button:active,.modes button:active{opacity:.75}
+  @media(max-width:365px),(max-height:540px){
+   #permModal .modalbox{padding:12px 14px}#permModal #permH{font-size:21px}
+   #permModal .permitLine{grid-template-columns:20px 61px auto;column-gap:5px;padding:6px 0;font-size:12px}
+   #permModal .ico{width:18px}#permModal b{font-size:14px}
+   #permModal .pIntro{font-size:14px;margin:4px 0 7px}#permModal .permNote{font-size:12px;margin:2px 0 8px}
+   #permModal button,#permModal #permMic{min-height:44px}#permModal .permFine{margin-top:5px}
+   .modes{padding-inline:13px}
+  }
+  /* 通話の見た目。推しの返事と端末の案内を別の場所に出す */
+
+  #screen-talk:not(.rehearsal) .stage .backdrop{bottom:12%}
+  #screen-talk:not(.rehearsal) .led{top:calc(94px + env(safe-area-inset-top));opacity:.34}
+  #screen-talk:not(.rehearsal) .led canvas{height:60px}
+  #screen-talk:not(.rehearsal) .callbar{background:linear-gradient(var(--night),transparent);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+  #screen-talk:not(.rehearsal) .who{font:600 16px/1.35 var(--display);text-shadow:none}
+  #screen-talk:not(.rehearsal) .who-ic{border-radius:50%}
+  #screen-talk:not(.rehearsal) .byebtn:not(.hint){border:1px solid #ffffff72;background:transparent;color:white;font:500 15px var(--display);border-radius:var(--corner)}
+  #screen-talk:not(.rehearsal) .talkside{background:var(--call)}
+  #screen-talk:not(.rehearsal) .chat .msg.now{font-weight:500;font-family:var(--display);box-shadow:none}
+  #screen-talk:not(.rehearsal) .msg.idol.now{border-radius:4px 19px 19px 19px;background:#fffcf5;color:#281925;letter-spacing:.01em}
+  #screen-talk:not(.rehearsal) .msg.idol.now:before{display:none}
+  #screen-talk:not(.rehearsal) .msg.me.now{border-radius:var(--corner);font-weight:500}
+  #screen-talk:not(.rehearsal) .micbtn{border-radius:40px;font-weight:600;background:#f9f7f6;color:var(--call);animation:none}
+  #screen-talk:not(.rehearsal) .micbtn.on{background:var(--hot);color:white;border:1px solid #ffffff6b}
+  #screen-talk:not(.rehearsal) .micbtn.wait{color:#d6d8e6;background:none;border:1px dashed #e1dfec82}
+  #screen-talk:not(.rehearsal) .draft{font:400 14px/1.4 var(--display);background:none;border:0;padding:0;color:#fff;align-self:center;max-width:100%;text-align:center}
+  #screen-talk:not(.rehearsal) .rbtn{border-radius:40px;background:#ffffff1b}
+  #screen-talk:not(.rehearsal) .pens{z-index:0;bottom:28%;height:90px}
+  #screen-talk:not(.rehearsal) .pens i{box-shadow:none}
+  #screen-talk:not(.rehearsal) .chips:empty{display:none}
+  #screen-talk:not(.rehearsal) .levels{display:none;gap:3px;align-items:center;height:22px}
+  #screen-talk:not(.rehearsal) .on .levels{display:flex}
+  #screen-talk:not(.rehearsal) .on svg:has(+ .cl){display:none}
+  .levels i{width:3px;height:18px;background:currentColor;animation:listenPulse .86s ease-in-out infinite alternate;border-radius:3px}
+  .levels i:nth-child(2n){animation-delay:-.45s;height:13px}.levels i:nth-child(3n){animation-delay:-.64s;height:22px}
+  @keyframes listenPulse{0%{transform:scaleY(.28)}100%{transform:scaleY(1)}}
+  #screen-talk:not(.rehearsal):has(.micbtn.on) #talkAv{scale:1.045;transform-origin:0 56%}
+  #screen-talk:not(.rehearsal) #talkAv{transition:scale .48s ease}
+  #screen-talk .recovery{background:#191c28;color:#fff;position:relative;text-align:left;border-top:2px solid #ffc382;padding:10px 12px 6px;flex-shrink:0}
+  .helpHeading{display:flex;align-items:center;gap:8px;font:550 16px/1.42 var(--display);color:#ffdb9d}
+  .helpBody{margin:4px 0 8px;font:400 14px/1.52 var(--display);word-break:keep-all;overflow-wrap:anywhere}
+  .helpActions{display:flex;gap:10px}
+  .helpActions button{flex:1;min-height:46px;padding:0 3px;border-radius:var(--corner);border:1px solid #afafba;background:transparent;color:white;font:550 14px var(--display)}
+  .helpActions .useText{background:#faf8f0;color:#171927;border-color:transparent}
+  #screen-talk .talkside:has(.recovery:not([hidden])) :is(#draft,.chips,.controls,.inputrow){display:none}
+  #screen-talk .talkside:has(.recovery:not([hidden])) #camPip{left:8px;bottom:calc(100% - 44px);width:60px;height:80px}
+  body:has(#screen-talk.active) .toast.scriptNote{background:var(--call);color:#fff;box-shadow:none;top:calc(58px + env(safe-area-inset-top));border-radius:0;font:400 12px/1.5 var(--display);padding:6px 10px}
+  body:has(.recovery:not([hidden])) .scriptNote{display:none}
+  @media(max-width:759px){
+   #screen-talk:not(.rehearsal,.kb) .talkside{gap:10px;background:linear-gradient(transparent,var(--call) 54px);padding:54px 15px calc(14px + env(safe-area-inset-bottom))}
+   #screen-talk:not(.rehearsal,.kb) .chat{min-height:0;gap:7px;max-height:calc(100dvh * .39 - 42px)}
+   #screen-talk:not(.rehearsal,.kb) .talkside:has(.chips .chip) .chat{max-height:24dvh}
+   #screen-talk:not(.rehearsal,.kb) .chat .msg.idol.now{padding:11px 14px;line-height:1.5}
+   #screen-talk:not(.rehearsal,.kb) .micbtn{height:56px;flex:1;margin-inline:12px}
+   #screen-talk:not(.rehearsal,.kb) .stage .av{top:calc(92px + env(safe-area-inset-top));height:min(66%,118vw)}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:min(52%,96vw)}
+   #screen-talk:not(.rehearsal,.kb) .talkside:has(.recovery:not([hidden])) .chat{max-height:19dvh}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .msg.me{display:none}
+   #screen-talk:not(.rehearsal,.kb) .campip{bottom:calc(100% - 40px);width:70px;height:95px}
+  }
+  @media(max-width:759px) and (max-height:605px){
+   #screen-talk:not(.rehearsal,.kb) .stage .av{top:calc(66px + env(safe-area-inset-top));height:60%}
+   #screen-talk:not(.rehearsal,.kb) .led{top:66px}
+   #screen-talk:not(.rehearsal,.kb) .talkside{padding:35px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;background:linear-gradient(transparent,var(--call) 35px)}
+   #screen-talk:not(.rehearsal,.kb) .micbtn{height:48px;font-size:15px;margin-inline:7px}
+   #screen-talk:not(.rehearsal,.kb) .micbtn.wait{font-size:13px}
+   #screen-talk:not(.rehearsal,.kb) .chat .msg.idol.now{font-size:16px;padding:8px 11px}
+   #screen-talk:not(.rehearsal,.kb) .draft{font-size:13px}
+   #screen-talk .recovery{padding:6px 8px}
+   #screen-talk .helpBody{margin:3px 0 6px;font-size:12px;line-height:1.45}
+   #screen-talk .helpHeading{font-size:14px}
+   .helpActions button{font-size:13px;min-height:44px}
+   #screen-talk:not(.rehearsal,.kb) .rbtn{width:44px;height:46px}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:48%}
+  }
+  @media(max-width:759px) and (max-height:500px){
+   #screen-talk:not(.rehearsal,.kb) .stage .av{height:52%}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:42%}
+   #screen-talk:not(.rehearsal) .pens{height:60px;bottom:36%}
+  }
+  @media(min-width:760px){
+   #screen-talk:not(.rehearsal) .stage .backdrop{bottom:0}
+   #screen-talk:not(.rehearsal) .pens{bottom:-4px}
+   #screen-talk .talkside:has(.recovery:not([hidden])) #camPip{left:auto;right:calc(100% + 14px);bottom:16px;width:120px;height:160px}
+  }
+  /* 参加券の右端から練習方法を選ぶ */
+  body #screen-home .hside{border-top:3px solid transparent;padding-top:13px;gap:14px}
+  body #screen-home .hwho h2{font-weight:800;letter-spacing:-.025em}
+  body #screen-home #homeHow{color:white}
+  body #screen-home .pass{--ink2:#3a2b33;--stage-sub:#6f5b62;--edge2:#dcc3b4;color:var(--ink2);background:#fff6ea;border:1.5px solid var(--edge2);border-radius:9px;overflow:visible}
+  body #screen-home .pass-main{padding:8px 12px 6px;display:block}
+  body #screen-home .pass-top{display:flex}
+  body #screen-home .pass #nickname{width:100%;height:44px;border-bottom:1px solid var(--edge2)}
+  body #screen-home .mode-opener{background:#fff6ea;color:#a01350;border-left:2px dashed var(--edge2);align-self:stretch;flex-direction:column;gap:3px;width:88px;font-size:13px}
+  body #screen-home #goTalk{border-radius:30px;box-shadow:0 3px 0 #2f0519}
+  /* 下端だけを背景とつなぎ、参加券や矢印の操作は覆わない。 */
+  #homeStage::after{content:"";position:absolute;inset:auto 0 0;height:64px;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(21,10,32,.92))}
+
+  @media(max-width:759px) and (max-height:640px){
+   #screen-home .hstage{flex-basis:184px}
+   #screen-home #homeStage .members{top:calc(52px + env(safe-area-inset-top))}
+   body #screen-home .hside{padding:8px 14px calc(7px + env(safe-area-inset-bottom));gap:8px}
+   body #screen-home .hwho h2{font-size:24px}
+   #screen-home #homeFav,#screen-home #homeRel{font-size:13px;margin:1px 0;line-height:1.4}
+   body #screen-home #goTalk{min-height:49px}
+   body #screen-home .pass-main{padding:3px 10px}
+   #screen-home .note{line-height:1.32}
+
+   #screen-home .pass{min-height:46px}
+  }
+  @media(max-width:365px),(max-width:759px) and (max-height:500px){
+   body #screen-home .htop{padding:calc(2px + env(safe-area-inset-top)) 5px 2px 11px;gap:0}
+   #screen-home .htop .textbtn{font-size:13px;padding-inline:4px}
+   #screen-home .logo{font-size:19px}#screen-home .logo small{letter-spacing:0}
+   body #screen-home .hside{gap:6px;padding-inline:12px}
+   #screen-home #homeHow{font-size:12px}
+   #screen-home .pass-main{gap:5px}
+   #screen-home .pass label{font-size:12px}
+   #screen-home .pass #nickname::placeholder{font-size:16px}
+   body #screen-home .mode-opener{width:76px}
+   #screen-home .note{font-size:12px;letter-spacing:-.03em}
+  }
+  @media(max-width:759px) and (max-height:500px){
+   #screen-home .hstage{flex-basis:167px}
+   #screen-home #homeStage .members{top:calc(48px + env(safe-area-inset-top))}
+   body #screen-home .hwho h2{font-size:22px}
+   #screen-home #homeFav,#screen-home #homeRel{font-size:12px}
+   #screen-home #homeStage .led{top:54px}
+   body #screen-home .hside{padding-block:6px calc(5px + env(safe-area-inset-bottom))}
+  }
+  @media(min-width:760px) and (min-aspect-ratio:1/1){
+   #screen-home .hstage{height:100%;flex:1 1 auto;mask-image:none;-webkit-mask-image:none}
+   body #screen-home .hside{padding:90px var(--gutter) 28px;gap:24px;border:0}
+   body #screen-home .htop{padding:10px 24px;gap:14px}
+   #screen-home .htop .logo{font-size:26px}
+   #screen-home .htop .textbtn{font-size:16px}
+   body #screen-home .hwho h2{font-size:36px}
+   #screen-home #homeFav,#screen-home #homeRel{font-size:15px}
+   #screen-home #homeStage .led{top:17%;opacity:.65}
+   #screen-home #homeStage .members{top:86px}
+   #screen-home .mode-opener{flex-shrink:0}
+   #screen-home .pass-main{gap:12px}
+   #screen-home #goTalk{min-height:60px}
+   #screen-home .pass{min-height:64px}
+   #screen-home .textbtn,#screen-home .mode-opener{transition:background .18s}
+  }
+  @media(hover:hover){
+   #screen-home .textbtn:hover,.modes button:hover,#permModal button:not(#permMic):hover{background-color:var(--edge2)}
+  }
+  @media(prefers-reduced-motion:reduce){
+   #screen-home *,#screen-talk :is(.levels i,#talkAv),#permModal *,.modes *{transition:none!important;animation:none!important}
+  }
+
+  #permModal .voiceInfo{font-size:13px;text-align:center}
+  #permModal .voiceInfo summary{display:flex;justify-content:center;list-style:none;font:500 13px/44px var(--display);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  #permModal .voiceInfo p{text-align:left;margin:3px 0 9px}
+  #permModal .modalbox{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  #permModal .permitLine{grid-template-columns:24px 80px 1fr}
+  @media(max-width:365px){#permModal .permitLine{grid-template-columns:19px 60px 1fr}}
+  #screen-home .hwho p{overflow-wrap:normal}
+  #screen-home .hwho #homeRel{word-break:normal;line-break:strict}
+  body #screen-home .pass:before,body #screen-home .pass:after{display:block;right:80px;background:var(--ground);width:14px;height:7px;z-index:2;border:1px solid var(--edge2);pointer-events:none}
+  body #screen-home .pass:before{top:-2px;border-top:0}
+  body #screen-home .pass:after{bottom:-2px;border-bottom:0}
+  body #screen-home .mode-opener{border-radius:0 7px 7px 0;flex-shrink:0}
+  @media(max-width:365px){body #screen-home .pass:before,body #screen-home .pass:after{right:68px}}
+  body #screen-home #homeStage .member{transition:transform .34s cubic-bezier(.3,.9,.25,1.15),filter .34s}
+
+  @media(prefers-reduced-motion:reduce){
+   body #screen-home #homeStage .member,body #screen-talk .stage .av,body #screen-talk .levels i{animation:none!important;transition:none!important}
+   body #screen-talk:has(.micbtn.on) #talkAv{scale:1}
+  }
+
+  @media(max-width:365px),(max-height:500px){
+   #permModal .modalbox{padding:8px 12px 0}
+   #permModal .permitLine{padding:5px 0}
+   #permModal .pIntro{margin:3px 0 4px;font-size:13px}
+   #permModal .permNote{line-height:1.5}
+   #permModal .permFine{margin-top:4px}
+  }
+
+  /* 聞き取り中の表示と案内。誤って推しの発言に見えない位置に置く */
+  #screen-talk:not(.rehearsal) .recovery .helpBody{line-break:strict}
+  #screen-talk:not(.rehearsal) .recovery .helpBody span{white-space:nowrap}
+  #screen-talk:not(.rehearsal) .chat .msg.me{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+  #permModal .permNote span{display:block}
+  #permModal .permitLine span{font-weight:400}
+  @media(max-width:759px){
+   #screen-talk:not(.rehearsal,.kb):has(.chat .me.now) .pens{bottom:36%}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .pens{bottom:41%}
+  }
+  @media(max-width:759px) and (max-height:500px){
+   #screen-talk:not(.rehearsal,.kb):has(.chat .me.now) .pens{bottom:42%}
+   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .pens{bottom:46%}
+  }
+  @media(min-width:760px){
+   #screen-talk:not(.rehearsal) .recovery{padding:14px}
+   #screen-talk:not(.rehearsal) .stage .backdrop{inset:0 0 -2px}
+  }
+
+  /* 幅に合わせて3人を拡大し、小さな画面では衣装の下端を舞台に隠す。
+       画面に余裕がある場合は衣装の下まで見せる。 */
+    @media (max-width:759px){
+      body #screen-home .hside{gap:9px;padding-top:9px}
+      #screen-home #homeStage .members{
+        --stage-top:calc(61px + env(safe-area-inset-top));
+        --crop:32px;
+        top:var(--stage-top);
+        bottom:clamp(calc(0px - var(--crop)), calc(100% - var(--stage-top) - 86vw), 0px);
+      }
+      #screen-home #homeStage .member{max-height:86vw}
+    }
+    @media (max-width:759px) and (max-height:640px){
+      body #screen-home .hside{gap:8px;padding-top:8px}
+      #screen-home #homeStage .members{--stage-top:calc(52px + env(safe-area-inset-top))}
+    }
+    @media (max-width:759px) and (max-height:569px){
+      #screen-home #homeStage .members{--crop:27px}
+    }
+    @media (max-width:759px) and (max-height:500px){
+      body #screen-home .hside{gap:6px;padding-top:6px}
+      #screen-home #homeStage .members{--stage-top:calc(48px + env(safe-area-inset-top));--crop:26px}
+    }
+
+  /* 舞台と同じ色を窓と通話に引き継ぐ。 */
+    #permModal .voiceInfo summary{color:var(--soft)}
+    #permModal .permFine{color:var(--soft)}
+    #screen-talk:not(.rehearsal) .recovery{background:var(--raise)}
+    #screen-talk:not(.rehearsal) .helpActions .useText{background:#fff6ea;color:var(--night)}
+    #screen-home .pass #nickname:focus{box-shadow:inset 0 -2px #a01350}
+    @media(hover:hover){
+      body #screen-home .mode-opener:hover{background:#f3e0d7}
+      .modes #goQueue:hover,#screen-home #goTalk:hover,#permModal #permMic:hover{filter:brightness(1.075)}
+    }
+    @media(min-width:760px) and (min-aspect-ratio:1/1){
+      #screen-home .hstage{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #screen-home .beam,#screen-home .led canvas,#screen-talk .beam,#screen-talk .led canvas,#screen-talk .pens i{animation:none!important;transition:none!important}
+    }
 </style>
 </head>
 <body>
@@ -972,17 +1280,23 @@
           <div class="pass-top"><label for="nickname">呼ばれたい名前</label><span id="homeTitle"></span></div>
           <input type="text" id="nickname" maxlength="28" placeholder="例）そら" autocomplete="off" enterkeyhint="done" />
         </div>
-        <div class="pass-stub" aria-hidden="true">参加券</div>
+        <button type="button" class="mode-opener" aria-haspopup="dialog" aria-controls="practiceModes"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>練習方法</span></button>
       </div>
       <button class="btn" id="goTalk">話す</button>
-      <div class="golive">
-        <button id="goQueue"><b>本番の流れでやる</b><span id="passLine"></span></button>
-        <button id="changePass" aria-label="参加券を変える">変える</button>
-      </div>
-      <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>お題3つと、困った時の言葉を出す</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <p class="note"><span class="nw">登場するのは架空のキャラクターです。</span><span class="nw">実在の人物・団体・サービスとは関係ありません。</span></p>
     </div>
   </section>
+
+  <dialog class="modes" id="practiceModes" aria-label="練習方法">
+    <header><strong>練習方法</strong><button class="fold" type="button">閉じる</button></header>
+    <p><span>順番待ちから始めて、</span><wbr><span>時間を決めて話します。</span></p>
+    <div class="golive">
+      <button id="goQueue"><b>本番の流れでやる</b><span id="passLine"></span></button>
+      <button id="changePass" aria-label="参加券を変える">変える</button>
+    </div>
+    <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>お題3つと、困った時の言葉を出す</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+    <p><span>「変える」でマイクやカメラも</span><wbr><span>設定できます。</span></p>
+  </dialog>
 
   <!-- ============ 参加券を変える ============ -->
   <div id="passSheet" class="modal sheet" style="display:none" role="dialog" aria-modal="true" aria-labelledby="passSheetH">
@@ -1083,6 +1397,11 @@
       <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="draft" id="draft"></div>
+      <div class="recovery" id="voiceHelp" role="alert" hidden>
+        <div class="helpHeading"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6M5 10a7 7 0 0 0 11 5.7M19 10l-.2 1.5M12 17v5M8 22h8M2 2l20 20"/></svg><strong>音声認識を確認してください</strong></div>
+        <div class="helpBody"></div>
+        <div class="helpActions"><button class="retryVoice" type="button">もう一度試す</button><button class="useText" type="button">文字で続ける</button></div>
+      </div>
       <div class="chips" id="chips"></div>
       <div class="inputrow">
         <button class="rbtn" id="toMic" aria-label="入力をやめて、話すボタンに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
@@ -1091,7 +1410,7 @@
       </div>
       <div class="controls">
         <button class="rbtn" id="kbBtn" aria-label="文字で話しかける"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 14h8"/></svg><span class="cl">文字で話しかける</span></button>
-        <button class="micbtn" id="micBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span class="cl">タップで話す</span></button>
+        <button class="micbtn" id="micBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span class="cl">タップで話す</span><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
         <button class="rbtn" id="moreBtn" aria-label="声・カメラ・退出" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/></svg></button>
       </div>
     </div>
@@ -1214,13 +1533,16 @@
   <!-- ============ マイクとカメラの許可（はじめて開いた時）============ -->
   <div id="permModal" class="modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="permH">
     <div class="modalbox">
-      <h2 class="modalh" id="permH">マイクとカメラを使いますか？</h2>
-      <p class="aitext">使うと、ボタンを押さなくても声で話せます。このあと端末が聞くので、「許可」を選んでください。</p>
-      <p class="aitext">カメラの映像は、この端末の中だけで映します。録画も送信もしません。声は、端末やブラウザの音声認識（AppleやGoogle）で文字にします。</p>
-      <button class="btn" id="permBoth">マイクとカメラを使う</button>
-      <button class="btn ghost" id="permMic" style="margin-top:10px;">マイクだけ使う</button>
-      <button class="btn ghost" id="permNo" style="margin-top:10px;">使わずに文字で話す</button>
-      <p class="camnote">あとから、ホームの「変える」で直せます。</p>
+      <h2 id="permH">どうやって話す？</h2>
+      <p class="pIntro"><span>iPhoneで声を使うには、</span><wbr><span>次の2つを許可します。</span></p>
+      <div class="permitLine"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg><b>マイク</b><span>声を拾うため</span></div>
+      <div class="permitLine"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6M7 5v14M12 2v20M17 6v12M21 9v6"/></svg><b>音声認識</b><span>声を文字にするため</span></div>
+      <p class="permNote"><span>最初にマイク、通話中に音声認識を</span><span>聞かれたら「許可」を選んでください。</span></p>
+      <button id="permMic">声だけで話す<svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <button id="permBoth"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg>声とカメラを使う</button>
+      <button id="permNo"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 15h8"/></svg>文字で話す</button>
+      <p class="permFine"><span>カメラ映像は端末内だけ。録画・送信なし。</span></p>
+      <details class="voiceInfo"><summary>音声認識がオフのとき</summary><p>iPhoneの「設定」→<wbr>「プライバシーとセキュリティ」→<wbr>「音声認識」で、<wbr>使っているブラウザがあれば<wbr>オンにしてください。</p><p>音声は端末やブラウザの<wbr>音声認識サービスで文字にします。</p></details>
     </div>
   </div>
 
@@ -2613,8 +2935,10 @@ function topModal(){ return Object.keys(MODALS).filter(function(id){ const e=doc
 let screenNow="home", dexFrom="home", resultScrollTop=0;
 // 端末の「戻る」：アプリを閉じずに、窓→前の画面の順に戻る。通話中は、退出の確認を出す
 const nav={ on:false };
-function syncNav(){ if(!nav.on && (screenNow!=="home" || topModal())){ try{ history.pushState({ meegri:1 }, ""); nav.on=true; }catch(e){} } }
+function syncNav(){ if(!nav.on && (screenNow!=="home" || topModal() || document.getElementById("practiceModes").open)){ try{ history.pushState({ meegri:1 }, ""); nav.on=true; }catch(e){} } }
 function goBack(){
+  const menu=document.getElementById("practiceModes");
+  if(menu.open){ menu.close(); return; }
   const top=topModal(); if(top){ MODALS[top](); return; }
   if(screenNow==="talk"){
     if(state.paused){ resumeTalk(); return; }
@@ -3099,7 +3423,7 @@ const MISSIONS=[
   { id:"bu", when:function(){ return !!(BUS[state.bu]||{}).re; }, text:function(m){ return (state.bu===5?"さいごの部":BUS[state.bu].name+"の"+firstName(m))+"に合う話をする"; }, done:function(){ return state.buHits>0; } },
   { id:"own", when:function(m,t){ return t.n>=2; }, text:function(){ return "自分の言葉で3回話す"; }, done:function(){ return state.exchanges-state.chipCount>=3; } }
 ];
-// お題と「困ったら」は、ホームの「お題モード」をオンにした時だけ出す（はじめはオフ）
+// お題と「困ったら」は、「練習方法」で「お題モード」をオンにした時だけ出す（はじめはオフ）
 function odaiOn(){ return SETTINGS.odai===true; }
 function pickMissions(){
   if(!odaiOn()) return [];
@@ -3291,6 +3615,7 @@ function syncBye(){ document.getElementById("byeBtn").classList.toggle("hint", !
    9. TALK（本番）
    ============================================================ */
 function startTalk(){
+  document.getElementById("voiceHelp").hidden=true;
   const m=state.member, t=state.ticket;
   Object.assign(state,{ running:true, exchanges:0, userTexts:[], worry:0, lastFree:"", affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], kinds:{}, chipCount:0, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
   Object.assign(state,{ voice:SETTINGS.mic===true && !!speechAPI() && !media.noMic, heard:false, newNotes:[], quiz:null, quizDone:false, quizOk:0, buHits:0, buOpen:null, waited:0, wrapped:false, byeSaid:false, help:false });
@@ -3353,7 +3678,7 @@ function startTalk(){
   if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
   if(!state.aiAllowed){
     if(SETTINGS.aiConsent===true) notice(rlLoad().full ? AI_FULL_TEXT : "今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
-    else if(state.free) notice("AIなしの返事なので、話がずれることがあります");
+    else if(state.free) notice("AIなしの返事なので、話がずれることがあります", 2200, "scriptNote");
     else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
   }
   if(!ev && !state.memory && first[2]) state.buOpen=first;
@@ -3403,7 +3728,7 @@ function addMsg(cls, text){
 function clearNow(sel){ document.querySelectorAll("#chat "+(sel||"")+".now").forEach(function(e){ e.classList.remove("now"); }); }
 function sysMsg(text){ addMsg("sys", text); }
 // 見落とすと困る案内。スマホでは会話の記録が見えないので、画面の上にも出す
-function notice(text, ms){ sysMsg(text); if(!isWide()) toast(text, ms); }
+function notice(text, ms, style){ sysMsg(text); if(!isWide()) toast(text, ms, style); }
 function logLine(who, text){ (state.log||(state.log=[])).push({who:who, text:String(text)}); }
 function meMsg(text){ logLine("me", text); clearNow(); addMsg("me now", text); }
 function idolMsg(text){ logLine("idol", text); clearNow(".idol"); addMsg("idol now"+(String(text).length>80?" long xl":String(text).length>46?" long":""), text); }
@@ -3817,6 +4142,7 @@ function onLeave(){
 }
 function endTalk(){
   if(!state.running) return;
+  document.getElementById("voiceHelp").hidden=true;
   disarmLeave();
   state.running=false; state.voice=false;
   cancelAnimationFrame(state.raf);
@@ -4255,8 +4581,8 @@ function openSettings(){
 function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"話してみよう", b:"「話す」を押すと、推しとすぐにつながるよ。時間もお題も決まっていないから、好きなことを話してね。終わる時は「またね」を押そう。話すことに困る時は、ホームの「お題モード」をオンにすると、お題と言葉の候補が出るよ。"},
-  {t:"本番の流れでやる", b:"ミーグリは、アイドルと1対1でビデオ通話するイベントだよ。順番待ちから始まって、券1枚で話せるのは約10秒。最後に点数が付くよ。自分の言葉で話すほど点が伸びるよ。"},
+  {t:"話してみよう", b:"「話す」を押すと、推しとすぐにつながるよ。時間もお題も決まっていないから、好きなことを話してね。終わる時は「またね」を押そう。話すことに困る時は、参加券の「練習方法」で「お題モード」をオンにすると、お題と言葉の候補が出るよ。"},
+  {t:"本番の流れでやる", b:"ホームの「練習方法」から「本番の流れでやる」を選んでね。順番待ちから始まって、券1枚で話せるのは約10秒。最後に点数が付くよ。自分の言葉で話すほど点が伸びるよ。"},
   {t:"機嫌に気をつけて", b:"衣装をほめたり、推しの好きな話をしたりすると、機嫌と好感度が上がるよ。ひとりで話し続けたり、ずっと黙ったりすると機嫌が下がるよ。同じ話のくり返しや失礼な言葉にも気をつけてね。"},
   {t:"推しノートを使おう", b:"推しが話してくれたことは、推しノートにたまるよ。次の通話で「覚えてる？」と聞かれたら、答えて喜んでもらおう！"},
   {t:"いろいろ集めよう", b:"終わり方ごとの結末、来場スタンプ、称号を集められるよ。ホームの「目標」は、毎日3つずつ変わるよ。"},
@@ -4394,7 +4720,10 @@ async function choosePerm(mic, camera){
   const got=await askMedia(mic, camera);
   SETTINGS.permAsked=true; SETTINGS.mic=got.mic; if(mic || camera) SETTINGS.cam=got.cam;
   saveSettings(); syncWays(); hideModal("permModal");
-  if((mic && !got.mic) || (camera && !got.cam)) toast((mic && !got.mic ? "マイク" : "カメラ")+"が許可されていません。端末やブラウザの設定で許可すると使えます", 4200);
+  if((mic && !got.mic) || (camera && !got.cam)){
+    const which=mic && !got.mic ? (camera && !got.cam ? "マイクとカメラ" : "マイク") : "カメラ";
+    toast(which+"を使えません。端末とサイトの許可を確認してください", 4200);
+  }
 }
 // 前に「使う」と決めた人には、通話がつながる前に聞く（iPhoneは、開き直すとまた許可を聞くため）
 function needMedia(){ return !media.asked && canAskMedia() && !!((SETTINGS.mic && speechAPI()) || SETTINGS.cam); }
@@ -4467,6 +4796,23 @@ function canListen(){
   return state.running && state.voice && !state.busy && !state.paused && !state.recording && !micPending && !document.hidden && !!speechAPI()
     && !document.getElementById("screen-talk").classList.contains("kb") && !document.getElementById("talkInput").value.trim();
 }
+// ブラウザのエラーだけでは、どの設定がオフかまでは断定できない。
+function showVoiceHelp(reason){
+  const box=document.getElementById("voiceHelp");
+  const speech=reason==="service-not-allowed";
+  box.querySelector("strong").textContent=speech?"音声認識を確認してください":"マイクと音声認識を確認してください";
+  const body=box.querySelector(".helpBody");
+  const parts=IOS
+    ? ["iPhoneの設定 → ","プライバシーとセキュリティ",speech?" → 音声認識。":"でマイクと音声認識を確認。","使っているブラウザがあれば","オンにして、","通話に戻ってください。"]
+    : ["端末とこのサイトの","マイクの許可を確認。","音声認識が使えない場合は、","文字で続けられます。"];
+  if(IOS && !speech) parts.push("このサイトの許可も確認してください。");
+  body.textContent="";
+  parts.forEach(function(t,i){
+    if(i) body.appendChild(document.createElement("wbr"));
+    const span=document.createElement("span"); span.textContent=t; body.appendChild(span);
+  });
+  box.hidden=false;
+}
 function listen(){
   clearTimeout(voiceTimer);
   if(!canListen()) return;
@@ -4502,7 +4848,11 @@ function listen(){
       const why=(ev && ev.error)||""; if(why==="no-speech" || why==="aborted") return;
       const denied=why==="not-allowed" || why==="service-not-allowed";
       state.voice=false; stopMic(false);
-      notice(denied ? "マイクが許可されていません。端末やブラウザの設定で許可するか、文字で入力してね" : "音声入力が止まりました。文字で入力してね", 4200);
+      if(denied){
+        sysMsg(why==="service-not-allowed" ? "音声認識が使えません" : "現在、音声入力が許可されていません");
+        showVoiceHelp(why);
+      }
+      else notice("音声入力が止まりました。文字で入力してね", 4200);
     };
     r.onend=function(){
       if(!mine()) return;
@@ -4543,8 +4893,8 @@ function stopMic(submit, ended){
   var stop=function(){ try{ r.stop(); }catch(e){ done(); } };
   if(IOS) micPending.soft=setTimeout(stop, 1200); else stop();   // iPhoneは、自分で終わるのを少し待ってから止める
 }
-function toast(msg, ms){
-  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+function toast(msg, ms, style){
+  const t=document.createElement("div"); t.className=style?"toast "+style:"toast"; t.textContent=msg; document.body.appendChild(t);
   setTimeout(function(){ t.remove(); }, ms||2200);
 }
 function shareResult(){
@@ -4560,6 +4910,23 @@ function shareResult(){
    ============================================================ */
 function init(){
   tts.init();
+  const menu=document.getElementById("practiceModes");
+  document.querySelector(".mode-opener").onclick=()=>menu.showModal();
+  menu.querySelector(".fold").onclick=()=>menu.close();
+  menu.addEventListener("click",function(e){
+    if(e.target!==menu) return;
+    const b=menu.getBoundingClientRect();
+    if(e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom) menu.close();
+  });
+  const info=document.querySelector("#permModal .voiceInfo");
+  info.addEventListener("toggle",()=>{ if(info.open) info.scrollIntoView({block:"nearest"}); });
+  const help=document.getElementById("voiceHelp");
+  help.querySelector(".useText").onclick=()=>{
+    help.hidden=true;
+    if(isWide()) document.getElementById("talkInput").focus();
+    else openKb();
+  };
+  help.querySelector(".retryVoice").onclick=()=>{ help.hidden=true; toggleMic(); };
   buildHome();
   document.getElementById("permBoth").onclick=function(){ choosePerm(true, true); };
   document.getElementById("permMic").onclick=function(){ choosePerm(true, false); };
@@ -4567,10 +4934,10 @@ function init(){
   if(!SETTINGS.permAsked && canAskMedia()) showModal("permModal");
   document.getElementById("goTalk").onclick=startFree;
   document.getElementById("byeBtn").onclick=function(){ if(state.running && !state.paused) endTalk(); };
-  document.getElementById("goQueue").onclick=()=>{ state.rehearsal=false; state.free=false; startQueue(); };
+  document.getElementById("goQueue").onclick=()=>{ menu.close(); state.rehearsal=false; state.free=false; startQueue(); };
   document.querySelectorAll(".camnote, .aitext, #screen-result .note").forEach(phraseText);
   document.getElementById("goRehearsal").onclick=()=>{ closeSettings(); openPrep(); };
-  document.getElementById("changePass").onclick=openPass;
+  document.getElementById("changePass").onclick=()=>{ menu.close(); openPass(); };
   document.getElementById("passDone").onclick=closePass;
   document.getElementById("prevMember").onclick=()=>stepMember(-1);
   document.getElementById("nextMember").onclick=()=>stepMember(1);
