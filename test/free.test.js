@@ -41,9 +41,11 @@ test("第一声は、質問の付かないあいさつだけ", () => {
   for (let i = 0; i < 20; i++) assert.doesNotMatch(a.freeOpen(a.state.member), /\{n\}|きみ/);
 });
 
-test("候補は「困ったら」を押すまで出さず、話すとまた隠れる", () => {
+test("「困ったら」は、お題モードの時だけ出る。候補は押すまで出さず、話すとまた隠れる", () => {
   const a = open(); a.startFree(); a.go(3000);
   const chips = () => { const c = a.el("chips"); c.children = []; a.renderChips(); return c.children; };
+  assert.strictEqual(chips().length, 0);
+  a.SETTINGS.odai = true;
   assert.deepStrictEqual(chips().map((b) => b.textContent), ["困ったら"]);
   chips()[0].onclick();
   assert.strictEqual(chips().length, 3);
@@ -100,9 +102,12 @@ test("何も話さずに「またね」を押した時は、記録を残さず�
   assert.ok(a.el("screen-home").classList.contains("active"));
 });
 
-test("本番の流れでは、今までどおりお題と残り時間がある", () => {
+test("本番の流れには残り時間がある。お題は、お題モードの時だけ3つ出る", () => {
   const a = open(); a.startFree(); a.go(2000); a.endTalk(); a.go(5000);
   a.state.free = false; a.state.missions = null; a.startTalk();
+  assert.strictEqual(a.state.missions.length, 0);
+  const c = a.el("chips"); c.children = []; a.renderChips(); assert.strictEqual(c.children.length, 0);
+  a.SETTINGS.odai = true; a.state.missions = null; a.startTalk();
   assert.strictEqual(a.state.missions.length, 3);
   assert.ok(!a.el("screen-talk").classList.contains("free"));
   a.go(60 * 1000); a.tickTimer(); assert.ok(!a.state.running);
