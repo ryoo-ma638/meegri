@@ -207,6 +207,7 @@
   :is(#passSheet,#setModal) .modalh{ font-size:22px; letter-spacing:.02em; }
   :is(#setRate,#buBtns,#callAs){ gap:3px; }
   #passSheet .stepper{ justify-content:center; gap:clamp(16px,7vw,30px); }
+  #passSheet.quick .forEvent{display:none}
   #passSheet .stepval{ flex:0 0 130px; }
   #passSheet .stepval small{ color:#f0e4f3; }
   #passSheet .disclosure{ color:#f0e4f3; font-weight:500; }
@@ -986,10 +987,21 @@
   .modes header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge2);min-height:54px}
   .modes strong{font-size:20px}.modes .fold{min-width:52px;min-height:44px;background:none;color:inherit;font-size:14px;border:0}
   .modes p{font-size:13px;word-break:keep-all;margin:12px 0;color:var(--stage-sub)}
-  .modes .golive{border:0;gap:4px}
-  .modes #goQueue{padding:8px 10px;letter-spacing:0}
-  .modes #passLine{font-size:12px;color:inherit;white-space:normal}
-  .modes #changePass{min-width:50px;min-height:44px;padding:0 4px;font:500 14px var(--display);color:var(--ink2)}
+  .modes .run-steps{display:flex;justify-content:space-between;align-items:center;margin:9px 0;gap:3px;color:var(--soft);font-size:13px}
+  .modes .run-steps i{width:6px;height:6px;transform:rotate(45deg);border:solid var(--mc);border-width:1.5px 1.5px 0 0}
+  .modes .ticket-line{display:flex;gap:6px;align-items:center;justify-content:space-between}
+  .modes #passLine{font-size:13px;color:inherit;white-space:normal}
+  .modes #changePass{min-width:68px;min-height:44px;padding:0 2px;font:500 13px var(--display);background:none;border:0;color:var(--ink2);text-decoration:underline;text-underline-offset:4px}
+  .modes #goQueue{width:100%;padding:8px 10px;letter-spacing:0;border-radius:28px}
+  .modes #goQueue b{font-size:16px}
+  .modes #goQueue{text-align:center}
+  .modes .ticket-note{margin:6px 0 8px;font-size:12px;text-align:center}
+  #screen-home .mode-opener small{font-size:12px;line-height:1.3;font-weight:400;color:var(--stage-sub)}
+  @media(max-width:365px),(max-height:540px){
+    .modes .run-steps{font-size:12px;margin:6px 0 2px}
+    .modes #goQueue{min-height:46px}
+    .modes #passLine{font-size:12px}
+  }
   .modes #odaiToggle{background:none;color:inherit;min-height:58px;border:0;border-bottom:1px solid var(--edge2);padding:9px 0;text-align:left;border-radius:0}
   .modes #odaiToggle small{display:block;font-size:12px;color:var(--stage-sub)}
   .modes .swt{background:#6d5a7c}.modes .on .swt{background:var(--mc)}
@@ -1233,6 +1245,58 @@
       #screen-home #homeStage .members{--stage-top:calc(48px + env(safe-area-inset-top));--crop:26px}
     }
 
+  /* 話す時間と、受付から始める練習を区別する。 */
+  #screen-home #goTalk{gap:12px}
+  #screen-home #quickTime{padding-left:12px;border-left:1px solid #2f05194d;font:600 14px/1.4 var(--display)}
+  #screen-home .pass .mode-opener{gap:4px}
+  #screen-home .pass .mode-opener span{font-weight:700}
+  .practice-tabs{display:flex;gap:4px}
+  .practice-tabs{background:var(--night);border-radius:12px;padding:3px;margin:12px 0}
+  .practice-tabs button{flex:1;min-height:44px;padding:0 5px;border:1px solid transparent;border-radius:10px;color:var(--soft);font:600 15px var(--display);background:none}
+  .practice-tabs [aria-pressed=true]{background:var(--raise2);color:white;box-shadow:inset 0 -3px var(--mc)}
+  .modes #quickPlan{margin:10px 0 2px;word-break:keep-all;line-break:strict}
+  .modes .ticket-line{font-size:16px}
+  .ticket-edges{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--paper,#fff6ea);color:#3a2b33;border-radius:10px}
+  .ticket-edges button{height:44px;width:44px;flex-shrink:0;border:1px solid #dcc3b4;border-radius:50%;font:500 24px/1 var(--display);color:#921447;background:transparent}
+  .ticket-edges button:disabled{color:#96888a;border-color:#e2d7cc;cursor:default}
+  .modes #passLine{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-variant-numeric:tabular-nums}
+  #takeCount{font-size:22px;letter-spacing:.02em}
+  #takeSeconds{font-size:15px;border-left:1px dashed #b59a89;padding-left:10px}
+  .modes p.ticket-note{margin:6px 0 0;padding-bottom:10px;border-bottom:1px solid var(--edge);color:var(--soft)}
+  .modes .camtoggle{margin:0;text-align:left}
+  .modes #autoSendToggle{background:none;color:white;padding:8px 0}
+  .modes #autoSendToggle small{font-size:12px}
+  .modes #goQuick,.modes #goQueue{margin:8px 0 4px;border-radius:28px;font:650 16px/1.4 var(--display);background:var(--mc);color:var(--on-mc);min-height:50px}
+  .modes #changePass{flex-shrink:0}
+  .modes #goQueue:hover,.modes #goQuick:hover{background:var(--mc)}
+  #screen-talk.free .who small{font-variant-numeric:tabular-nums;font-size:13px;color:var(--soft)}
+  #screen-talk.free .who small.urgent{color:#ffdb9d;font-weight:bold}
+  #screen-talk .helpBody a{display:flex;align-items:center;min-height:44px;color:var(--mc);font-weight:600;text-underline-offset:4px}
+  #voiceCheck{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;font-weight:600}
+  #sayAgain{min-width:76px;min-height:44px;padding:0 10px;font:600 14px var(--display);border:1px solid var(--edge);background:none;color:var(--mc);border-radius:22px}
+  #screen-talk.reviewing :is(.chips,.controls,.draft,#toMic){display:none}
+  #screen-talk.reviewing .inputrow{display:flex}
+  #screen-talk.reviewing #talkInput{min-width:0;background:#fff6ea;color:#301329;border:2px solid var(--mc)}
+  #screen-talk.reviewing .sendbtn{background:var(--mc);color:var(--on-mc)}
+  #screen-talk.reviewing .sendbtn:disabled{opacity:.55}
+  @media(max-width:365px),(max-height:540px){
+    .modes{padding:4px 12px 6px;max-height:calc(100dvh - 12px)}
+    .modes header,.modes #odaiToggle,.modes #autoSendToggle{min-height:44px;padding:3px 0}
+    .practice-tabs{margin:5px 0}
+    .modes #goQuick,.modes #goQueue{min-height:44px;margin-block:5px 1px}
+    .modes .ticket-line{font-size:14px}
+    .modes #quickPlan,.modes .run-steps{font-size:12px;margin:3px 0}
+    .modes p.ticket-note{margin:3px 0 0;padding-bottom:4px}
+    .ticket-edges{padding:3px 6px;gap:4px}
+    .modes #passLine{gap:7px}
+    #takeCount{font-size:19px}
+    #takeSeconds{font-size:14px;padding-left:7px}
+    #screen-talk.free .callbar{gap:5px;padding-inline:9px}
+    #screen-talk.free .byebtn{padding-inline:9px;font-size:14px}
+    #screen-talk.free .who{font-size:14px}
+    #screen-talk.free .who-ic{width:34px;height:34px}
+    #screen-home #goTalk{font-size:16px;gap:8px}
+  }
   /* 舞台と同じ色を窓と通話に引き継ぐ。 */
     #permModal .voiceInfo summary{color:var(--soft)}
     #permModal .permFine{color:var(--soft)}
@@ -1280,52 +1344,72 @@
           <div class="pass-top"><label for="nickname">呼ばれたい名前</label><span id="homeTitle"></span></div>
           <input type="text" id="nickname" maxlength="28" placeholder="例）そら" autocomplete="off" enterkeyhint="done" />
         </div>
-        <button type="button" class="mode-opener" aria-haspopup="dialog" aria-controls="practiceModes"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>練習方法</span></button>
+        <button type="button" class="mode-opener" aria-haspopup="dialog" aria-controls="practiceModes"><span>練習方法</span><small>本番・お題</small></button>
       </div>
-      <button class="btn" id="goTalk">話す</button>
+      <button class="btn" id="goTalk" aria-haspopup="dialog" aria-controls="practiceModes"><span id="quickLabel">話す</span><small id="quickTime">2枚</small></button>
       <p class="note"><span class="nw">登場するのは架空のキャラクターです。</span><span class="nw">実在の人物・団体・サービスとは関係ありません。</span></p>
     </div>
   </section>
 
   <dialog class="modes" id="practiceModes" aria-label="練習方法">
-    <header><strong>練習方法</strong><button class="fold" type="button">閉じる</button></header>
-    <p><span>順番待ちから始めて、</span><wbr><span>時間を決めて話します。</span></p>
-    <div class="golive">
-      <button id="goQueue"><b>本番の流れでやる</b><span id="passLine"></span></button>
-      <button id="changePass" aria-label="参加券を変える">変える</button>
+    <header><strong id="practiceTitle">練習方法</strong><button class="fold" type="button">閉じる</button></header>
+    <div class="practice-tabs" role="group" aria-label="練習の種類">
+      <button type="button" id="chooseQuick" aria-controls="quickPlan" aria-pressed="false">すぐ話す</button>
+      <button type="button" id="chooseEvent" aria-controls="eventPlan" aria-pressed="true">本番の流れ</button>
     </div>
+    <p id="quickPlan" hidden>順番待ち・採点なしで、すぐに話せます。</p>
+    <div id="eventPlan" class="run-steps">
+      <span>受付</span><i></i><span>順番待ち</span><i></i><span>カウントダウン</span><i></i><span>通話</span><i></i><span>採点</span>
+    </div>
+    <div class="ticket-line">
+      <b id="countTitle">何枚出しにしますか？</b>
+      <button id="changePass" aria-label="部・難易度・マイク・カメラの設定">詳細設定</button>
+    </div>
+    <div class="ticket-edges" role="group" aria-labelledby="countTitle">
+      <button type="button" id="takeLess" aria-label="参加券を1枚減らす">−</button>
+      <div id="passLine" aria-live="polite" aria-atomic="true">
+        <b id="takeCount"></b><span id="takeSeconds"></span>
+      </div>
+      <button type="button" id="takeMore" aria-label="参加券を1枚増やす">＋</button>
+    </div>
+    <p class="ticket-note" id="takeNote"></p>
     <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>お題3つと、困った時の言葉を出す</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-    <p><span>「変える」でマイクやカメラも</span><wbr><span>設定できます。</span></p>
+    <button class="camtoggle" id="autoSendToggle" role="switch" aria-checked="false">
+      <span class="ctxt">声を自動で送る<small id="sendPolicy">送る前に直す・言い直す</small></span>
+      <span class="swt" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+    <button class="btn" id="goQuick" aria-describedby="passLine" hidden></button>
+    <button id="goQueue" aria-describedby="passLine"><b>この券で列に並ぶ</b></button>
   </dialog>
 
   <!-- ============ 参加券を変える ============ -->
   <div id="passSheet" class="modal sheet" style="display:none" role="dialog" aria-modal="true" aria-labelledby="passSheetH">
     <div class="modalbox">
-      <h2 class="modalh" id="passSheetH">参加券を変える</h2>
+      <h2 class="modalh" id="passSheetH">参加券と通話の設定</h2>
       <div class="stepper">
         <button class="stepbtn" id="tkMinus" aria-label="枚数を減らす">−</button>
         <div class="stepval"><input type="number" id="tkInput" min="1" max="20" value="2" inputmode="numeric" aria-label="参加枚数" />枚<small id="tkSec">約20秒</small></div>
         <button class="stepbtn" id="tkPlus" aria-label="枚数を増やす">＋</button>
       </div>
-      <div class="label">何部に出る？</div>
-      <div class="bu-btns" id="buBtns"></div>
-      <p class="camnote" id="buLine"></p>
+      <div class="label forEvent">何部に出る？</div>
+      <div class="bu-btns forEvent" id="buBtns"></div>
+      <p class="camnote forEvent" id="buLine"></p>
       <div id="callAsBox" hidden><div class="label">呼ばれ方</div><div class="bu-btns" id="callAs"></div></div>
-      <div class="label">むずかしさ</div>
-      <div class="diffs" id="diffs"></div>
-      <button class="disclosure" id="diffMore" aria-expanded="false"><span class="caret">▸</span>自分で細かく決める</button>
-      <div class="diffsliders" id="diffSliders" hidden>
+      <div class="label forEvent">むずかしさ</div>
+      <div class="diffs forEvent" id="diffs"></div>
+      <button class="disclosure forEvent" id="diffMore" aria-expanded="false"><span class="caret">▸</span>自分で細かく決める</button>
+      <div class="diffsliders forEvent" id="diffSliders" hidden>
         <div class="slrow"><div class="sllab"><span>持ち時間</span><b id="slSecVal">×1.0</b></div><input type="range" class="slider" id="slSec" min="0.6" max="3" step="0.1" value="1" aria-label="持ち時間"></div>
         <div class="slrow"><div class="sllab"><span>通信ラグ</span><b id="slLagVal">標準</b></div><input type="range" class="slider" id="slLag" min="0.4" max="2" step="0.1" value="1" aria-label="通信ラグ"></div>
         <div class="slrow"><div class="sllab"><span>無言までの猶予</span><b id="slIdleVal">4.5秒</b></div><input type="range" class="slider" id="slIdle" min="2.5" max="9" step="0.5" value="4.5" aria-label="無言までの猶予"></div>
       </div>
       <div id="nameReuse" style="display:none;"></div>
-      <div class="label">通話のしかた（「話す」でも使います）</div>
+      <div class="label">通話のしかた</div>
       <button class="camtoggle" id="memToggle" role="switch" aria-checked="false" style="display:none; margin-bottom:8px;"><span class="ctxt">前回の会話を覚えていてもらう</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">押さずに声で話す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">推しの返事のあと、自動で聞き取る</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <button class="camtoggle" id="camToggle" role="switch" aria-checked="false"><span class="ctxt">自分の顔も映す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <p class="camnote">映すのはこの端末の中だけです。録画も送信もしません。</p>
-      <div class="sheetfoot"><button class="btn" id="passDone">この券にする</button></div>
+      <div class="sheetfoot"><button class="btn" id="passDone">練習方法に戻る</button></div>
     </div>
   </div>
 
@@ -1403,6 +1487,10 @@
         <div class="helpActions"><button class="retryVoice" type="button">もう一度試す</button><button class="useText" type="button">文字で続ける</button></div>
       </div>
       <div class="chips" id="chips"></div>
+      <div id="voiceCheck" hidden>
+        <label for="talkInput">聞き取った言葉を確認</label>
+        <button type="button" id="sayAgain">言い直す</button>
+      </div>
       <div class="inputrow">
         <button class="rbtn" id="toMic" aria-label="入力をやめて、話すボタンに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <input type="text" id="talkInput" maxlength="60" placeholder="話しかける" autocomplete="off" enterkeyhint="send" aria-label="話しかける言葉" />
@@ -2311,7 +2399,7 @@ function analyze(text){
   const invasive = RX_PRIVATE_INVASIVE.test(text) && !(tell && (off || /(体重|何キロ)/.test(text)));
   const privLight = RX_PRIVATE_LIGHT.test(text) && !(tell && !/(の|彼氏いる|人いる|は|ですか|か)[。！!]*$/.test(text));
   const incoherent = isIncoherent(text) && !(fr && (RX_AIZUCHI.test(n) || (state.ask && /^[0-9０-９a-z]+$/i.test(n))));
-  const longMsg = !state.free && (text||"").length>=34;   // 1発言が長すぎ（時間の決まりが無い練習では数えない）
+  const longMsg = !state.free && (text||"").length>=34;   // 1発言が長すぎ（採点する練習だけで数える）
   let category=null;
   if(insult) category="insult";                                                  // 暴言
   else if(physical) category="physical";                                         // 物理接触
@@ -2914,13 +3002,12 @@ function updateHomeInfo(){
   document.getElementById("homeRel").innerHTML=
     (t ? "推し度 "+hearts(t.hearts)+" Lv."+t.lv+" "+esc(t.title) : (best ? "" : met ? "まだ話したことがありません" : "推しと1対1で、好きなことを話す練習です"))
     +(best ? (t?"　":"")+'<span class="nw">自己ベスト '+best.rank+" "+best.score+"点</span>" : "")+(knownNotes(m.id).length?'　<span class="nw">ノート '+knownNotes(m.id).length+"/"+NOTES[m.id].length+"</span>":"");
-  document.getElementById("goTalk").textContent=firstName(m)+(state.useMemory?"と続きを話す":"と話す");
+  document.getElementById("quickLabel").textContent=firstName(m)+(state.useMemory?"と続きを話す":"と話す");
   document.getElementById("homeDexCount").textContent=dexCount()+"/"+ENDINGS.length;
   document.getElementById("homeDayCount").textContent=SETTINGS.saveRecords===false?"":goalsDone()+"/3";
   document.getElementById("homeTitle").textContent=titleName();
   document.getElementById("buLine").textContent=BUS[state.bu||1].line;
-  if(state.ticket) document.getElementById("passLine").textContent=
-    (state.bu||1)+"部　"+state.ticket.label+"（約"+talkSec(state.ticket, state.diff)+"秒）　"+((state.diff&&state.diff.label)||"");
+  if(state.ticket) updateTicketPreview();
 }
 // ===== 窓と「戻る」 =====
 const MODALS={ tutModal:closeTut, giftModal:closeGift, daySheet:closeDay, setModal:closeSettings, passSheet:closePass, aiModal:function(){ hideModal("aiModal"); }, permModal:function(){ choosePerm(false, false); } };
@@ -2964,8 +3051,23 @@ function resumeTalk(){
   state.endAt+=gap; state.lastSendAt+=gap; state.lastActivityAt=now; state.lastTick=now; voiceSoon(300);
   tickTimer();
 }
-function openPass(){ renderCallAs(); showModal("passSheet"); }
-function closePass(){ hideModal("passSheet"); state.callName=null; updateHomeInfo(); }
+function openPass(){
+  document.getElementById("passSheet").classList.toggle("quick", document.getElementById("goQueue").hidden);
+  showTalkSec();
+  renderCallAs();
+  showModal("passSheet");
+}
+function closePass(){
+  const sheet=document.getElementById("passSheet");
+  if(sheet.style.display!=="flex" || sheet.classList.contains("closing")) return;
+  hideModal("passSheet"); state.callName=null; updateHomeInfo();
+  const menu=document.getElementById("practiceModes");
+  if(screenNow==="home" && !menu.open){
+    const quick=document.getElementById("chooseQuick").getAttribute("aria-pressed")==="true";
+    showPractice(quick);
+    document.getElementById(quick?"goQuick":"goQueue").focus();
+  }
+}
 function buildHome(){
   const mc=document.getElementById("members"); mc.innerHTML="";
   MEMBERS.forEach(function(m){
@@ -3002,6 +3104,8 @@ function buildHome(){
   };
   document.getElementById("tkMinus").onclick=function(){ if(state.ticketCount>TK_MIN){ state.ticketCount--; applyTk(); } };
   document.getElementById("tkPlus").onclick=function(){ if(state.ticketCount<TK_MAX){ state.ticketCount++; applyTk(); } };
+  document.getElementById("takeLess").onclick=()=>{ state.ticketCount--; applyTk(); };
+  document.getElementById("takeMore").onclick=()=>{ state.ticketCount++; applyTk(); };
   applyTk();
   // 部（1〜5部）
   if(state.bu==null) state.bu=buNow(new Date().getHours());
@@ -3049,7 +3153,7 @@ function buildHome(){
 // 日本語入力の変換を確定するキー（Safari は isComposing の代わりに 229 が来る）
 function isImeKey(e){ return !!e.isComposing || e.keyCode===229; }
 function showTalkSec(){
-  if(state.ticket) document.getElementById("tkSec").textContent="話せるのは約"+talkSec(state.ticket, state.diff)+"秒";
+  if(state.ticket) document.getElementById("tkSec").textContent="話せるのは約"+practiceSeconds(document.getElementById("goQueue").hidden)+"秒";
   updateHomeInfo();
 }
 function validateHome(){
@@ -3556,6 +3660,7 @@ function renderPrep(){
 }
 function prepAdvance(){ if(prepI>=PREP_SLIDES.length-1){ startRehearsal(); } else { prepI++; renderPrep(); } }
 function startRehearsal(){
+  state.plan={ review:!SETTINGS.autoSend };
   state.rehearsal=true; state.free=false;
   try{ audio(); }catch(e){}   // ユーザー操作のうちにAudioContextを起動
   // 本番同様、待機列の前に「本人確認中…」を一瞬挟む
@@ -3567,7 +3672,7 @@ function startRehearsal(){
 }
 
 /* ============================================================
-   8.5 自由に話す練習：お題・残り時間・点数を出さず、「またね」を押すまで続く
+   8.5 すぐ話す練習：選んだ枚数の時間だけ話す。受付と採点を省く
    ============================================================ */
 const FREE_TURNS=30;                  // この往復を過ぎたら、推しから「そろそろかな」と言う（AIの1日の上限＝5回の通話×約30往復に収める）
 const FREE_WAIT_MS=[20000,60000];     // 黙っている時に声をかけるまで。2回言ったら、話し始めるまで静かに待つ
@@ -3585,6 +3690,43 @@ const FREE_WAIT={
 const FREE_WRAP={ yui:"いっぱい話したね！そろそろかな。話せてうれしかった！", hinano:"…たくさん話したね。そろそろ、かな。", koharu:"いっぱいお話ししたね！そろそろかな…さみしいけど。" };
 const FREE_DONE={ yui:"話せてうれしかった！続き、また聞かせてね！", hinano:"…いい時間だった。続きは、また聞かせて。", koharu:"いっぱいお話できて、うれしかったの！また来てね？" };
 const RX_BYE=/(またね|また来るね?|また会おうね?|じゃあね|ばいばい|バイバイ|おやすみ)[^ぁ-んァ-ヴ一-龯]*$/;
+// すぐ話すときは1枚約10秒。本番の練習には詳細設定の時間調整も反映する。
+function practiceSeconds(quick){ return quick ? state.ticket.sec : talkSec(state.ticket,state.diff); }
+function updateTicketPreview(){
+  const quick=document.getElementById("goQueue").hidden;
+  const t=state.ticket, seconds=practiceSeconds(quick);
+  document.getElementById("quickTime").textContent=t.label+"・"+t.sec+"秒";
+  document.getElementById("takeLess").disabled=t.count<=TK_MIN;
+  document.getElementById("takeMore").disabled=t.count>=TK_MAX;
+  document.getElementById("takeCount").textContent=t.label;
+  document.getElementById("takeSeconds").textContent="約"+seconds+"秒";
+  document.getElementById("takeNote").textContent=quick
+    ? "1枚約10秒。時間になると通話が終わります。"
+    : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　待ち時間は通話に含みません。";
+  document.getElementById("practiceTitle").textContent=firstName(state.member)+"とのミーグリ";
+  document.getElementById("goQuick").textContent=t.label+"で通話を始める";
+  document.querySelector("#goQueue b").textContent=t.label+"で順番待ちを始める";
+}
+function showPractice(quick){
+  const menu=document.getElementById("practiceModes");
+  document.getElementById("chooseQuick").setAttribute("aria-pressed",String(quick));
+  document.getElementById("chooseEvent").setAttribute("aria-pressed",String(!quick));
+  document.getElementById("quickPlan").hidden=!quick;
+  document.getElementById("eventPlan").hidden=quick;
+  document.getElementById("goQuick").hidden=!quick;
+  document.getElementById("goQueue").hidden=quick;
+  document.getElementById("changePass").setAttribute("aria-label",quick?"詳細設定（マイク・カメラなど）":"詳細設定（部・難易度・マイク・カメラなど）");
+  updateTicketPreview();
+  syncWays();
+  if(!menu.open) menu.showModal();
+}
+function startPractice(quick){
+  state.plan={ seconds:practiceSeconds(quick), review:!SETTINGS.autoSend };
+  state.rehearsal=false;
+  state.free=quick;
+  if(quick) startFree();
+  else startQueue();
+}
 function startFree(){
   SETTINGS.lastMember=state.member.id; SETTINGS.lastName=SETTINGS.saveRecords!==false?state.nickname:""; saveSettings();
   if(SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startFree); return; }
@@ -3635,11 +3777,13 @@ function startTalk(){
   // AI利用のレート制限：このセッションでAIを使えるか（オーナーは無制限／超過は台本モードへ自動切替）
   state.aiAllowed = aiAllowedNow();
   if(state.aiAllowed && !isOwner()) aiConsume();
-  state.durationMs = talkSec(t, state.diff)*1000;
+  state.timeUp=false; state.typingUntil=0; state.lastTick=performance.now();
+  state.durationMs=(state.plan?.seconds ?? talkSec(t,state.diff))*1000;
+  setReview(false);
   state.endAt = performance.now() + state.durationMs;
   state.lastSendAt = performance.now();
 
-  document.getElementById("callWho").innerHTML = m.name+(state.free?"":"<small>"+(state.bu||1)+"部・"+t.label+"</small>");
+  document.getElementById("callWho").innerHTML = m.name+(state.free?'<small id="quickRemaining"></small>':"<small>"+(state.bu||1)+"部・"+t.label+"</small>");
   document.getElementById("callIcon").innerHTML = renderFace("happy", m);
   const scr=document.getElementById("screen-talk");
   scr.style.setProperty("--mc", m.color);
@@ -3695,20 +3839,38 @@ function startTalk(){
   if(document.hidden) pauseTalk();
 }
 function tickTimer(){
-  if(state.free) return;   // 時間の決まりが無い
+  if(!state.running || state.paused) return;
+  if(state.free && !state.plan) return;
   const now=performance.now();
-  const typing = (state.typingUntil||0) > now;
-  // フェアタイマー：AI/相手の思考・返答中(busy)と、タイピング中は止める。喋っている間は進む（本番のミーグリ時間）
-  // フェアタイマー：AIの“返信思考”中(aiThinking)とタイピング中だけ止める。通信ラグ演出・喋りは時間に含む（本番のミーグリ準拠）
-  const asking = state.recording && state.micWait>0 && now-state.micWait<15000;   // マイクの許可を聞かれている間（返事が来ない端末のため、15秒まで）
-  if(state.aiThinking || typing || asking){ state.endAt += (now - (state.lastTick||now)); }
+  // 券を選んだ通話では、発話・打ち直し・送信確認も持ち時間に含める。
+  // 通信待ちと、許可の確認で入力できない時間だけを除く。
+  const asking=state.recording && state.micWait>0 && now-state.micWait<15000;
+  const blocked=!document.getElementById("voiceHelp").hidden;
+  const typing=state.rehearsal && state.typingUntil>now;
+  if(state.aiThinking || asking || blocked || typing){
+    state.endAt+=now-(state.lastTick||now);
+  }
   state.lastTick=now;
-  const left = state.endAt - now;
-  const sec=String(Math.max(0, Math.ceil(left/1000))), num=document.getElementById("timeNum");
-  if(num.textContent!==sec){ num.textContent=sec; if(left<5000 && left>0 && !state.rehearsal && !state.recording) se("tick"); }
-  document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
-  if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); document.getElementById("almost").hidden=!state.rehearsal; showHand("wave", 6500); if(!state.busy) renderChips(); }
-  if(left<=0){ endTalk(); return; }
+  const left=state.endAt-now, seconds=Math.max(0,Math.ceil(left/1000));
+  if(state.free){
+    const clock=document.getElementById("quickRemaining");
+    const stamp=state.ticket.label+"　残り"+seconds+"秒";
+    if(clock.textContent!==stamp){
+      clock.textContent=stamp;
+      clock.classList.toggle("urgent",seconds<=5);
+      if(seconds<=5 && seconds>0 && !state.almostShown){
+        state.almostShown=true;
+        setEnding(true);
+        showHand("wave",Math.ceil(left));
+      }
+    }
+  }else{
+    const sec=String(seconds), num=document.getElementById("timeNum");
+    if(num.textContent!==sec){ num.textContent=sec; if(left<5000 && left>0 && !state.rehearsal && !state.recording) se("tick"); }
+    document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
+    if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); document.getElementById("almost").hidden=!state.rehearsal; showHand("wave", 6500); if(!state.busy) renderChips(); }
+  }
+  if(left<=0){ state.timeUp=true; endTalk(); return; }
   state.raf = requestAnimationFrame(tickTimer);
 }
 function setEnding(on){ var s=document.querySelector(".stage"); if(s) s.classList.toggle("ending", !!on); }
@@ -3874,7 +4036,8 @@ function vsilence(m, tier){
 }
 function checkIdle(){
   if(!state.running){ clearInterval(state.idleTimer); return; }
-  if(state.paused) return;
+  if(!document.getElementById("voiceHelp").hidden){ state.lastActivityAt=performance.now(); return; }
+  if(state.paused || state.reviewing) return;
   if(state.busy) return;
   if(state.recording && (!state.voice || state.heard)){ state.lastActivityAt=performance.now(); return; }   // 話している間は黙らない（聞いて待つだけの間は、黙っている扱い）
   var inp=document.getElementById("talkInput");
@@ -4084,6 +4247,12 @@ async function respond(text, a, chip){
 function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
   if(!state.running || state.busy || state.paused) return;
+  if(state.plan && state.endAt<=performance.now()) return;
+  if(state.reviewing){
+    setReview(false);
+    document.getElementById("screen-talk").classList.remove("kb");
+    if(!isWide()) document.getElementById("talkInput").blur();
+  }
   if(state.recording || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
   const now=performance.now();
   state.maxGap=Math.max(state.maxGap, now-state.lastSendAt); state.lastSendAt=now; state.lastActivityAt=now;
@@ -4133,6 +4302,7 @@ function onLeave(){
     return;
   }
   disarmLeave(); setEnding(false);
+  setReview(false);
   state.running=false; state.voice=false; state.callId++; state.busy=false; state.aiThinking=false;
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
@@ -4143,6 +4313,7 @@ function onLeave(){
 function endTalk(){
   if(!state.running) return;
   document.getElementById("voiceHelp").hidden=true;
+  setReview(false);
   disarmLeave();
   state.running=false; state.voice=false;
   cancelAnimationFrame(state.raf);
@@ -4157,9 +4328,9 @@ function endTalk(){
   // 本物のミーグリの「時間です→推しが笑顔のまま止まって終了」を再現
   stopFaceAnim(); setFace("happy"); showHand("wave", 4000);
   setEnding(false);
-  if(!state.free) sysMsg("時間になりました"); else if(!state.byeSaid) meMsg("またね！");
+  if(!state.free || state.timeUp) sysMsg("時間になりました"); else if(!state.byeSaid) meMsg("またね！");
   var stage=document.querySelector(".stage"), stamp=document.createElement("div"); stamp.className="timeup"; stamp.textContent="お時間です";
-  if(stage && !state.free) stage.appendChild(stamp);
+  if(stage && (!state.free || state.timeUp)) stage.appendChild(stamp);
   closeCurtain();
   if(state.exchanges>0 || state.free){
     var fare = state.free ? (state.callName?callNick()+"、":"")+BYE[state.member.id]
@@ -4581,8 +4752,8 @@ function openSettings(){
 function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"話してみよう", b:"「話す」を押すと、推しとすぐにつながるよ。時間もお題も決まっていないから、好きなことを話してね。終わる時は「またね」を押そう。話すことに困る時は、参加券の「練習方法」で「お題モード」をオンにすると、お題と言葉の候補が出るよ。"},
-  {t:"本番の流れでやる", b:"ホームの「練習方法」から「本番の流れでやる」を選んでね。順番待ちから始まって、券1枚で話せるのは約10秒。最後に点数が付くよ。自分の言葉で話すほど点が伸びるよ。"},
+  {t:"話してみよう", b:"「話す」を押したら、参加券を何枚出すか選んでね。1枚で約10秒話せるよ。順番待ちや採点はないよ。早めに終える時は「またね」を押そう。「お題モード」をオンにすると、お題と言葉の候補が出るよ。"},
+  {t:"本番の流れでやる", b:"参加券の「練習方法」で「本番の流れ」を選んでね。枚数を決めて「順番待ちを始める」を押すと受付に進むよ。順番待ちから始まって、券1枚で話せるのは約10秒。最後に点数が付くよ。自分の言葉で話すほど点が伸びるよ。"},
   {t:"機嫌に気をつけて", b:"衣装をほめたり、推しの好きな話をしたりすると、機嫌と好感度が上がるよ。ひとりで話し続けたり、ずっと黙ったりすると機嫌が下がるよ。同じ話のくり返しや失礼な言葉にも気をつけてね。"},
   {t:"推しノートを使おう", b:"推しが話してくれたことは、推しノートにたまるよ。次の通話で「覚えてる？」と聞かれたら、答えて喜んでもらおう！"},
   {t:"いろいろ集めよう", b:"終わり方ごとの結末、来場スタンプ、称号を集められるよ。ホームの「目標」は、毎日3つずつ変わるよ。"},
@@ -4729,13 +4900,14 @@ async function choosePerm(mic, camera){
 function needMedia(){ return !media.asked && canAskMedia() && !!((SETTINGS.mic && speechAPI()) || SETTINGS.cam); }
 function readyMedia(next){ audio(); askMedia(!!SETTINGS.mic, !!SETTINGS.cam).then(next); }
 function syncWays(){
-  [["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
+  document.getElementById("sendPolicy").textContent=SETTINGS.autoSend?"話し終わると、そのまま送信":"オフのときは、送る前に直せます";
+  [["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
     const b=document.getElementById(x[0]), on=!!SETTINGS[x[1]]; b.classList.toggle("on", on); b.setAttribute("aria-checked", on?"true":"false");
   });
 }
 
 // ===== マイク（音声入力・Web Speech API）=====
-// 声で話す間（state.voice）は、推しの声が終わるたびに自動で聞き始め、話し終わると自動で送る。ボタンは「始める・すぐ送る・やめる」に使う。
+// 推しの声が終わったら聞き始める。話し終わると、選んだ送信方法に従って確認か送信へ進む。
 // iPhoneの音声認識は、途中で切った次の回や、直前に声を鳴らさずに始めた回が、何も聞こえないまま止まることがある（WebKitの不具合 321436）。
 // そのため iPhone では、①推しの声が終わった直後に始める ②1回ずつ区切る ③自然に終わるのを待ってから送る
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
@@ -4754,11 +4926,27 @@ function fixSpeech(s){
   return s;
 }
 function speechAPI(){ return window.SpeechRecognition||window.webkitSpeechRecognition; }
+// 認識の確定と会話への送信を分ける。確認中は入力欄を使い、マイクを再開しない。
+function setReview(on){
+  state.reviewing=on;
+  document.getElementById("voiceCheck").hidden=!on;
+  document.getElementById("screen-talk").classList.toggle("reviewing",on);
+}
+function retryUtterance(){
+  if(!state.running || state.paused || !state.reviewing) return;
+  setReview(false);
+  const input=document.getElementById("talkInput");
+  input.value=""; input.blur();
+  state.typingUntil=0; state.lastActivityAt=performance.now();
+  document.getElementById("screen-talk").classList.remove("kb");
+  updateSendBtn();
+  state.voice=false; toggleMic();
+}
 function updateMicUI(){
   var b=document.getElementById("micBtn"); if(!b) return;
   var wait=!!state.voice && !state.recording;   // 推しが考える間と話す間
   b.classList.toggle("on", !!state.recording); b.classList.toggle("wait", wait); b.classList.toggle("sm", wait);
-  b.querySelector(".cl").textContent = state.recording ? (state.heard ? "タップで送る" : "聞いています") : wait ? "返事のあとに聞く" : "タップで話す";
+  b.querySelector(".cl").textContent = state.recording ? (state.heard ? (state.plan?.review?"聞き取りを終える":"タップで送る") : "聞いています") : wait ? "返事のあとに聞く" : "タップで話す";
   if(!state.recording && !micPending) document.getElementById("draft").textContent="";
 }
 /* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
@@ -4777,9 +4965,9 @@ function fitViewport(){
 }
 function toggleMic(){
   if(!speechAPI()){ toast("この環境では音声入力が使えません。文字で話しかけてください"); return; }
-  if(!state.running || state.paused) return;
+  if(!state.running || state.paused || state.reviewing) return;
   if(state.recording){
-    if(state.heard){ stopMic(true); return; }   // 話した後にタップ＝すぐ送る
+    if(state.heard){ stopMic(true); return; }   // ここで聞き取りを確定する
     state.voice=false; stopMic(false); return;  // 何も話していない時にタップ＝声で話すのをやめる
   }
   if(micPending) return;
@@ -4793,24 +4981,34 @@ function primeAndListen(){
   tts.prime(function(){ if(call===state.callId) listen(); });
 }
 function canListen(){
-  return state.running && state.voice && !state.busy && !state.paused && !state.recording && !micPending && !document.hidden && !!speechAPI()
+  return state.running && state.voice && !state.reviewing && !state.busy && !state.paused && !state.recording && !micPending && !document.hidden && !!speechAPI()
     && !document.getElementById("screen-talk").classList.contains("kb") && !document.getElementById("talkInput").value.trim();
 }
 // ブラウザのエラーだけでは、どの設定がオフかまでは断定できない。
 function showVoiceHelp(reason){
   const box=document.getElementById("voiceHelp");
   const speech=reason==="service-not-allowed";
-  box.querySelector("strong").textContent=speech?"音声認識を確認してください":"マイクと音声認識を確認してください";
+  box.querySelector("strong").textContent=!IOS?"声を文字にできませんでした":speech?"音声認識を確認してください":"マイクと音声認識を確認してください";
   const body=box.querySelector(".helpBody");
+  const local=typeof location!=="undefined" && location.protocol==="file:";
+  const mac=/Macintosh|Mac OS X/.test(navigator.userAgent||"");
   const parts=IOS
     ? ["iPhoneの設定 → ","プライバシーとセキュリティ",speech?" → 音声認識。":"でマイクと音声認識を確認。","使っているブラウザがあれば","オンにして、","通話に戻ってください。"]
-    : ["端末とこのサイトの","マイクの許可を確認。","音声認識が使えない場合は、","文字で続けられます。"];
+    : [local?"SafariかChromeで":"サイトのマイクを許可済みなら、",local?"公開版を開いてください。":"別のブラウザでも試せます。"];
+  if(!IOS && mac) parts.push("「文字で続ける」を押してから、","Macの「編集」→","「音声入力を開始」も試せます。");
   if(IOS && !speech) parts.push("このサイトの許可も確認してください。");
   body.textContent="";
   parts.forEach(function(t,i){
     if(i) body.appendChild(document.createElement("wbr"));
     const span=document.createElement("span"); span.textContent=t; body.appendChild(span);
   });
+  if(!IOS && local){
+    const link=document.createElement("a");
+    link.href="https://meegri.vercel.app/"; link.textContent="meegri.vercel.app";
+    link.target="_blank"; link.rel="noopener noreferrer";
+    body.appendChild(link);
+  }
+  box.querySelector(".retryVoice").textContent=document.getElementById("talkInput").value.trim()?"下書きを確認":"もう一度試す";
   box.hidden=false;
 }
 function listen(){
@@ -4834,17 +5032,21 @@ function listen(){
     r.onspeechstart=function(){ state.lastActivityAt=performance.now(); };
     r.onresult=function(e){
       said=""; state.micWait=0;
-      for(var i=0;i<e.results.length;i++) said+=fixSpeech(e.results[i][0].transcript);
+      for(var i=0;i<e.results.length;i++){
+        const heard=e.results[i][0].transcript;
+        said+=state.plan?.review ? heard : fixSpeech(heard);
+      }
       const text=(base+said).trim(); if(!text) return;
       input.value=text; draft.textContent=text; deafRuns=0;
       state.lastActivityAt=performance.now();
       if(!state.heard){ state.heard=true; updateMicUI(); }
       updateSendBtn();
-      // 話し終わって少したったら送る。本番では、送るのを待った分を持ち時間に戻す
+      // 無音が続いたら認識を確定する。券の持ち時間は延ばさない。
       const ms=IOS ? 4000 : state.free ? 2500 : 1500; clearTimeout(hearTimer);
-      hearTimer=setTimeout(function(){ if(!mine()) return; if(!state.free) state.endAt+=ms; stopMic(true); }, ms);
+      hearTimer=setTimeout(function(){ if(!mine()) return; if(state.rehearsal) state.endAt+=ms; stopMic(true); }, ms);
     };
     r.onerror=function(ev){
+      if(!mine()) return;
       const why=(ev && ev.error)||""; if(why==="no-speech" || why==="aborted") return;
       const denied=why==="not-allowed" || why==="service-not-allowed";
       state.voice=false; stopMic(false);
@@ -4856,7 +5058,7 @@ function listen(){
     };
     r.onend=function(){
       if(!mine()) return;
-      if(state.heard && IOS){ stopMic(true, true); return; }          // iPhone：話し終わりで自然に終わったので、そのまま送る
+      if(state.heard && IOS){ stopMic(true, true); return; }          // iPhoneでは話し終わりで認識が確定する
       if(state.heard){ base+=said; said=""; try{ r.start(); return; }catch(e){ stopMic(true, true); return; } }   // 途中の間で切れただけなら、続きを聞く
       const quick=performance.now()-began<1000; stopMic(false);
       if(quick && ++deafRuns>3){ state.voice=false; updateMicUI(); notice("マイクが止まりました。ボタンを押すと、もう一度聞きます"); return; }
@@ -4865,7 +5067,11 @@ function listen(){
     state.recording=true; state.micWait=performance.now(); updateMicUI(); watch();
     draft.textContent="マイクを準備しています…";
     r.start();
-  }catch(e){ state.recording=false; state.voice=false; recog=null; updateMicUI(); toast("音声入力を開始できませんでした"); }
+  }catch(e){
+    state.voice=false; stopMic(false);
+    if(e.name==="NotAllowedError" || e.name==="SecurityError") showVoiceHelp("not-allowed");
+    else toast("音声入力を開始できませんでした");
+  }
 }
 function detachRecog(r){ r.onstart=r.onspeechstart=r.onresult=r.onerror=r.onend=null; }
 function cancelPendingMic(){
@@ -4880,10 +5086,15 @@ function stopMic(submit, ended){
   state.recording=false; state.micWait=0; recog=null;
   if(!r){ updateMicUI(); return; }
   if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} state.heard=false; updateMicUI(); return; }
-  // 最後の認識結果を受け取ってから、1回だけ送る
+  // 最後の認識結果を受け取り、確認するか自動で送る
   var done=function(){
     if(!micPending || micPending.r!==r) return;
     clearTimeout(micPending.timer); clearTimeout(micPending.soft); micPending=null; detachRecog(r); state.heard=false;
+    if(state.plan?.review && input.value.trim() && state.running){
+      setReview(true);
+      updateSendBtn();
+      return;
+    }
     submitText(input.value); updateMicUI(); voiceSoon(300);
   };
   micPending={ r:r, timer:setTimeout(done, IOS?2700:1500) };   // onend が来ない端末のための保険
@@ -4911,7 +5122,13 @@ function shareResult(){
 function init(){
   tts.init();
   const menu=document.getElementById("practiceModes");
-  document.querySelector(".mode-opener").onclick=()=>menu.showModal();
+  document.querySelector(".mode-opener").onclick=()=>showPractice(false);
+  document.getElementById("chooseEvent").onclick=()=>showPractice(false);
+  document.getElementById("chooseQuick").onclick=()=>showPractice(true);
+  document.getElementById("goQuick").onclick=()=>{ menu.close(); startPractice(true); };
+  document.getElementById("autoSendToggle").onclick=()=>{
+    SETTINGS.autoSend=!SETTINGS.autoSend; saveSettings(); syncWays();
+  };
   menu.querySelector(".fold").onclick=()=>menu.close();
   menu.addEventListener("click",function(e){
     if(e.target!==menu) return;
@@ -4919,6 +5136,21 @@ function init(){
     if(e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom) menu.close();
   });
   const info=document.querySelector("#permModal .voiceInfo");
+  const canRecognize=!!speechAPI();
+  if(!canRecognize || !IOS){
+    const prompt=document.getElementById("permModal");
+    const mac=/Macintosh|Mac OS X/.test(navigator.userAgent||"") && !IOS;
+    prompt.querySelector(".pIntro").textContent=canRecognize?"声で話すときは、次の2つを使います。":"このブラウザでは音声認識を使えません。";
+    prompt.querySelector(".permNote").textContent=canRecognize?"マイクを許可しても、ブラウザによっては声を文字にできない場合があります。":"文字で話すか、別のブラウザでお試しください。";
+    info.querySelector("summary").textContent="声を文字にできないとき";
+    info.querySelector("p").textContent=mac?"「文字で話す」を選び、通話中に入力欄を押します。Macの「編集」から「音声入力を開始」を選ぶと、送る前に文字を直せます。":"端末とサイトのマイクの許可を確認してください。キーボードの音声入力も試せます。";
+    if(!canRecognize){
+      document.getElementById("permMic").hidden=true;
+      document.getElementById("permBoth").textContent="カメラを使って文字で話す";
+      document.getElementById("autoSendToggle").hidden=true;
+      document.getElementById("micToggle").hidden=true;
+    }
+  }
   info.addEventListener("toggle",()=>{ if(info.open) info.scrollIntoView({block:"nearest"}); });
   const help=document.getElementById("voiceHelp");
   help.querySelector(".useText").onclick=()=>{
@@ -4926,15 +5158,20 @@ function init(){
     if(isWide()) document.getElementById("talkInput").focus();
     else openKb();
   };
-  help.querySelector(".retryVoice").onclick=()=>{ help.hidden=true; toggleMic(); };
+  help.querySelector(".retryVoice").onclick=()=>{
+    help.hidden=true;
+    const input=document.getElementById("talkInput");
+    if(input.value.trim()){ setReview(true); updateSendBtn(); return; }
+    toggleMic();
+  };
   buildHome();
-  document.getElementById("permBoth").onclick=function(){ choosePerm(true, true); };
+  document.getElementById("permBoth").onclick=function(){ choosePerm(canRecognize, true); };
   document.getElementById("permMic").onclick=function(){ choosePerm(true, false); };
   document.getElementById("permNo").onclick=function(){ choosePerm(false, false); };
   if(!SETTINGS.permAsked && canAskMedia()) showModal("permModal");
-  document.getElementById("goTalk").onclick=startFree;
+  document.getElementById("goTalk").onclick=()=>showPractice(true);
   document.getElementById("byeBtn").onclick=function(){ if(state.running && !state.paused) endTalk(); };
-  document.getElementById("goQueue").onclick=()=>{ menu.close(); state.rehearsal=false; state.free=false; startQueue(); };
+  document.getElementById("goQueue").onclick=()=>{ menu.close(); startPractice(false); };
   document.querySelectorAll(".camnote, .aitext, #screen-result .note").forEach(phraseText);
   document.getElementById("goRehearsal").onclick=()=>{ closeSettings(); openPrep(); };
   document.getElementById("changePass").onclick=()=>{ menu.close(); openPass(); };
@@ -4981,9 +5218,13 @@ function init(){
     state.useMemory=state.rememberOn || !!state.prevMem;   // 「もう一度並ぶ」でも、ホームからでも、次の通話で続きになる
     syncRememberToggle();
   };
+  document.getElementById("sayAgain").onclick=retryUtterance;
+  document.getElementById("talkInput").addEventListener("focus",()=>{
+    if(state.reviewing && !isWide()) document.getElementById("screen-talk").classList.add("kb");
+  });
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
   document.getElementById("talkInput").addEventListener("keydown",e=>{ if(isImeKey(e)) return; if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
-  document.getElementById("talkInput").addEventListener("input",e=>{ if(state.recording) stopMic(false); updateSendBtn(); state.typingUntil=performance.now()+1300; });
+  document.getElementById("talkInput").addEventListener("input",e=>{ if(state.recording || micPending) stopMic(false); updateSendBtn(); state.typingUntil=performance.now()+1300; });
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted; if(tts.muted) tts.stop();
     var mb=document.getElementById("muteBtn");
@@ -4996,13 +5237,20 @@ function init(){
   document.getElementById("toMic").onclick=closeKb;
   // 送るボタンを押しても、キーボードを閉じない（続けて打てるように）
   ["pointerdown","mousedown"].forEach(function(t){ document.getElementById("sendBtn").addEventListener(t, function(e){ e.preventDefault(); }); });
-  document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && !i.value.trim()) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
+  document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && (state.reviewing || !i.value.trim())) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
   if(window.visualViewport){ ["resize","scroll"].forEach(function(t){ window.visualViewport.addEventListener(t, fitViewport); }); fitViewport(); }
   window.addEventListener("resize", fitChips);   // 向きや幅が変わったら、候補の詰め方を測り直す
   // キーボードを閉じた後に、画面がずれたまま残らないようにする
   document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;
-  document.getElementById("retry").onclick=()=>{ leaveResult(); state.free?startFree():state.rehearsal?startRehearsal():startQueue(); };
+  document.getElementById("retry").onclick=()=>{
+    leaveResult();
+    if(state.rehearsal){ startRehearsal(); return; }
+    const quick=state.free;
+    buildHome();
+    showScreen("home");
+    showPractice(quick);
+  };
   document.getElementById("toHome").onclick=()=>{ leaveResult(); buildHome(); showScreen("home"); };
   ["End","Note","Title"].forEach(function(n){ const t=n.toLowerCase(); document.getElementById("tab"+n).onclick=function(){ dexTab=t; renderDex(); document.getElementById("screen-dex").scrollTop=0; }; });
   document.getElementById("homeDex").onclick=()=>{ renderDex(); showScreen("dex"); };
