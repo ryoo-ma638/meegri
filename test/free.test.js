@@ -1,4 +1,4 @@
-// 自由に話す練習：お題・残り時間・点数を出さず、「またね」を押すまで続く。
+// すぐ話す練習。枚数に応じて自動で終了し、早めに終えるときは「またね」。採点はしない。
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -6,32 +6,87 @@ const path = require("path");
 const loadApp = require("./load-app");
 const answer = require("../lib/ai.js");
 
-const NAMES = ["startFree", "startTalk", "startQueue", "endTalk", "submitText", "checkIdle", "tickTimer", "finishIdolReply", "renderChips", "nextSay", "analyze",
-  "freeOpen", "freeWrap", "showDone", "repoMeta", "leadLine", "getRel", "state", "MEMBERS", "SETTINGS", "FREE_OPEN", "FREE_WAIT", "FREE_WRAP", "FREE_DONE", "FREE_TURNS", "FREE_WAIT_MS",
-  "RX_BYE", "BEST", "DEX", "PLAY", "DIFFS", "makeTicket", "HISTORY"];
-// 時計と、後で動く処理を手で進める
-function open(id, name) {
-  let now = 1000; const later = [];
-  const app = loadApp(NAMES, {
-    performance: { now: () => now },
-    setTimeout: (f, ms) => { later.push({ f, at: now + (ms || 0) }); return later.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
-    fetch: async () => { throw new Error("通信しない"); }
-  });
-  app.go = (ms) => { const end = now + ms; for (;;) { const i = later.reduce((b, x, k) => (x.at <= end && (b < 0 || x.at < later[b].at) ? k : b), -1); if (i < 0) break; const x = later.splice(i, 1)[0]; now = Math.max(now, x.at); x.f(); } now = end; };
-  const s = app.state;
-  Object.assign(s, { member: app.MEMBERS.find((m) => m.id === (id || "yui")), nickname: name === undefined ? "そら" : name, diff: Object.assign({}, app.DIFFS[1]), ticket: app.makeTicket(2), bu: 5 });
-  app.SETTINGS.aiConsent = false;
-  return app;
+const NAMES = ["startFree", "startTalk", "submitText", "checkIdle", "finishIdolReply", "renderChips", "nextSay", "analyze",
+  "freeOpen", "repoMeta", "leadLine", "getRel", "FREE_OPEN", "FREE_WAIT", "FREE_WRAP", "FREE_TURNS", "RX_BYE",
+  "BEST", "DEX", "PLAY", "HISTORY", "NOTE", "NOTES", "MISSIONS", "today", "lagged", "screen:()=>screenNow"];
+function open(id = "yui", name = "そら") {
+  return loadApp.practice(NAMES, {}, { lastMember: id, lastName: name });
 }
 const idol = (s) => s.log.filter((l) => l.who === "idol").map((l) => l.text);
 
-test("「話す」を押すと、列に並ばずに通話が始まり、お題も残り時間も無い", () => {
-  const a = open(); a.startFree();
-  assert.ok(a.state.running && a.state.free);
+test("「話す」で枚数を選ぶ。1〜20枚の範囲と表示が一致し、選ぶまでは通話を始めない", () => {
+  const a = open(); a.el("goTalk").click();
+  assert.ok(a.el("practiceModes").open && !a.state.running);
+  assert.strictEqual(a.el("takeSeconds").textContent, "約20秒");
+  a.choose(0); assert.strictEqual(a.state.ticket.count, 1); assert.ok(a.el("takeLess").disabled);
+  a.choose(21); assert.strictEqual(a.state.ticket.count, 20); assert.ok(a.el("takeMore").disabled);
+  assert.strictEqual(a.el("takeSeconds").textContent, "約200秒");
+});
+
+test("すぐ話すときは1枚10秒・3枚30秒で自動終了。無言なら記録を残さずホームへ", () => {
+  for (const n of [1, 3]) {
+    const a = open(); a.quick(n);
+    assert.ok(a.state.running && a.state.free && !a.el("practiceModes").open);
+    assert.strictEqual(a.screen(), "talk");
+    assert.strictEqual(a.state.missions.length, 0);
+    assert.strictEqual(a.el("quickRemaining").textContent, n + "枚　残り" + n * 10 + "秒");
+    const start = a.el("chat").children.map((x) => x.textContent).join("");
+    assert.ok(start.includes(n + "枚・約" + n * 10 + "秒"));
+    assert.match(start, /自動で終わり/);
+    assert.doesNotMatch(start, /時間の決まりはありません|無制限/);
+    a.go(n * 10000 - 1); assert.ok(a.state.running);
+    assert.match(a.el("quickRemaining").textContent, /残り1秒/);
+    a.go(1); assert.ok(a.state.timeUp && !a.state.running);
+    assert.match(a.el("quickRemaining").textContent, /残り0秒/);
+    a.go(3100); assert.strictEqual(a.screen(), "home");
+    assert.strictEqual(a.getRel("yui", "そら").sessions, 0);
+  }
+});
+
+test("通話の入口によらず、すぐ話すときは本番の難易度が秒数や返事の速さに残らない", () => {
+  const a = open(); a.state.diff = a.DIFFS[3]; a.startFree();
+  assert.strictEqual(a.lagged(1000), 1000);
+  a.go(20000); assert.ok(a.state.timeUp && !a.state.running);
+});
+
+test("入力中も時計が進み、時間切れの下書きは送らず、もう一度なら改めて枚数を選ぶ", async () => {
+  const a = open(); a.quick(1); a.go(2000);
+  a.submitText("こんにちは");
+  a.go(2000); await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(!a.state.busy);
+  a.go(5500);
+  const input = a.el("talkInput");
+  input.value = "書きかけ"; input.dispatchEvent({ type: "input" });
+  a.go(500); assert.ok(a.state.timeUp); assert.deepStrictEqual([...a.state.userTexts], ["こんにちは"]);
+  a.go(3100); assert.strictEqual(a.screen(), "result"); assert.ok(!a.state.result);
+  assert.doesNotMatch(a.el("repoLog").innerHTML, /書きかけ/);
+  a.el("retry").click(); assert.ok(a.el("practiceModes").open && !a.state.running);
+  assert.strictEqual(a.el("chooseQuick").getAttribute("aria-pressed"), "true");
+  a.choose(3); a.el("goQuick").click();
+  assert.strictEqual(a.state.durationMs, 30000); assert.strictEqual(input.value, "");
+});
+
+test("画面の時計を書き換える前でも、締切を過ぎて送信した文字は記録しない", () => {
+  const a = loadApp.practice([], { requestAnimationFrame: () => 0 });
+  a.quick(1); a.go(10000);
+  assert.ok(a.state.running, "時計の表示処理だけを止めた状態");
+  const input = a.el("talkInput");
+  input.value = "間に合わなかった"; input.dispatchEvent({ type: "input" });
+  a.el("sendBtn").click(); a.tickTimer();
+  assert.ok(a.state.timeUp && !a.state.running && !a.state.exchanges);
+  assert.ok(!a.state.log.some((x) => x.who === "me"));
+});
+
+test("本番リハーサルは秒数とお題を隠し、時間が近づいたら終了を予告する", () => {
+  const a = loadApp.practice(["startRehearsal"], {}, { odai: true });
+  a.el("goTalk").click(); a.choose(1); a.el("practiceModes").close();
+  a.startRehearsal(); a.waitForCall();
+  assert.ok(a.el("screen-talk").classList.contains("rehearsal") && !a.state.free);
   assert.strictEqual(a.state.missions.length, 0);
-  assert.ok(a.el("screen-talk").classList.contains("free"));
-  a.go(60 * 60 * 1000); a.tickTimer();
-  assert.ok(a.state.running, "1時間たっても終わらない");
+  assert.strictEqual(a.state.durationMs, 10000);
+  assert.strictEqual(a.el("almost").hidden, true);
+  a.go(5000); assert.strictEqual(a.el("almost").hidden, false);
+  a.go(5000); assert.ok(a.state.timeUp && !a.state.running);
 });
 
 test("第一声は、質問の付かないあいさつだけ", () => {
@@ -42,7 +97,7 @@ test("第一声は、質問の付かないあいさつだけ", () => {
 });
 
 test("「困ったら」は、お題モードの時だけ出る。候補は押すまで出さず、話すとまた隠れる", () => {
-  const a = open(); a.startFree(); a.go(3000);
+  const a = open(); a.quick(); a.go(3000);
   const chips = () => { const c = a.el("chips"); c.children = []; a.renderChips(); return c.children; };
   assert.strictEqual(chips().length, 0);
   a.SETTINGS.odai = true;
@@ -54,19 +109,19 @@ test("「困ったら」は、お題モードの時だけ出る。候補は押�
 });
 
 test("黙っていても急かさず、20秒と、そのあと60秒に1回ずつ声をかけるだけ", () => {
-  const a = open(); a.startFree(); a.go(2000);
+  const a = open(); a.quick(20); a.go(2000);
   const wait = (sec) => { for (let i = 0; i < sec; i++) { a.go(1000); a.checkIdle(); } a.go(1000); };
   const mood = a.state.mood, n = idol(a.state).length;
   wait(18); assert.strictEqual(idol(a.state).length, n, "18秒では何も言わない");
   wait(4); assert.strictEqual(idol(a.state).pop(), a.FREE_WAIT.yui[0]);
   wait(63); assert.strictEqual(idol(a.state).pop(), a.FREE_WAIT.yui[1]);
-  wait(300); assert.strictEqual(idol(a.state).length, n + 2, "3回目は言わない");
+  wait(80); assert.strictEqual(idol(a.state).length, n + 2, "3回目は言わない");
   assert.strictEqual(a.state.mood, mood); assert.strictEqual(a.state.silenceFills, 0);
-  assert.doesNotMatch(a.leadLine(), /ゆっくり|ここにいる/);   // 待つ言葉は、AIへ「直前の言葉」として渡さない
+  assert.ok(!a.FREE_WAIT.yui.includes(a.leadLine()));   // 待つ言葉は、AIへ「直前の言葉」として渡さない
 });
 
-test("30往復を過ぎたら一度だけ「そろそろかな」と言い、その後も続けられる", () => {
-  const a = open("hinano"); a.startFree(); a.go(2000);
+test("30往復を過ぎたら一度だけ「そろそろかな」と言い、その後も持ち時間内は続けられる", () => {
+  const a = open("hinano"); a.quick(20); a.go(2000);
   const reply = () => { a.state.exchanges++; a.finishIdolReply("うん。", "happy", 0, 0, null); a.go(3000); };
   for (let i = 0; i < a.FREE_TURNS - 1; i++) reply();
   assert.ok(!idol(a.state).includes(a.FREE_WRAP.hinano));
@@ -75,9 +130,9 @@ test("30往復を過ぎたら一度だけ「そろそろかな」と言い、そ
   assert.ok(a.state.running); assert.ok(a.el("byeBtn").classList.contains("hint"));
 });
 
-test("「またね」と打っても切れず、終わるのはボタンを押した時", () => {
+test("「またね」と打っても切れず、早く終えるにはボタンを押す", () => {
   for (const t of ["またね", "じゃあね！", "今日はありがとう、また来るね！", "ばいばい♪"]) {
-    const a = open(); a.startFree(); a.go(2000); a.submitText(t);
+    const a = open(); a.quick(); a.go(2000); a.submitText(t);
     assert.ok(a.state.byeSaid, t); assert.ok(a.state.running, t);
   }
   const { RX_BYE } = open();
@@ -85,9 +140,9 @@ test("「またね」と打っても切れず、終わるのはボタンを押�
 });
 
 test("話した後は、推し度と目標だけが進み、点・結末・自己ベストは残らない", () => {
-  const a = open(); a.startFree(); a.go(2000); a.state.exchanges = 3;
+  const a = open(); a.quick(); a.go(2000); a.state.exchanges = 3;
   a.state.newNotes = [{ id: "color", label: "好きな色", ans: "ピンク" }];
-  a.endTalk(); a.go(5000);
+  a.el("byeBtn").click(); a.go(5000);
   assert.ok(a.el("screen-result").classList.contains("free") || /free/.test(a.el("screen-result").className));
   assert.match(a.el("noteLine").innerHTML, /好きな色.*ピンク/);
   assert.strictEqual(a.getRel("yui", "そら").sessions, 1);
@@ -97,34 +152,68 @@ test("話した後は、推し度と目標だけが進み、点・結末・自�
 });
 
 test("何も話さずに「またね」を押した時は、記録を残さずホームへ戻る", () => {
-  const a = open(); a.startFree(); a.go(2000); a.endTalk(); a.go(5000);
+  const a = open(); a.quick(); a.go(2000); a.el("byeBtn").click(); a.go(5000);
   assert.strictEqual(a.getRel("yui", "そら").sessions, 0);
   assert.ok(a.el("screen-home").classList.contains("active"));
 });
 
-test("本番の流れには残り時間がある。お題は、お題モードの時だけ3つ出る", () => {
-  const a = open(); a.startFree(); a.go(2000); a.endTalk(); a.go(5000);
-  a.state.free = false; a.state.missions = null; a.startTalk();
-  assert.strictEqual(a.state.missions.length, 0);
-  const c = a.el("chips"); c.children = []; a.renderChips(); assert.strictEqual(c.children.length, 0);
-  a.SETTINGS.odai = true; a.state.missions = null; a.startTalk();
+test("本番の流れは待機列の後から数え、難易度に応じた持ち時間で採点し、再挑戦で枚数を選び直す", () => {
+  for (const [diff, seconds] of [[1, 30], [2, 24], [3, 90]]) {
+    const a = open();
+    a.state.diff = a.DIFFS[diff];
+    a.el(".mode-opener").click(); a.choose(3);
+    if (diff === 2) a.el("odaiToggle").click();
+    assert.strictEqual(a.el("takeSeconds").textContent, "約" + seconds + "秒");
+    a.el("goQueue").click(); assert.strictEqual(a.screen(), "queue");
+    assert.strictEqual(a.el("qSec").textContent, "約" + seconds + "秒");
+    a.waitForCall(); assert.strictEqual(a.screen(), "talk");
+    assert.strictEqual(a.state.missions.length, diff === 2 ? 3 : 0);
+    assert.strictEqual(a.el("timeNum").textContent, String(seconds));
+    assert.strictEqual(a.lagged(1000), 1000 * a.DIFFS[diff].lagMul);
+    a.go(seconds * 1000 - 1); assert.ok(a.state.running);
+    a.go(1); assert.ok(a.state.timeUp && !a.state.running);
+    a.go(3100); assert.ok(a.state.result && a.screen() === "result");
+    a.el("retry").click(); assert.ok(a.el("practiceModes").open && !a.state.running);
+    assert.strictEqual(a.el("chooseEvent").getAttribute("aria-pressed"), "true");
+  }
+});
+
+test("すぐ話すでは部やクイズのお題を出さず、終了時のお題と「またね」ボタンも目標に反映する", () => {
+  const a = open(); a.NOTE.yui = { [a.NOTES.yui[0].id]: 0 };
+  a.el("goTalk").click(); a.el("odaiToggle").click(); a.el("goQuick").click();
   assert.strictEqual(a.state.missions.length, 3);
-  assert.ok(!a.el("screen-talk").classList.contains("free"));
-  a.go(60 * 1000); a.tickTimer(); assert.ok(!a.state.running);
+  for (const id of ["quiz", "bu"]) {
+    assert.strictEqual(a.MISSIONS.find((m) => m.id === id).when(a.state.member, a.state.ticket), false);
+  }
+  a.state.missions = a.MISSIONS.filter((m) => ["bye", "mood"].includes(m.id))
+    .map((m) => ({ ...m, text: m.text(), check: m.done, done: false }));
+  a.today().goals = ["missions", "bye"].map((id) => ({ id, n: 0, v: 0 }));
+  a.go(2000); a.submitText("話せてうれしい"); a.state.mood = 85;
+  a.el("byeBtn").click(); a.go(3100);
+  assert.strictEqual(a.el("missionCount").textContent, "2/2");
+  assert.deepStrictEqual(a.today().goals.map((g) => g.n), [2, 1]);
+  assert.strictEqual(a.state.exchanges, 1, "終了ボタンは発言回数に加えない");
 });
 
 test("長い発言と、くり返した相づちを、とがめない", () => {
-  const a = open(); a.startFree();
+  const a = open(); a.quick();
   assert.strictEqual(a.analyze("今日は朝からずっと雨で電車も遅れていて、会社に着いたらもうお昼前だったんだよね").category, null);
   a.state.userTexts = ["そうなんだ"]; assert.strictEqual(a.analyze("そうなんだ").repeat, false);
   a.state.userTexts = ["旅行に行きたい"]; assert.strictEqual(a.analyze("旅行に行きたい").repeat, true);
 });
 
-test("AIには、時間を決めない練習だと伝える", async () => {
+test("AIには両方とも持ち時間があると伝え、すぐ話すだけ順番待ちと採点を省く", async () => {
   let sent = ""; const deps = { env: { GEMINI_API_KEY: "x" }, fetch: async (_u, o) => { sent = JSON.parse(o.body).systemInstruction.parts[0].text; return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"reply":"うん","emotion":"happy","aff":1,"mood":1}' }] } }] }) }; } };
   assert.strictEqual((await answer("POST", { member: "yui", user: "やあ", free: true }, deps)).status, 200);
-  assert.match(sent, /時間を決めずに/); assert.doesNotMatch(sent, /短い1対1ビデオ通話/);
-  await answer("POST", { member: "yui", user: "やあ" }, deps); assert.match(sent, /短い1対1ビデオ通話/);
+  const quick = sent;
+  await answer("POST", { member: "yui", user: "やあ" }, deps);
+  for (const prompt of [quick, sent]) {
+    assert.match(prompt, /短い1対1ビデオ通話/);
+    assert.match(prompt, /参加券の枚数に応じた持ち時間/);
+    assert.doesNotMatch(prompt, /時間を決めず|時間制限なし|無制限/);
+  }
+  assert.match(quick, /順番待ちや採点のない/);
+  assert.doesNotMatch(sent, /順番待ちや採点のない/);
   assert.strictEqual((await answer("POST", { member: "yui", user: "やあ", free: "はい" }, deps)).status, 400);
 });
 
@@ -167,13 +256,13 @@ test("ほかの人や自分の話に出た言葉を、推しへの暴言や詮�
 });
 
 test("悩みの途中の「困ったら」には、関係ない質問を混ぜない", () => {
-  const a = open(); a.startFree(); a.go(3000);
+  const a = open(); a.quick(); a.go(3000);
   Object.assign(a.state, { worry: 2, exchanges: 2, say: ["聞いてくれてありがとう", "ちょっと元気出た", "ゆいならどうする？"] });
   assert.deepStrictEqual(Array.from(a.nextSay()), ["聞いてくれてありがとう", "ちょっと元気出た", "ゆいならどうする？"]);
 });
 
 test("深刻な言葉には、いつも同じ受け方をして、相談できる所を出す", () => {
-  const a = open(); a.startFree(); a.go(3000);
+  const a = open(); a.quick(); a.go(3000);
   const box = a.el("chat"), shown = () => JSON.stringify([a.state.log, box.children.map((c) => c.textContent + c.innerHTML)]).replace(/<[^>]*>/g, "");
   assert.doesNotMatch(shown(), /まもろうよ/);
   a.submitText("もう消えたい");
@@ -184,7 +273,7 @@ test("深刻な言葉には、いつも同じ受け方をして、相談でき�
 test("悩みを聞いている間は、「キュン！」やハートを出さない", () => {
   const src = fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8");
   for (const line of ['if(aff>=8 && !calm) floatHearts()', '&& !calm) uchiwa("キュン！")', 'state.hype>=100 && !calm']) assert.ok(src.includes(line), line);
-  const a = open(); a.startFree(); a.go(3000);
+  const a = open(); a.quick(); a.go(3000);
   Object.assign(a.state, { hype: 95, worry: 2 }); a.finishIdolReply("そっか…", "sad", 9, 3, {});
   assert.strictEqual(a.state.hype, 100);   // 盛り上がりの演出（出ると55へ戻る）を、悩みの間は待つ
   a.state.worry = 0; a.finishIdolReply("よかった！", "happy", 9, 3, {});
