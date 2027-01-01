@@ -200,6 +200,52 @@ test("公開版の関数と手元のサーバーは、同じ番号と中身を�
 });
 
 // 画面の fetch を、偽物のAIにつないだ本物の受け口へ渡す
+test("練習方法を返答に反映し、AI待ちの間は時計を止め、本番の流れだけで採点を頼む", async () => {
+  for (const quick of [true, false]) {
+    const replay = fakeAI(GOOD), judge = fakeAI(VERDICT);
+    const app = loadApp.practice([], {
+      fetch: async (_, opt) => {
+        const ai = JSON.parse(opt.body).mode === "evaluate" ? judge : replay;
+        const r = await answer(opt.method, opt.body, ai.deps);
+        return { ok: r.status === 200, status: r.status, json: async () => r.body };
+      },
+    }, { aiConsent: true });
+    app.el(quick ? "goTalk" : ".mode-opener").click();
+    app.choose(1); app.el(quick ? "goQuick" : "goQueue").click(); app.waitForCall();
+    app.go(2000);
+    app.el("talkInput").value = "ダンス見たよ";
+    app.el("talkInput").dispatchEvent({ type: "input" }); app.el("sendBtn").click();
+    assert.ok(app.state.aiThinking);
+    const before = app.state.endAt;
+    app.go(3000); assert.equal(app.state.endAt, before + 3000);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(replay.calls.length, 1);
+    const system = replay.calls[0].body.systemInstruction.parts[0].text;
+    assert.equal(system.includes("順番待ちや採点のない"), quick);
+    assert.ok(!app.state.busy && !app.state.aiThinking);
+    app.go(7999); assert.ok(app.state.running);
+    app.go(1); assert.ok(app.state.timeUp);
+    app.go(3100); await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(judge.calls.length, quick ? 0 : 1);
+    if (!quick) assert.match(judge.calls[0].body.systemInstruction.parts[0].text, /持ち時間.*沈黙の長さを推測せず/);
+  }
+});
+
+test("AIの返事を待たず「またね」で終えたら、後から来た返事は次の会話の記憶に入れない", async () => {
+  let release;
+  const app = loadApp.practice(["HISTORY"], {
+    fetch: () => new Promise((resolve) => { release = resolve; }),
+  }, { aiConsent: true });
+  app.quick(); app.go(2000);
+  app.el("talkInput").value = "今日は雨だよ";
+  app.el("talkInput").dispatchEvent({ type: "input" }); app.el("sendBtn").click();
+  assert.ok(app.state.aiThinking); app.el("byeBtn").click();
+  release({ ok: true, json: async () => GOOD });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(app.HISTORY.length, 0);
+  assert.ok(!app.state.aiThinking && !app.state.running);
+});
+
 function openApp(ai, names) {
   const seen = [];
   const app = loadApp(["MEMBERS", "HISTORY", "state", ...names], {

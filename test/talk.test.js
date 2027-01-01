@@ -27,7 +27,7 @@ test("0点と無言は自己ベストにしない", () => {
   assert.strictEqual(beatsBest(10, { score: 30 }), false);
 });
 
-test("持ち時間の秒数は難易度の倍率を掛ける", () => {
+test("本番の流れでは持ち時間の秒数に難易度の倍率を掛ける", () => {
   const { talkSec, makeTicket, DIFFS } = loadApp(["talkSec", "makeTicket", "DIFFS"]);
   const slow = DIFFS.find((d) => d.key === "slow");
   assert.strictEqual(talkSec(makeTicket(2), slow), 60);
@@ -40,7 +40,7 @@ test("変換を確定するEnterは送信に使わない", () => {
   assert.ok(!isImeKey({ key: "Enter", keyCode: 13 }));
 });
 
-test("固定の待ち時間にも通信ラグの倍率が掛かる", () => {
+test("本番の流れでは固定の待ち時間にも通信ラグの倍率が掛かる", () => {
   const { lagged, state, DIFFS } = loadApp(["lagged", "state", "DIFFS"]);
   state.diff = DIFFS.find((d) => d.key === "hard");
   assert.strictEqual(lagged(700), 1190);
@@ -66,17 +66,17 @@ function fakeRecognition() {
 }
 const heard = (text, isFinal) => ({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal })] });
 
-test("マイクは最後の認識結果を受けてから1回だけ送り、欄へ書き戻さない", async () => {
+test("自動送信を選ぶと最後の認識結果を受けてから1回だけ送り、欄へ書き戻さない", () => {
   const sr = fakeRecognition();
-  const app = loadApp(["toggleMic", "state", "MEMBERS"], {
+  const app = loadApp.practice([], {
     window: { addEventListener() {}, SpeechRecognition: sr.SR },
   });
   const { state, el } = app;
-  Object.assign(state, { running: true, busy: false, member: app.MEMBERS[0], userTexts: [], lastSendAt: 0 });
-  app.toggleMic();
+  el("goTalk").click(); el("autoSendToggle").click(); el("goQuick").click(); app.go(2000);
+  el("micBtn").click();
   const r = sr.last();
   r.onresult(heard("今日も", false));
-  app.toggleMic();                               // 停止。この時点ではまだ送らない
+  el("micBtn").click();                          // 停止。この時点ではまだ送らない
   assert.strictEqual(state.userTexts.length, 0);
   r.onresult(heard("今日も可愛いね", true));      // 停止の後に届く、最後の結果
   const end = r.onend;
@@ -86,16 +86,15 @@ test("マイクは最後の認識結果を受けてから1回だけ送り、欄�
   assert.strictEqual(r.onresult, null);          // この後に結果が届いても欄は変わらない
   end();
   assert.strictEqual(state.userTexts.length, 1);
-  state.running = false; state.callId++;
 });
 
 test("マイクが拒否されたら案内を出す", () => {
   const sr = fakeRecognition();
-  const app = loadApp(["toggleMic", "state"], { window: { addEventListener() {}, SpeechRecognition: sr.SR } });
-  Object.assign(app.state, { running: true, busy: false });
-  app.toggleMic();
+  const app = loadApp.practice([], { window: { addEventListener() {}, SpeechRecognition: sr.SR } });
+  app.quick(); app.go(2000); app.el("micBtn").click();
   sr.last().onerror({ error: "not-allowed" });
   assert.strictEqual(app.state.recording, false);
+  assert.strictEqual(app.el("voiceHelp").hidden, false);
   assert.match(app.el("chat").children.at(-1).textContent, /許可されていません/);
 });
 

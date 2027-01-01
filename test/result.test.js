@@ -143,7 +143,10 @@ test("次に試すこと：AIの助言があればそれを、無ければいち
   const tip = async (call, e) => (await show(call, e)).el("nextTip").innerHTML.replace(/<wbr>/g, "");
   const ai = await tip({}, ev(80));
   assert.ok(ai.includes("AIの講評") && ai.includes("次</span>") && ai.includes("よかった所"));
-  assert.ok((await tip({ exchanges: 0 })).includes("候補を押すだけ"));
+  assert.match(await tip({ exchanges: 0 }), /最初のひと言/);
+  const withHints = setup({ exchanges: 0 });
+  withHints.SETTINGS.odai = true; withHints.showResult(); await tick();
+  assert.match(withHints.el("nextTip").innerHTML.replace(/<wbr>/g, ""), /候補を押すだけ/);
   assert.ok((await tip({ crammed: 2 })).includes("1回に話すことを1つ"));
   assert.ok(!(await tip({ crammed: 2 })).includes("AIの講評"));
   assert.ok((await tip({ crammed: 1, cutoff: true })).includes("残り5秒"));   // ○より△を先に
@@ -200,9 +203,13 @@ test("採点の項目と一言は、起きた事に合わせる", async () => {
   const items = async (call) => (await show(call)).el("items").innerHTML.replace(/<wbr>/g, "");
   const quiet = await items({ exchanges: 0, cutoff: true });
   assert.ok(quiet.includes("やりとり") && !quiet.includes("時間切れ") && !quiet.includes("ちょうどいい"));   // 話していない回に、話し方の評価を出さない
+  assert.ok(!quiet.includes("下に出る候補"), "お題モードがオフなら候補は出ない");
   assert.ok((await items({ chipCount: 4 })).includes("半分より多く自分の言葉"));
   assert.ok((await items({ chipCount: 6 })).includes("1回でも自分の言葉"));
-  assert.ok((await items({ rehearsal: true, cutoff: true })).includes("まもなくお時間です"));   // リハーサルでは残り時間が見えない
+  const rehearsal = await items({ rehearsal: true, cutoff: true });
+  assert.match(rehearsal, /まもなくお時間です/);
+  assert.doesNotMatch(rehearsal, /残り5秒/);
+  assert.match(await items({ cutoff: true }), /残り5秒/);
   const other = await show({ jealousyStrong: true, mood: 50 });
   assert.ok(other.el("idolFb").innerHTML.replace(/<wbr>/g, "").includes("ほかの子の話") && other.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("ほかの推しの名前"));
 });
