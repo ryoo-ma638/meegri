@@ -15,6 +15,7 @@ function start(m, { date = "2026-05-10", sessions = 0, memory = false, rehearsal
   app.sandbox.getMem = () => (memory ? { lines: [{ role: "user", text: "またね" }] } : null);
   app.sandbox.touchMem = () => {};
   Object.assign(app.state, { member, ticket: app.makeTicket(3), diff: app.DIFFS[1], nickname: "そら", bu: 2, rehearsal, useMemory: memory, missions: [] });
+  app.SETTINGS.idolFirst = true; // 詳細設定で推しから話しかけてもらう場合
   app.startTalk();
   return app;
 }
@@ -26,12 +27,13 @@ const DAYS = { xmas: "2026-12-25", valentine: "2027-02-14", halloween: "2026-10-
 
 for (const m of MEMBERS) {
   test(m.name + "：「おかえり」の後は、帰ってきた人の返事を出す", () => {
-    for (const rehearsal of [false, true]) {
-      const app = start(m, { memory: true, sessions: 1, rehearsal });
-      assert.deepStrictEqual(chips(app), plain(SAY.back));
-      app.state.say = [];   // 黙っていて推しが声をかけた後
-      assert.deepStrictEqual(chips(app), plain(SAY.back));
-    }
+    const app = start(m, { memory: true, sessions: 1 });
+    assert.deepStrictEqual(chips(app), plain(SAY.back));
+    app.state.say = [];
+    assert.deepStrictEqual(chips(app), plain(SAY.back));
+    const rehearsal = start(m, { memory: true, sessions: 1, rehearsal: true });
+    assert.ok(!rehearsal.state.busy && !rehearsal.state.backHome);
+    assert.equal(rehearsal.el("chips").children.length, 0);
   });
 
   test(m.name + "：前に通話した相手には、「はじめまして！」を出さない", () => {

@@ -109,7 +109,7 @@ test("「困ったら」は、お題モードの時だけ出る。候補は押�
 });
 
 test("黙っていても急かさず、20秒と、そのあと60秒に1回ずつ声をかけるだけ", () => {
-  const a = open(); a.quick(20); a.go(2000);
+  const a = open(); a.quick(20);
   const wait = (sec) => { for (let i = 0; i < sec; i++) { a.go(1000); a.checkIdle(); } a.go(1000); };
   const mood = a.state.mood, n = idol(a.state).length;
   wait(18); assert.strictEqual(idol(a.state).length, n, "18秒では何も言わない");

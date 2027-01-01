@@ -5,7 +5,7 @@ const loadApp = require("./load-app");
 
 const NAMES = ["endTalk", "toggleMic", "checkIdle", "pauseTalk", "resumeTalk", "choosePerm", "needMedia", "media", "tts", "screen:()=>screenNow"];
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X)";
-function open({ iphone = false, media, mic = true, delayed = false } = {}) {
+function open({ iphone = false, media, mic = true, delayed = false, idolFirst = true } = {}) {
   const made = [], spoken = [], order = [];
   function SR() { made.push(this); this.calls = []; }
   ["start", "stop", "abort"].forEach((k) => { SR.prototype[k] = function () { this.calls.push(k); order.push(k); if (k === "start" && !delayed) this.onstart(); }; });
@@ -15,7 +15,7 @@ function open({ iphone = false, media, mic = true, delayed = false } = {}) {
   const app = loadApp.practice(NAMES, {
     navigator, speechSynthesis: synth, SpeechSynthesisUtterance: function (t) { this.text = t; },
     window: { addEventListener() {}, SpeechRecognition: SR, speechSynthesis: synth },
-  }, { mic, lastName: "そら" });
+  }, { mic, lastName: "そら", idolFirst });
   app.auto = () => { app.el("goTalk").click(); app.el("autoSendToggle").click(); app.el("goQuick").click(); };
   app.media.asked = true;
   app.sr = () => made[made.length - 1];
@@ -31,6 +31,93 @@ function speakAfterGreeting(a) {
   assert.ok(a.state.recording);
   return a.sr();
 }
+
+const left = (a) => a.state.endAt - a.sandbox.performance.now();
+
+test("iPhoneで自分から話すとき、無音の準備・許可・最初の声待ちを持ち時間に含めない", () => {
+  const a = open({ iphone: true, delayed: true, idolFirst: false });
+  a.quick(1);
+  assert.ok(a.state.priming && !a.state.busy);
+  a.go(2200); a.checkIdle();
+  assert.equal(left(a), 10000);
+  a.talkDone(); a.go(5300); a.checkIdle();
+  assert.equal(left(a), 10000);
+  a.sr().onstart(); a.go(3900);
+  assert.ok(a.state.awaitFirstSound);
+  assert.equal(left(a), 10000);
+  a.sr().onspeechstart(); a.go(600);
+  assert.equal(left(a), 9400);
+  a.sr().onresult(heard("こんにちは", true)); a.sr().onend();
+  a.go(600); assert.equal(left(a), 8800);
+  a.el("sayAgain").click(); a.go(2000);
+  assert.equal(left(a), 8800, "準備中は止め、使った秒数は返さない");
+  a.talkDone(); a.sr().onstart(); a.go(600);
+  assert.equal(left(a), 8200);
+  assert.equal(a.state.exchanges, 0);
+});
+
+test("声が届かないまま4秒で止めて選択肢を出す。文字なら再開、再試行なら最初の発話を待つ", () => {
+  for (const text of [true, false]) {
+    const a = open({ idolFirst: false });
+    a.quick(1);
+    const first = a.sr(), help = a.el("voiceHelp");
+    a.go(4000); a.checkIdle();
+    assert.ok(first.calls.includes("abort") && !help.hidden);
+    assert.match(help.querySelector("strong").textContent, /声を確認/);
+    a.go(15000); a.checkIdle();
+    assert.equal(left(a), 10000); assert.equal(a.state.silenceFills, 0);
+    if (text) {
+      help.querySelector(".useText").click(); a.go(1000);
+      assert.equal(left(a), 9000);
+      assert.ok(!a.state.recording);
+    } else {
+      help.querySelector(".retryVoice").click(); a.go(1800);
+      assert.equal(left(a), 10000);
+      a.sr().onresult(heard("届いた")); a.go(400);
+      assert.equal(left(a), 9600);
+    }
+  }
+});
+
+test("準備中のマイクをもう一度押すと取り消し。遅れて準備が終わっても再開しない", () => {
+  const a = open({ iphone: true, idolFirst: false });
+  a.quick(1); a.go(1000); a.toggleMic();
+  a.talkDone(); a.go(4000);
+  assert.equal(a.made.length, 0);
+  assert.equal(left(a), 6000);
+  assert.ok(!a.state.priming && !a.state.voice);
+  a.toggleMic(); a.toggleMic();
+  a.toggleMic(); a.go(1200);
+  assert.equal(left(a), 6000);
+  a.el("kbBtn").click(); a.go(1000);
+  assert.equal(left(a), 5000);
+  assert.ok(!a.state.recording && !a.state.priming);
+});
+
+test("相手の音が聞こえないとき、声を試してから下書きと残り時間を保って再開できる", () => {
+  const a = open({ idolFirst: false });
+  a.quick(1); a.sr().onresult(heard("ひと言")); a.go(800);
+  a.el("moreBtn").click(); a.el("soundTrouble").click();
+  assert.ok(a.state.paused && !a.state.recording && !a.el("soundCheck").hidden);
+  a.el("trySound").click(); a.go(30000); a.el("pauseGo").click();
+  assert.equal(left(a), 9200);
+  assert.ok(a.state.reviewing && !a.state.exchanges);
+  assert.equal(a.el("talkInput").value, "ひと言");
+});
+
+test("リハーサルの聞き取り確定で時刻を巻き戻さず、通話中に音が途切れたら再試行できる", () => {
+  const a = open({ iphone: true });
+  a.el(".mode-opener").click(); a.choose(1); a.el("openRehearsal").click();
+  for (let i = 0; i < 3; i++) a.el("prepNext").click();
+  a.waitForCall(); a.talkDone(); a.go(1000);
+  assert.equal(left(a), 10000);
+  a.sr().onresult(heard("こんにちは", true));
+  a.go(4100); assert.equal(left(a), 5900);
+  a.sr().onend(); a.el("sayAgain").click(); a.talkDone();
+  a.go(200); a.sr().onerror({ error: "no-speech" }); a.go(3000);
+  assert.equal(left(a), 5700);
+  assert.ok(!a.el("voiceHelp").hidden && !a.state.recording);
+});
 
 test("初期設定では両方の練習で送信前に確認し、言い直して直した文だけを送る", () => {
   for (const quick of [true, false]) {
@@ -68,7 +155,11 @@ test("確認中・言い直し中・認識の確定待ちも時間切れ。古�
     if (step.endsWith("確定待ち")) a.el("micBtn").click();
     else {
       r.onend(); assert.ok(a.state.reviewing);
-      if (step === "言い直し") a.el("sayAgain").click();
+      if (step === "言い直し") {
+        a.el("sayAgain").click();
+        a.go(600); assert.ok(a.state.running, "準備中に時間切れにしない");
+        a.talkDone();
+      }
     }
     const lateResult = r.onresult, lateEnd = r.onend;
     a.go(300); assert.ok(a.state.timeUp && !a.state.running, step);
