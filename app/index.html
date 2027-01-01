@@ -674,6 +674,12 @@
   @keyframes endpulse{ 0%,100%{ opacity:.35;} 50%{ opacity:1;} }
   .timeup{ position:absolute; left:50%; top:53%; z-index:9; transform:translate(-50%,-50%); white-space:nowrap; font-size:30px; font-weight:900; color:#fff; background:rgba(184,40,58,.95); border:3px solid #fff; border-radius:40px; padding:10px 26px; box-shadow:0 12px 34px rgba(0,0,0,.45); animation:stampin .45s cubic-bezier(.2,1.5,.4,1) both; }
   @keyframes stampin{ from{ opacity:0; transform:translate(-50%,-50%) scale(1.9) rotate(-9deg);} to{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-4deg);} }
+  #screen-talk.listening-end .timeup{top:77%;font-size:17px;padding:7px 18px;background:rgba(33,17,51,.86);border:1px solid #fff9;animation:none}
+  #screen-talk.listening-end .talkside{visibility:hidden}
+  #screen-talk.listening-end .curtain{animation-delay:1.3s;animation-duration:.55s}
+  #screen-talk.listening-end #talkAv{animation:listenNod .55s ease-out both}
+  @keyframes listenNod{0%,100%{translate:0 0}45%{translate:0 2%;rotate:1.5deg}}
+  @media(prefers-reduced-motion:reduce){#screen-talk.listening-end #talkAv{animation:none}}
   .whiteout{ position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:var(--night); color:#fff; font-size:16px; font-weight:800; opacity:0; transition:opacity .4s; }
 
   /* ============ 舞台の演出 ============ */
@@ -1476,7 +1482,7 @@
     <p class="ticket-note" id="takeNote"></p>
     <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>話題を3つと、返事の候補を表示</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
     <button class="camtoggle" id="autoSendToggle" role="switch" aria-checked="false">
-      <span class="ctxt">声を自動で送る<small id="sendPolicy">送る前に直す・言い直す</small></span>
+      <span class="ctxt">声をすぐ送る<small id="sendPolicy">時間切れのときは自動送信</small></span>
       <span class="swt" aria-hidden="true"><span class="knob"></span></span>
     </button>
     <button class="btn" id="goQuick" aria-describedby="passLine" hidden></button>
@@ -1769,7 +1775,8 @@
     <div class="modalbox">
       <h2 class="modalh">AI会話を使いますか？</h2>
       <p class="aitext">会話と呼ばれたい名前が、Google（Gemini）へ送られます。サービスの改善に使われたり、人が読んだりすることがあります。</p>
-      <p class="aitext"><b>本名や連絡先は書かないでください。使えるのは18歳以上の方だけです。</b></p>
+      <p class="aitext">時間切れになると、話し途中や確認中の声も文字にできた分まで自動で送ります。文字入力だけの下書きは送りません。</p>
+      <p class="aitext"><b>本名や連絡先は話したり書いたりしないでください。18歳以上の方だけ使えます。</b></p>
       <button class="btn" id="aiYes">18歳以上なので、使う</button>
       <button class="btn ghost" id="aiNo" style="margin-top:10px;">AIなしで遊ぶ</button>
     </div>
@@ -3093,6 +3100,23 @@ async function aiReply(text, m){
              aff: clampNum(j.aff,-15,12), mood: clampNum(j.mood,-30,12) };
   }catch(e){ clearTimeout(to); return null; }
 }
+// 終了後の表情だけを頼む。次の通話やレポには、遅れて届いた反応を持ち越さない。
+async function closingFace(words){
+  if(!state.aiAllowed || SETTINGS.aiConsent!==true || !words) return;
+  const call=state.callId, ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),1800);
+  try{
+    const res=await fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({mode:"closing",member:state.member.id,user:words,pass:ownerPass()})});
+    if(ctrl.signal.aborted || call!==state.callId) return;
+    if(res.status===429){ aiStop(); return; }
+    if(!res.ok) return;
+    const result=await res.json();
+    if(ctrl.signal.aborted || call!==state.callId || state.running || screenNow!=="talk") return;
+    if(EMOS.includes(result?.emotion)) setFace(result.emotion);
+  }catch(e){ /* 間に合わなければ、通話が切れたときの表情を保つ。 */ }
+  finally{ clearTimeout(timer); }
+}
 // 日本語を、言葉の途中で折り返さないように、文節くらいの長さに区切る（区切れない端末では、そのまま返す）
 const SEG=(typeof Intl!=="undefined" && Intl.Segmenter) ? new Intl.Segmenter("ja",{ granularity:"word" }) : null;
 const PH_HEAD=/^(おめでとう|ちょうだい|クリスマス|よろしく)/;   // 前の字が何でも、ここでは区切れる
@@ -3202,7 +3226,7 @@ function goBack(){
 // ===== 通話の中断：別のアプリへ移ったら時計を止め、戻ったら続きから =====
 function pauseTalk(sound=false){
   if(!state.running || state.paused) return;
-  stopOpeningPrompt();
+  stopReplyVoice();
   cam.request++;   // 再開後に一時停止前の許可が届いてもカメラを起動しない
   state.paused=performance.now(); cancelAnimationFrame(state.raf);
   if(state.recording || state.priming || micPending){
@@ -3900,7 +3924,7 @@ function renderPrep(step){
   prepEl("prepHint").innerHTML=[
     "最初のひと言はあなたから。<br>通話中は残り秒数も返事の候補も出ません。",
     "今回だけの設定です。映像は端末内で表示し、録画や送信はしません。",
-    "「まもなくお時間です」が出たら、お別れのひと言を。通話後に採点します。"
+    "「まもなくお時間です」が出たら、お別れのひと言を。"+(prepDraft.mic || aiAllowedNow()?voiceDeadlineNote()+"。":"通話後に採点します。")
   ][step];
   const next=prepEl("prepNext");
   next.disabled=false;
@@ -4019,7 +4043,7 @@ function freeWrap(){
   if(!state.free || state.wrapped || state.exchanges<FREE_TURNS) return;
   const call=state.callId;
   setTimeout(function(){
-    if(call!==state.callId || !state.running || state.busy || state.paused || state.awaitFirstSound || waitingForVoice() || state.reviewing || (state.recording && (!state.voice || state.heard)) || state.wrapped || document.getElementById("talkInput").value.trim()) return;
+    if(call!==state.callId || !state.running || state.busy || state.paused || state.awaitFirstSound || waitingForVoice() || state.reviewing || replyVoice || state.inSpeech || micPending || (state.recording && (!state.voice || state.heard)) || state.wrapped || document.getElementById("talkInput").value.trim()) return;
     state.wrapped=true; idolSay(FREE_WRAP[state.member.id], "happy", 0, 0, 500, { sg:SAY.last });
   }, 1200);
 }
@@ -4049,9 +4073,11 @@ function startTalk(){
   // AIの利用回数が上限に達したら台本へ切り替える。通話の持ち時間は共通。
   state.aiAllowed = aiAllowedNow();
   if(state.aiAllowed && !isOwner()) aiConsume();
-  state.timeUp=false; state.endedByBye=false;
+  state.timeUp=false; state.endedByBye=false; state.lastVoice=null; state.sentAtZero=false;
+  document.getElementById("screen-talk").classList.remove("listening-end");
   state.autoSend=SETTINGS.autoSend===true;
   state.awaitFirstSound=false; state.speechBegan=false; state.priming=false;
+  state.inSpeech=false; state.checkOverlap=false; state.voiceDraft=false; lastPlayback=null;
   state.firstSentMs=null; state.sentAfterSignal=false;
   state.durationMs=practiceSeconds(state.free)*1000;
   state.lastTick=performance.now();
@@ -4331,39 +4357,74 @@ const OPENING_PROMPTS={
   hinano:["…会えてうれしい。","もしもし。聞こえるかな？"],
   koharu:["わあ、来てくれた！","もしもーし、こはるだよ！"]
 };
-function stopOpeningPrompt(){
-  if(state.openingPrompt!=="speaking") return;
-  keepRemaining();
-  state.openingPrompt="done";
-  tts.stop();
+// 最初の声かけと通常の返事で同じ聞き取り方を使う。試聴と終了のあいさつは対象外。
+let replyVoice=null, lastPlayback=null;
+function unpauseReply(turn){
+  clearTimeout(turn.pauseTimer);
+  if(!turn.held) return;
+  turn.held=false;
+  try{ speechSynthesis.resume(); }catch(e){}
 }
-function offerOpening(voice){
+function holdReply(turn){
+  // 発話開始だけでは本人かスピーカーか分からない。結果が来ない場合も止め続けない。
+  if(turn!==replyVoice || turn.held || turn.echo || !speechSynthesis.pause || !speechSynthesis.resume) return;
+  try{ speechSynthesis.pause(); }catch(e){ return; }
+  turn.held=true;
+  turn.pauseTimer=setTimeout(()=>unpauseReply(turn),450);
+}
+function finishPlayback(turn, interrupted){
+  if(!turn || turn!==replyVoice) return;
+  replyVoice=null;
+  turn.ended=performance.now();
+  if(turn.opening){
+    keepRemaining(); state.openingPrompt="done";
+  }
+  if(interrupted) tts.stop();
+  unpauseReply(turn);
+  clearInterval(mouthTimer); faceState.mouth=0; paintFace();
+  const after=turn.after; turn.after=null;
+  if(interrupted || !state.running || state.paused) return;
+  state.lastActivityAt=performance.now();
+  if(state.recording && after) after();
+  else if(turn.opening && state.voice) listen();
+  else voiceSoon(150);
+  updateMicUI();
+}
+function stopReplyVoice(){ finishPlayback(replyVoice,true); }
+function playReply(text, emotion, opening=false){
+  if(tts.muted || !("speechSynthesis" in window) || state.paused){
+    if(opening){ keepRemaining(); state.openingPrompt="done"; }
+    if(state.voice && !state.recording && !state.paused) listen();
+    return;
+  }
+  const turn=replyVoice=lastPlayback={text, opening, ended:null, echo:false, held:false};
+  tts.speak(text,emotion,()=>finishPlayback(turn,false));
+  if(replyVoice===turn && state.voice){
+    if(state.recording && recog?.followReply) recog.followReply(turn);
+    else listen();
+  }
+}
+function offerOpening(voice, keepListening=false){
   if(state.openingPrompt!=="waiting" || state.exchanges || !state.running || state.paused ||
      document.hidden || state.busy || state.reviewing || state.heard || micPending ||
      document.getElementById("talkInput").value.trim()) return false;
   if(voice){
-    stopMic(false);
+    if(!keepListening) stopMic(false);
     state.speechBegan=false;
   }
-  const call=state.callId, text=OPENING_PROMPTS[state.member.id][voice?1:0];
+  const text=OPENING_PROMPTS[state.member.id][voice?1:0];
   state.openingMicCheck=voice;
   state.openingPrompt="speaking";
   document.getElementById("firstCue").hidden=true;
   clearNow(); idolMsg(text);
   setFace("happy"); showHand("wave",1200); flapMouth(1000);
-  const finish=function(){
-    if(state.callId!==call || state.openingPrompt!=="speaking" || !state.running) return;
-    keepRemaining(); state.openingPrompt="done";
-    if(voice && state.voice) listen();
-  };
-  // 読み上げをマイクが拾わないように、音が切れてから聞き直す。
-  if(tts.muted || !("speechSynthesis" in window)) finish();
-  else tts.speak(text,"happy",()=>{ if(voice) setTimeout(finish,250); else finish(); });
+  playReply(text,"happy",true);
   return true;
 }
 function checkIdle(){
   if(!state.running){ clearInterval(state.idleTimer); return; }
   if(state.openingPrompt && !state.exchanges) return;
+  if(replyVoice || state.inSpeech){ state.lastActivityAt=performance.now(); return; }
   if(waitingForVoice() || state.awaitFirstSound || micPending){ state.lastActivityAt=performance.now(); return; }
   if(state.paused || state.reviewing) return;
   if(state.busy) return;
@@ -4439,7 +4500,6 @@ function finishIdolReply(text, emotion, aff, mood, r){
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
   idolMsg(text); if(r && r.wait) state.log[state.log.length-1].wait=true;
   takeNote(text, state.member, r && r.asked, r && r.said);
-  const call=state.callId; tts.speak(text, emotion, function(){ if(call===state.callId) voiceSoon(300); });   // 推しが話し終わったら、聞き始める
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((buOn() && (BUS[state.bu]||{}).hype)||1)); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
@@ -4448,6 +4508,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   updateCrowd();
   checkMissions(false);
   state.busy=false; state.lastActivityAt=performance.now();
+  playReply(text,emotion);
   renderChips();
   updateSendBtn();
   if(state.free){ syncBye(); freeWrap(); }
@@ -4505,7 +4566,7 @@ function lagged(ms){ return Math.round(ms*(!state.free && state.diff?state.diff.
 function idolSay(text, emotion, aff, mood, lag, r){
   document.getElementById("firstCue").hidden=true;
   const lagMs=lagged(lag!=null?lag:900+Math.random()*1600);
-  if(state.recording) stopMic(false);   // 推しの声をマイクが拾わないように
+  if(state.recording) stopMic(false);   // 次の返事には新しい聞き取りを対応させる
   clearNow();
   const t=showTyping(), call=state.callId;
   setTimeout(function(){ t.remove(); if(call===state.callId) finishIdolReply(text,emotion,aff,mood,r); }, lagMs);
@@ -4578,7 +4639,7 @@ function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
   if(!state.running || state.busy || state.paused) return;
   if(state.endAt<=performance.now() || !document.getElementById("voiceHelp").hidden) return;
-  stopOpeningPrompt(); state.openingPrompt=null;
+  stopReplyVoice(); state.openingPrompt=null; state.voiceDraft=false;
   if(state.reviewing){
     setReview(false);
     document.getElementById("screen-talk").classList.remove("kb");
@@ -4642,14 +4703,34 @@ function onLeave(){
   state.running=false; state.voice=false; state.callId++; state.busy=false; state.aiThinking=false;
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
-  stopMic(false); tts.stop(); stopCamera(); stopFaceAnim();
+  stopReplyVoice(); stopMic(false); tts.stop(); stopCamera(); stopFaceAnim();
   closeKb(); toggleMore(false);
   buildHome(); showScreen("home");
+}
+// 0秒の時点で届いている声の文字だけを確定。未入力、文字だけの下書き、退出は対象外。
+function lastVoiceAtCutoff(){
+  if(!state.timeUp) return "";
+  const words=state.voiceDraft ? document.getElementById("talkInput").value.trim().slice(0,AI_TEXT_MAX) : "";
+  if(!words){
+    if(state.inSpeech) state.lastVoice="listening";
+    return "";
+  }
+  const bye=RX_BYE.test(words) || /(?:ありがと(?:う|ね|うございました)?|また来ます|また会いに来るね|また明日|楽しかった)[ー〜～！!。.\s]*$/.test(words);
+  state.lastVoice=bye?"bye":"listening";
+  if(state.rehearsal){
+    if(!state.exchanges) state.firstSentMs=state.durationMs;
+    if(state.almostShown) state.sentAfterSignal=true;
+  }
+  state.sentAtZero=true;
+  state.exchanges++; state.userTexts.push(words); logLine("me",words);
+  state.voiceDraft=false;
+  return words;
 }
 function endTalk(){
   if(!state.running) return;
   if(state.endAt<=performance.now()) state.timeUp=true;
   state.endedByBye=state.free && !state.timeUp;
+  const finalWords=lastVoiceAtCutoff();
   document.getElementById("voiceHelp").hidden=true;
   setReview(false);
   disarmLeave();
@@ -4657,21 +4738,27 @@ function endTalk(){
   state.running=false; state.voice=false; state.callId++; state.busy=false; state.aiThinking=false;
   cancelAnimationFrame(state.raf);
   clearInterval(state.idleTimer);
-  stopMic();
+  stopReplyVoice(); stopMic();
   tts.stop();
   playMusic("");
   document.getElementById("screen-talk").classList.add("ended"); closeKb(); toggleMore(false); clearTimeout(restTimer);
   // 巻き：入力欄に打ちかけ or 一度も話していない
   const pending=document.getElementById("talkInput").value.trim();
-  state.cutoff = !state.free && ((!!pending) || state.exchanges===0);
-  // 本物のミーグリの「時間です→推しが笑顔のまま止まって終了」を再現
-  stopFaceAnim(); setFace("happy"); showHand("wave", 4000);
+  state.cutoff = !state.free && state.lastVoice!=="bye" && (!!state.lastVoice || !!pending || state.exchanges===0);
+  stopFaceAnim();
+  if(state.lastVoice){
+    document.getElementById("screen-talk").classList.add("listening-end");
+    document.getElementById("talkInput").value="";
+    setFace(state.lastVoice==="bye"?"happy":"normal");
+    if(state.lastVoice==="bye") showHand("wave",4000);
+    closingFace(finalWords);
+  }else{ setFace("happy"); showHand("wave",4000); }
   setEnding(false);
   if(!state.free || state.timeUp) sysMsg("時間になりました"); else if(!state.byeSaid) meMsg("またね！");
   var stage=document.querySelector(".stage"), stamp=document.createElement("div"); stamp.className="timeup"; stamp.textContent="お時間です";
   if(stage && (!state.free || state.timeUp)) stage.appendChild(stamp);
   closeCurtain();
-  if(state.exchanges>0 || state.free){
+  if(!state.lastVoice && (state.exchanges>0 || state.free)){
     var fare = state.free ? (state.callName?callNick()+"、":"")+BYE[state.member.id]
              : state.cutoff ? CUT_BYE[state.member.id]
              : state.lv>=5 ? fill(LV_BYE[state.member.id], state.member)
@@ -4688,7 +4775,7 @@ function endTalk(){
     requestAnimationFrame(function(){ flash.style.opacity="1"; });
     sndEnd();
     setTimeout(function(){ flash.remove(); stamp.remove(); clearTimeout(faceState.handTimer); faceState.hand=""; if(!state.free) showResult(); else if(state.exchanges) showDone(); else { buildHome(); showScreen("home"); } }, 1100);
-  }, state.exchanges>0 || state.free ? 1900 : 700);
+  }, state.lastVoice || state.exchanges>0 || state.free ? 1900 : 700);
 }
 
 /* ============================================================
@@ -4711,7 +4798,7 @@ function decideEnding(total, rank){
   const s=state;
   const clean = (s.inappropriate+s.boundary+s.repeats+s.contradictions+s.incoherent+s.oneSidedCount)===0 && !s.cutoff && s.silenceFills===0;
   if(s.inappropriate>0) return "creep";         // 暴言と無言は、記念日より先に見る
-  if(s.exchanges===0) return "blank";
+  if(s.exchanges===0) return s.lastVoice==="bye"?"good":s.lastVoice?"maki":"blank";
   if(s.event==="birthday") return "birthday";
   if(s.event==="xmas") return "xmas";
   if(rank==="S" && clean && s.exchanges>=s.ticket.exp && (s.missions||[]).length && s.missions.every(function(x){ return x.done; })) return "perfect";
@@ -4868,7 +4955,8 @@ function scoreItems(){
       : s.incoherent ? "日本語になっていない発言がありました。短くてもいいので、日本語で返してみてください。"
       : "ほかの推しの名前は出さず、目の前の推しのことを聞いてみてください。"),
     item(s.exchanges>=exp && !s.silenceFills, s.exchanges>0, "やりとり", s.exchanges+"往復"+(s.silenceFills?"、沈黙"+s.silenceFills+"回":"")+"、目安は"+exp+"往復",
-      !s.exchanges ? (!s.rehearsal && odaiOn()?"言葉が出ない時は、下に出る候補を押すだけでも返事になります。":"「はじめまして」など、最初のひと言を決めてから通話を始めてみてください。")
+      !s.exchanges && s.lastVoice ? "次は最初のひと言を短くして、送る時間も残してみてください。"
+      : !s.exchanges ? (!s.rehearsal && odaiOn()?"言葉が出ない時は、下に出る候補を押すだけでも返事になります。":"「はじめまして」など、最初のひと言を決めてから通話を始めてみてください。")
       : s.silenceFills ? "返事に迷ったら、「うん」や「楽しみ！」だけでも大丈夫です。"
       : "相手が答えたら、話題を変える前に「なんで？」ともう1つ聞いてみてください。"),
     item(!s.crammed, s.crammed<=1, "話の長さ", s.crammed?"長い発言が"+s.crammed+"回":"ちょうどいい", "1回に話すことを1つにすると、相手が返しやすくなります。"),
@@ -4903,7 +4991,8 @@ function drawResult(r){
   document.getElementById("endingCard").innerHTML='<div class="endico">'+endFace(r.eid, state.member)+'</div><div class="endname">'+ph(ed.name)+'</div><div class="enddesc">'+ph(ed.desc)+'</div><div class="endmeta"><span>'+endingInfo+'</span><button class="textbtn" type="button">図鑑を見る<small>'+dexCount()+'/'+ENDINGS.length+'</small></button></div>';
 
   const items=scoreItems(), ai=state.inappropriate?null:ev;   // 暴言の回は、AIの褒め言葉や助言を出さない
-  document.getElementById("idolFb").innerHTML=ph(ai && ai.comment || RESULT_SAY[state.member.id][key]);
+  const interruptedFirst=state.lastVoice && !state.exchanges;
+  document.getElementById("idolFb").innerHTML=ph(interruptedFirst?"話し始めたところで時間になっちゃったね。次はもっとお話ししたいな。":ai && ai.comment || RESULT_SAY[state.member.id][key]);
   document.getElementById("nextTip").innerHTML=tipHtml(ai, items);
   document.getElementById("items").innerHTML=items.map(evalItem).join("");
   startReveal(r.total, rank, r.gift);
@@ -4923,8 +5012,11 @@ function renderRepo(){
   recap.hidden=!state.rehearsal;
   if(state.rehearsal){
     const first=state.firstSentMs;
-    const last=state.cutoff?"最後の下書きは未送信です。":state.sentAfterSignal?"合図のあとにもひと言送れました。":"最後の送信は合図の前でした。";
-    recap.innerHTML=first==null?"<b>今回は送信なし</b>　次は「会えてうれしい」のひと言から。"
+    let last=state.sentAfterSignal?"合図のあとにもひと言送れました。":"最後の送信は合図の前でした。";
+    if(state.cutoff) last="最後の下書きは未送信です。";
+    if(state.lastVoice) last=state.sentAtZero?"時間切れまでに聞き取れた言葉を送りました。":"声を文字にする前に時間になりました。";
+    if(state.lastVoice==="bye") last="最後のあいさつに手を振って終了。";
+    recap.innerHTML=first==null?"<b>今回は送信なし</b>　"+(state.lastVoice?last:"次は「会えてうれしい」のひと言から。")
       :"<b>最初の送信まで"+(first<1000?"1秒未満":(first/1000).toFixed(1)+"秒")+"</b><br>"+last;
   }
   drawMeta();
@@ -5102,7 +5194,8 @@ function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 const TUT=[
   {t:"どの練習を選ぶ？", b:"「すぐ話す」は順番待ちも採点もありません。「本番の流れ」は順番待ちとカウントダウンがあり、最後にレポが届きます。どちらも最初の数秒、言葉が出なければ推しがひと言だけ声をかけます。"},
   {t:"本番リハーサルは何が違う？", b:"「練習方法」→「本番の流れ」→「本番リハーサル」。本人確認を体験したら、秒数と候補を隠して自分から話します。「まもなくお時間です」が出たら、最後にひと言。"},
-  {t:"声が届かない、聞き間違えた", b:"マイクと音声認識を許可してください。準備中は時計が止まります。聞き間違いは「言い直す」か文字で修正。自動送信をオフにしておくと、送る前に確認できます。相手の声が聞こえないときは「…」から音を試せます。"},
+  {t:"推しの話の途中で返したい", b:"マイクがオンなら、途中でも話せます。うまく止まらないときは、マイクを押してから話してください。声が重なったら送る前に確認できます。時間切れのときは、確認中の声も自動で送り、推しが表情で応えます。"},
+  {t:"声が届かない、聞き間違えた", b:"マイクと音声認識を許可してください。準備中は時計が止まります。聞き間違いは「言い直す」か文字で修正。推しの声が混ざるときはイヤホンを試してください。音が聞こえないときは「…」から確認できます。"},
   {t:"何を話せばいい？", b:"最近好きになったことをひとつ伝えて、相手にも聞いてみてください。「お題モード」をオンにすると、話題が3つ出ます。「すぐ話す」では「困ったら」を押すと候補が出ます。"},
   {t:"もう一度会うときは？", b:"記録をオンにして同じ名前で会うと、前の話を覚えてくれることがあります。ホームの「目標」は毎日3つ。推しノートで前に聞いたことを振り返れます。"}
 ];
@@ -5253,17 +5346,19 @@ async function choosePerm(mic, camera){
 function callDevices(){ return state.rehearsal && prepDraft ? prepDraft : SETTINGS; }
 function needMedia(){ const d=callDevices(); return !media.asked && canAskMedia() && !!((d.mic && speechAPI()) || d.cam); }
 function readyMedia(next){ audio(); const d=callDevices(); askMedia(!!d.mic, !!d.cam).then(next); }
+function voiceDeadlineNote(){
+  return aiAllowedNow()?"時間切れは確認中の声もAIへ自動送信":"時間切れは確認中の声も自動送信";
+}
 function syncWays(){
-  document.getElementById("sendPolicy").textContent=SETTINGS.autoSend?"話し終わると、そのまま送信":"送る前に、修正や言い直しができます";
+  document.getElementById("sendPolicy").textContent=(SETTINGS.autoSend?"声が重なれば確認。":"通常は確認。")+voiceDeadlineNote();
   [["idolFirstToggle","idolFirst"],["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
     const b=document.getElementById(x[0]), on=!!SETTINGS[x[1]]; b.classList.toggle("on", on); b.setAttribute("aria-checked", on?"true":"false");
   });
 }
 
 // ===== マイク（音声入力・Web Speech API）=====
-// 推しの声が終わったら聞き始める。話し終わると、選んだ送信方法に従って確認か送信へ進む。
-// iPhoneの音声認識は、途中で切った次の回や、直前に声を鳴らさずに始めた回が、何も聞こえないまま止まることがある（WebKitの不具合 321436）。
-// そのため iPhone では、①推しの声が終わった直後に始める ②1回ずつ区切る ③自然に終わるのを待ってから送る
+// 読み上げ中も音声認識を使う。音声は保存せず、今の台詞と認識された文字を照らす。
+// iPhoneでは読み上げをまたいだ認識が止まる報告があるため、結果がないときだけ聞き直す。
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const DEAF_MS=12000;            // 何も届かないまま、これだけたったら聞き直す
 let recog=null, micPending=null;   // micPending＝停止して、最後の認識結果を待っている間
@@ -5283,11 +5378,13 @@ function speechAPI(){ return window.SpeechRecognition||window.webkitSpeechRecogn
 // 認識の確定と会話への送信を分ける。確認中は入力欄を使い、マイクを再開しない。
 function setReview(on){
   state.reviewing=on;
+  if(on) document.getElementById("voiceCheck").querySelector("label").textContent=state.checkOverlap?"声が重なりました。確認を":"時間切れでこのまま送信";
   document.getElementById("voiceCheck").hidden=!on;
   document.getElementById("screen-talk").classList.toggle("reviewing",on);
 }
 function retryUtterance(){
   if(!state.running || state.paused || !state.reviewing) return;
+  state.voiceDraft=false;
   setReview(false);
   const input=document.getElementById("talkInput");
   input.value=""; input.blur();
@@ -5298,17 +5395,18 @@ function retryUtterance(){
 }
 function updateMicUI(){
   var b=document.getElementById("micBtn"); if(!b) return;
-  var wait=!!state.voice && !state.recording && !state.priming;   // 推しが考える間と話す間
+  var wait=!!state.voice && !state.recording && !state.priming && !replyVoice;
   b.classList.toggle("on", !!state.recording); b.classList.toggle("wait", wait); b.classList.toggle("sm", wait);
   const label=b.querySelector(".cl");
-  if(state.priming || state.micWait) label.textContent="準備をやめる";
+  if(replyVoice && state.voice) label.textContent="止めて話す";
+  else if(state.priming || state.micWait) label.textContent="準備をやめる";
   else if(micPending) label.textContent="聞き取り中…";
-  else if(state.recording) label.textContent=!state.heard?"聞いています":state.autoSend?"タップで送る":"聞き取りを終える";
+  else if(state.recording) label.textContent=!state.heard?"聞いています":state.autoSend && !state.checkOverlap?"タップで送る":"聞き取りを終える";
   else label.textContent=wait?"返事のあとに聞く":"タップで話す";
   if(!state.recording && !state.priming && !micPending) document.getElementById("draft").textContent="";
 }
 /* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
-function openKb(){ toggleMore(false); stopOpeningPrompt(); if(state.recording || state.priming || micPending) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
+function openKb(){ toggleMore(false); stopReplyVoice(); if(state.recording || state.priming || micPending) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
 function closeKb(){
   const input=document.getElementById("talkInput");
   if(state.running && input.value.trim()){
@@ -5333,7 +5431,11 @@ function fitViewport(){
 function toggleMic(){
   if(!speechAPI()){ toast("この環境では音声入力が使えません。文字で話しかけてください"); return; }
   if(!state.running || state.paused || state.reviewing || !document.getElementById("voiceHelp").hidden) return;
-  stopOpeningPrompt();
+  if(replyVoice){
+    stopReplyVoice();
+    if(state.recording) stopMic(false);
+    state.voice=true; deafRuns=0; listen(); return;
+  }
   if(state.priming){ state.voice=false; stopMic(false); return; }
   if(state.recording){
     if(state.heard){ stopMic(true); return; }   // ここで聞き取りを確定する
@@ -5360,7 +5462,8 @@ function primeAndListen(){
 }
 function canListen(){
   return state.running && state.voice && !state.reviewing && !state.busy && !state.paused && !state.recording && !micPending && !document.hidden && !!speechAPI()
-    && !waitingForVoice() && !document.getElementById("screen-talk").classList.contains("kb") && !document.getElementById("talkInput").value.trim();
+    && !state.priming && !state.micWait && document.getElementById("voiceHelp").hidden
+    && !document.getElementById("screen-talk").classList.contains("kb") && !document.getElementById("talkInput").value.trim();
 }
 function waitingForVoice(){ return state.openingPrompt==="speaking" || !!state.priming || !!state.micWait || !document.getElementById("voiceHelp").hidden; }
 // ブラウザのエラーだけでは、どの設定がオフかまでは断定できない。
@@ -5396,18 +5499,57 @@ function showVoiceHelp(reason){
   box.querySelector(".retryVoice").textContent=document.getElementById("talkInput").value.trim()?"下書きを確認":"もう一度試す";
   box.hidden=false;
 }
+// 読み上げの部分一致も拾う。比較用だけ表記をそろえ、入力欄には元の言葉を残す。
+function echoKey(s){
+  return s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+    .replace(/[^\p{L}\p{N}]|ー/gu,"").replace(/(?:聴|き)こえ/g,"聞こえ").replace(/有難/g,"ありが").replace(/きょう/g,"今日");
+}
+// 一文字だけの聞き違いや、同じ台詞が重複して返る場合。短い返事の語尾は区別する。
+function likelyPlayback(key,src){
+  if(!key || src.includes(key)) return true;
+  if(!src) return false;
+  if(key===src+src) return true;
+  if(key.length<6 || Math.abs(key.length-src.length)>1) return false;
+  let i=0;
+  while(i<key.length && key[i]===src[i]) i++;
+  if(i===src.length) return false;
+  return key.slice(i+(key.length>=src.length?1:0))===src.slice(i+(src.length>=key.length?1:0));
+}
+function withoutPlayback(raw, line){
+  const src=echoKey(line), key=echoKey(raw);
+  if(likelyPlayback(key,src)) return "";
+  // 「もしもし、聞こえるよ」は最後の「よ」だけにしない。
+  const answer=raw.match(/^(?:もし[ー〜～\s、,]*も[ー〜～]*し[、。！？!?\s,]*)?((?:聞|聴|き)こえ(?:るよ|たよ|てる|ます|てます).*)$/);
+  if(answer && src.includes("聞こえ")) return answer[1];
+  // 一つの結果に両方の声が入った場合、はっきり一致した端だけを取り除く。
+  const trim=s=>s.replace(/^[\s、。！？!?…,.ー〜～]+|[\s、。！？!?…,.ー〜～]+$/g,"");
+  let clean=raw;
+  for(const front of [true,false]){
+    const span=Math.min(clean.length-1,line.length+10,160);
+    for(let n=span;n>=4;n--){
+      const part=echoKey(front?clean.slice(0,n):clean.slice(-n));
+      if(part.length<4 || !src.includes(part)) continue;
+      const rest=trim(front?clean.slice(n):clean.slice(0,-n));
+      if(echoKey(rest).length>=2 || part===src) clean=rest;
+      break;
+    }
+  }
+  return src.includes(echoKey(clean))?"":clean;
+}
 function listen(){
   clearTimeout(voiceTimer);
   if(!canListen()) return;
   const input=document.getElementById("talkInput"), draft=document.getElementById("draft");
   let r, base="", said="", began=performance.now(), beganSpeaking=false;
+  let turn=lastPlayback;
+  let overlapping=false, sawEcho=false, awaitingWords=false;
   const speaking=function(){
     if(!mine()) return;
     ready();
     // 締め切り直前に声が入っても、その前の無音チェックで切らない。
     if(state.awaitFirstSound) keepRemaining();
     const first=!beganSpeaking;
-    state.awaitFirstSound=false; state.speechBegan=true; beganSpeaking=true;
+    state.awaitFirstSound=false; state.speechBegan=true; state.inSpeech=true; beganSpeaking=true;
     if(first) watch();
     state.lastActivityAt=performance.now();
   };
@@ -5421,10 +5563,11 @@ function listen(){
   };
   const watch=function(){
     clearTimeout(deafTimer);
+    if(replyVoice) return;
     deafTimer=setTimeout(function(){
       if(!mine() || state.heard) return;
       if(state.awaitFirstSound || beganSpeaking){
-        if(!beganSpeaking && offerOpening(true)) return;
+        if(!beganSpeaking && offerOpening(true, !tts.muted && "speechSynthesis" in window)) return;
         state.voice=false; stopMic(false); showVoiceHelp("silent"); return;
       }
       if(IOS && ++deafRuns<2){ stopMic(false); primeAndListen(); return; }
@@ -5433,22 +5576,79 @@ function listen(){
   };
   try{
     r=recog=new (speechAPI())(); r.lang="ja-JP"; r.interimResults=true; r.continuous=!IOS; r.maxAlternatives=1;
-    state.heard=false; micRuns++;
+    state.heard=false; state.checkOverlap=false; micRuns++;
+    const afterReply=function(){
+      if(!mine() || state.heard || state.micWait) return;
+      draft.textContent=state.awaitFirstSound?"あなたからどうぞ。声が入るまで時間は減りません":"聞いています";
+      watch();
+      if(!IOS) return;
+      // 読み上げ後も古い認識器が無反応になる端末に備える。発話中なら結果を待つ。
+      const reset=()=>{
+        if(!mine() || state.heard || beganSpeaking || state.micWait) return;
+        stopMic(false); listen();
+      };
+      voiceTimer=setTimeout(()=>{
+        if(awaitingWords) voiceTimer=setTimeout(reset,1200);
+        else reset();
+      },250);
+    };
+    r.followReply=function(next){
+      if(!mine()) return;
+      turn=next; turn.after=afterReply;
+      clearTimeout(deafTimer); updateMicUI(); draft.textContent="途中でも話せます";
+    };
+    if(replyVoice) turn.after=afterReply;
     r.onstart=function(){
       if(!mine()) return;
       ready();
-      if(!state.heard) draft.textContent=state.awaitFirstSound?"あなたからどうぞ。声が入るまで時間は減りません":"聞いています";
+      if(!state.heard) draft.textContent=replyVoice?"途中でも話せます":state.awaitFirstSound?"あなたからどうぞ。声が入るまで時間は減りません":"聞いています";
     };
-    r.onspeechstart=function(){ speaking(); if(mine() && !state.heard) draft.textContent="聞いています"; };
+    r.onspeechstart=function(){
+      if(!mine()) return;
+      if(replyVoice || (turn && !beganSpeaking && performance.now()-turn.ended<300)){
+        ready(); awaitingWords=true;
+        if(replyVoice) holdReply(replyVoice);
+        return;
+      }
+      speaking(); if(!state.heard) draft.textContent="聞いています";
+    };
+    // 認識器が仮の結果を取り消したら、前の区切りで確定した言葉だけに戻す。
+    const withdraw=function(){
+      if(!said) return;
+      said="";
+      input.value=base.trim();
+      state.heard=state.voiceDraft=!!input.value;
+      if(!state.heard){
+        clearTimeout(hearTimer); state.inSpeech=false;
+        if(mine()) watch();
+      }
+      draft.textContent=input.value || "聞いています";
+      updateSendBtn();
+    };
     r.onresult=function(e){
       if(!mine() && micPending?.r!==r) return;
-      said=""; ready();
-      for(var i=0;i<e.results.length;i++){
-        const heard=e.results[i][0].transcript;
-        said+=state.autoSend ? fixSpeech(heard) : heard;
+      if(!state.awaitFirstSound && !waitingForVoice() && state.endAt<=performance.now()){ endTalk(); return; }
+      if(mine()) ready();
+      let raw="";
+      for(let i=0;i<e.results.length;i++) raw+=e.results[i][0].transcript;
+      if(!raw.trim()){ withdraw(); return; }
+      const tail=turn && turn.ended!==null ? performance.now()-turn.ended : Infinity;
+      const delayedEcho=turn && !beganSpeaking && tail<1600 && echoKey(raw).length>=5 && likelyPlayback(echoKey(raw),echoKey(turn.text));
+      if(turn && (replyVoice===turn || awaitingWords || sawEcho || overlapping || (!beganSpeaking && tail<500) || delayedEcho)){
+        const words=withoutPlayback(raw.trim(),turn.text);
+        if(!words){
+          sawEcho=true; awaitingWords=false; turn.echo=true; unpauseReply(turn);
+          withdraw();
+          return;
+        }
+        overlapping=overlapping || replyVoice===turn || awaitingWords || sawEcho || tail<300 || words!==raw.trim();
+        state.checkOverlap=overlapping;
+        if(replyVoice===turn) stopReplyVoice();
+        raw=words;
       }
+      said=state.autoSend && !state.checkOverlap ? fixSpeech(raw) : raw;
       const text=(base+said).trim(); if(!text) return;
-      speaking(); state.openingPrompt=null; input.value=text; draft.textContent=text; deafRuns=0;
+      speaking(); state.openingPrompt=null; state.voiceDraft=true; input.value=text; draft.textContent=text; deafRuns=0;
       state.lastActivityAt=performance.now();
       if(!state.heard){ state.heard=true; updateMicUI(); }
       updateSendBtn();
@@ -5460,9 +5660,13 @@ function listen(){
     r.onerror=function(ev){
       if(!mine() && micPending?.r!==r) return;
       const why=(ev && ev.error)||"";
+      if(replyVoice && !state.heard && ["aborted","no-speech","audio-capture"].includes(why)){
+        stopMic(false); return;
+      }
       if(why==="aborted" || (why==="no-speech" && (state.heard || micPending))) return;
       if(why==="no-speech" && !state.micWait && offerOpening(true)) return;
       const denied=why==="not-allowed" || why==="service-not-allowed";
+      stopReplyVoice();
       state.voice=false; stopMic(false);
       if(denied){
         sysMsg(why==="service-not-allowed" ? "音声認識が使えません" : "現在、音声入力が許可されていません");
@@ -5475,6 +5679,14 @@ function listen(){
     };
     r.onend=function(){
       if(!mine()) return;
+      if(replyVoice && !state.heard){ stopMic(false); return; }
+      if(!state.heard && turn && !turn.retried && (sawEcho || performance.now()-turn.ended<300)){
+        turn.retried=true;
+        const waiting=state.awaitFirstSound;
+        stopMic(false);
+        if(waiting) listen(); else voiceSoon(150);
+        return;
+      }
       if(state.heard && IOS){ stopMic(true, true); return; }          // iPhoneでは話し終わりで認識が確定する
       if(state.heard){ base+=said; said=""; try{ r.start(); return; }catch(e){ stopMic(true, true); return; } }   // 途中の間で切れただけなら、続きを聞く
       if(state.awaitFirstSound || beganSpeaking || state.micWait){
@@ -5490,18 +5702,19 @@ function listen(){
     // 許可が返らない間に持ち時間を使い切らず、再試行か文字入力を選べるようにする。
     deafTimer=setTimeout(function(){
       if(!mine() || !state.micWait) return;
-      state.voice=false; stopMic(false); showVoiceHelp("timeout");
+      stopReplyVoice(); state.voice=false; stopMic(false); showVoiceHelp("timeout");
     }, 15000);
     document.getElementById("firstCue").hidden=true;
     draft.textContent="マイクを準備しています（時間停止中）";
     r.start();
   }catch(e){
-    state.voice=false; stopMic(false);
+    if(replyVoice && e.name!=="NotAllowedError" && e.name!=="SecurityError"){ stopMic(false); return; }
+    stopReplyVoice(); state.voice=false; stopMic(false);
     if(e.name==="NotAllowedError" || e.name==="SecurityError") showVoiceHelp("not-allowed");
     else showVoiceHelp("interrupted");
   }
 }
-function detachRecog(r){ r.onstart=r.onspeechstart=r.onresult=r.onerror=r.onend=null; }
+function detachRecog(r){ r.followReply=r.onstart=r.onspeechstart=r.onresult=r.onerror=r.onend=null; }
 function cancelPendingMic(){
   if(!micPending) return;
   var r=micPending.r; clearTimeout(micPending.timer); clearTimeout(micPending.soft); micPending=null;
@@ -5513,14 +5726,14 @@ function stopMic(submit, ended){
   var wasRec=state.recording, r=recog, input=document.getElementById("talkInput");
   if(state.priming || state.micWait || state.awaitFirstSound) keepRemaining();
   if(state.priming){ state.priming=false; tts.stop(); }
-  state.awaitFirstSound=false; state.recording=false; state.micWait=false; recog=null;
+  state.awaitFirstSound=false; state.recording=false; state.micWait=false; state.inSpeech=false; recog=null;
   if(!r){ updateMicUI(); return; }
   if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} state.heard=false; updateMicUI(); return; }
   // 最後の認識結果を受け取り、確認するか自動で送る
   var done=function(){
     if(!micPending || micPending.r!==r) return;
     clearTimeout(micPending.timer); clearTimeout(micPending.soft); micPending=null; detachRecog(r); state.heard=false;
-    if(!state.autoSend && input.value.trim() && state.running){
+    if((!state.autoSend || state.checkOverlap) && input.value.trim() && state.running){
       setReview(true);
       updateSendBtn();
       return;
@@ -5665,8 +5878,9 @@ function init(){
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
   document.getElementById("talkInput").addEventListener("keydown",e=>{ if(isImeKey(e)) return; if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
   document.getElementById("talkInput").addEventListener("input",e=>{
+    if(!state.reviewing || !e.target.value.trim()) state.voiceDraft=false;
     if(e.target.value.trim()){
-      stopOpeningPrompt(); state.openingPrompt=null; state.speechBegan=true;
+      stopReplyVoice(); state.openingPrompt=null; state.speechBegan=true;
       document.getElementById("firstCue").hidden=true;
     }
     if(state.recording || state.priming || micPending) stopMic(false);
@@ -5674,7 +5888,10 @@ function init(){
   });
   document.getElementById("muteBtn").onclick=()=>{
     tts.muted=!tts.muted;
-    if(tts.muted && !state.priming){ stopOpeningPrompt(); tts.stop(); voiceSoon(300); }
+    if(tts.muted && !state.priming){
+      if(replyVoice) finishPlayback(replyVoice,false);
+      tts.stop(); if(!state.recording) voiceSoon(300);
+    }
     var mb=document.getElementById("muteBtn");
     mb.textContent = tts.muted?"推しの声を出す":"推しの声を消す";
   };
