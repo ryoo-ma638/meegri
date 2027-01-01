@@ -265,10 +265,27 @@
   .owneron{ font-size:14px; font-weight:700; }
 
   /* あそびかた */
-  .tutbody{ min-height:104px; margin:6px 0 12px; font-size:15px; line-height:1.8; }
-  .tutdots, .prep-dots{ display:flex; gap:7px; justify-content:center; }
-  .tutdot, .prep-dot{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.28); }
-  .tutdot.on, .prep-dot.on{ background:var(--mc); }
+  #tutModal .modalbox{ max-height:calc(100dvh - 36px); padding:0 18px; scroll-padding-block:60px 84px; }
+  #tutModal header, #tutModal footer{ position:sticky; z-index:1; display:flex; align-items:center; justify-content:space-between; background:var(--raise); }
+  #tutModal header{ top:0; padding:8px 0; }
+  #tutModal h2{ margin:0; font-size:21px; }
+  #tutModal header button{ margin-right:-8px; }
+  #tutModal footer{ bottom:0; padding:12px 0 16px; }
+  #tutModal footer button{ min-height:48px; font-size:16px; }
+  .tut-first{ display:flex; align-items:center; gap:12px; background:var(--paper); color:var(--ink); border-radius:12px; padding-right:10px; overflow:hidden; }
+  #tutFace{ width:26%; flex:none; align-self:stretch; position:relative; min-height:102px; background:linear-gradient(150deg,#fff3, var(--mc)); overflow:hidden; }
+  #tutFace img{ width:114%; margin-left:-57%; }
+  .tut-first strong{ color:var(--wine); font-size:14px; }
+  #tutModal p{ font-size:15px; line-height:1.6; margin:4px 0; }
+  #tutModal .tut-first p{ text-wrap:balance; font-size:16px; font-weight:700; line-height:1.5; }
+  #tutModal #tutLead{ margin:12px 0; }
+  #tutBody details{ border-top:1px solid var(--edge); }
+  #tutBody summary{ display:flex; align-items:center; justify-content:space-between; min-height:46px; padding:6px 0; cursor:pointer; font-weight:600; font-size:15px; list-style:none; }
+  #tutBody summary::before{ content:none; }
+  #tutBody summary::-webkit-details-marker{ display:none; }
+  #tutBody summary::after{ content:"＋"; color:var(--mc); font-size:20px; }
+  #tutBody details[open] summary::after{ content:"−"; }
+  #tutBody details p{ color:var(--soft); margin:0 0 12px; }
 
   /* 起動時 */
   #splash{ position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:var(--night); animation:splashout .3s .45s forwards; }
@@ -281,10 +298,6 @@
      数字と名前は大きく細く、単位（番目・秒・様）は小さく太く。色は、白地で --num（大きい数字）と --key（小さい字）、黒地で --mint の3つだけ。
      縦の線は2本：--x＝顔写真の左端、--x + --col＝名前の頭。上のお題も同じ2本に載せる。
      .check＝本人確認中、.next＝次が自分（上だけ黒）、.leaving＝カードと字が抜けて黒だけになる、.counting＝カウントダウン */
-  #screen-prep{ --key:#087a63; --btn:#0a8a70; --line:#dce8e4; --tint:#edf7f4; --mut:#586662; background:#f8fbfa; color:#2b3331; }
-  #screen-prep :focus-visible{ outline-color:var(--key); }
-  #screen-prep .btn{ background:var(--btn); color:#fff; }
-  #screen-prep .btn.ghost{ background:#fff; color:var(--key); border:2px solid var(--btn); }
   #screen-queue{ --key:#00826b; --num:#00a283; --mint:#16dcb4; --sub:#646464; --x:28px; --ph:76px; --col:98px; --sh:68px; padding:0; overflow:hidden; background:#f9f9f9; color:#222; font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; transition:background .25s; }
   #screen-queue :focus-visible{ outline-color:var(--key); } #screen-queue.next :focus-visible{ outline-color:var(--mint); }
   #screen-queue b{ font-weight:600; }
@@ -341,22 +354,82 @@
 
   /* ============ 本番リハーサル ============ */
   #screen-prep > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
-  .prep-top{ display:flex; align-items:center; }
-  .prep-back{ width:44px; height:44px; margin-left:-8px; border:0; background:none; color:inherit; font-size:28px; line-height:1; cursor:pointer; }
-  .prep-title{ flex:1; text-align:center; font-size:16px; font-weight:800; }
-  .prep-skip{ min-width:72px; min-height:44px; padding:0; border:0; background:none; color:var(--key); font-size:14px; font-weight:700; cursor:pointer; }
-  .prep-body{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:12px 4px; }
-  .prep-face{ position:relative; flex:0 0 auto; width:150px; height:158px; margin:0 0 20px; overflow:hidden; border-radius:20px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--mc) 30%, #fff), color-mix(in srgb, var(--mc) 78%, #fff)); } .prep-face .faceimg{ width:150px; margin-left:-75px; } @media (max-height:640px){ .prep-face{ width:104px; height:104px; margin-bottom:14px; } .prep-face .faceimg{ width:112px; margin-left:-56px; } }
-  .prep-h{ margin:0 0 14px; font:800 24px/1.4 var(--display); text-wrap:balance; }
-  .prep-p{ font-size:15px; line-height:1.85; color:#414b48; } .prep-p .em{ color:#c4283f; font-weight:800; }
-  .prep-cmp{ display:flex; gap:10px; margin:0 0 20px; }
-  .prep-cmp > div{ flex:1; padding:16px 8px; border-radius:16px; background:var(--tint); text-align:center; font-size:14px; font-weight:700; }
-  .prep-cmp .ic{ font:900 44px/1.1 var(--display); } .prep-cmp .ok .ic{ color:var(--btn); } .prep-cmp .ng .ic{ color:#c4283f; }
-  .prep-bignum{ color:var(--key); margin:0 0 4px; font:900 26px/1 var(--display); } .prep-bignum .pn{ font-size:84px; margin-right:4px; }
-  .prep-status{ margin:0 0 6px; font:900 34px/1.3 var(--display); } .prep-status.off{ color:var(--mut); }
-  .prep-input{ width:100%; height:56px; margin-top:16px; padding:0 18px; border:2px solid var(--line); border-radius:16px; background:#fff; color:#2b3331; font-size:18px; font-weight:700; }
-  .prep-dots{ padding:10px 0; } .prep-dot{ background:#cddbd6; } .prep-dot.on{ background:var(--btn); }
-  .prep-foot{ display:flex; flex-direction:column; gap:10px; }
+  #screen-prep{ padding-top:calc(6px + env(safe-area-inset-top)); background:radial-gradient(ellipse at 50% 0%,var(--raise2),var(--night) 70%); font-family:var(--display); }
+  .prep-top{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+  .prep-top h2{ margin:0; font-size:18px; }
+  .prep-top .textbtn{ padding:0 4px; font-size:14px; font-weight:500; }
+  #prepBack{ justify-self:start; }
+  #prepClose{ justify-self:end; }
+  #prepSteps{ list-style:none; padding:0; margin-block:8px; display:flex; gap:5px; color:var(--soft); font-size:14px; }
+  #prepSteps li{ flex:1; border-top:3px solid var(--edge); padding-top:7px; text-align:center; }
+  #prepSteps li[aria-current=step]{ color:white; font-weight:700; border-color:var(--mc); }
+  #prepBody{ display:flex; flex-direction:column; min-height:0; flex:1; overflow-y:auto; padding:10px 0; scroll-padding:10px; }
+  .prep-ticket{ overflow:hidden; flex:none; background:var(--paper); border-radius:16px; color:var(--ink); margin-top:auto; }
+  .prep-ticket :focus-visible{ outline-color:var(--wine); }
+  .prep-who{ display:flex; align-items:center; padding:16px; gap:16px; border-bottom:2px dashed var(--paper-edge); position:relative; }
+  .prep-who::before,.prep-who::after{ content:""; position:absolute; width:18px; height:18px; border-radius:50%; bottom:-10px; background:var(--night); }
+  .prep-who::before{ left:-9px; } .prep-who::after{ right:-9px; }
+  #prepPortrait{ position:relative; flex:none; width:32%; height:clamp(92px,16dvh,144px); border-radius:10px; overflow:hidden; background:radial-gradient(ellipse at 50% 38%,#fffc,transparent 80%),var(--mc); }
+  #prepPortrait img{ width:auto; height:122%; left:50%; transform:translateX(-50%); margin:0; }
+  .prep-who strong{ display:block; margin-block:3px; font-size:clamp(20px,6.6vw,26px); }
+  #prepPart{ color:var(--muted); font-size:14px; }
+  #prepSummary{ font-size:16px; font-weight:700; color:var(--wine); }
+  .prep-ticket > div:not(.prep-who){ padding:18px; }
+  .prep-ticket h3{ font-size:18px; margin:0 0 12px; outline:0; }
+  .prep-ticket .ticket-edges{ padding:3px 0; }
+  .prep-ticket .ticket-edges div{ flex:1; display:flex; align-items:center; justify-content:center; gap:12px; font-variant-numeric:tabular-nums; }
+  #prepCount{ color:var(--wine); font-size:24px; }
+  #prepEntry label{ display:block; font-size:16px; font-weight:700; margin:16px 0 6px; }
+  #prepEntry label span{ color:var(--muted); font-size:14px; font-weight:400; }
+  #prepNick{ width:100%; height:46px; font-size:17px; background:#fff; color:var(--ink); border:1px solid #a68c83; border-radius:8px; padding:0 12px; }
+  #prepNick::placeholder{ color:#786368; opacity:1; }
+  #prepBody p{ font-size:15px; line-height:1.6; margin:6px 0; overflow-wrap:anywhere; }
+  #prepBody #prepHint{ margin:16px 4px auto; color:#f4e7f9; text-wrap:pretty; flex:none; }
+  #prepDevices .practice-tabs{ background:#ecded5; margin:4px 0 8px; }
+  #prepDevices .practice-tabs button{ color:var(--ink); }
+  #prepDevices .practice-tabs [aria-pressed=true]{ color:white; background:var(--wine); box-shadow:none; }
+  #prepDevices button{ cursor:pointer; }
+  #prepDevices button:disabled{ opacity:.6; cursor:default; }
+  #prepTest,#prepCamera,#prepPreview{ padding:0 14px; min-height:44px; border:1px solid var(--paper-edge); border-radius:10px; background:white; color:var(--wine); font-size:15px; font-weight:600; }
+  #prepHeard:empty{ display:none; }
+  .prep-camera{ display:flex; gap:12px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--paper-edge); }
+  #prepVideo{ width:30%; flex:none; aspect-ratio:3/4; object-fit:cover; border-radius:8px; transform:scaleX(-1); background:var(--ink); }
+  #prepBody #prepCameraNote{ font-size:14px; margin:4px 0 0; color:var(--muted); }
+  #prepCheck dl{ display:grid; grid-template-columns:auto 1fr; gap:9px 16px; margin:0 0 12px; font-size:15px; border-bottom:1px solid var(--paper-edge); padding-bottom:12px; }
+  #prepCheck dt{ color:var(--muted); } #prepCheck dd{ margin:0; overflow-wrap:anywhere; font-weight:650; }
+  #prepFoot{ padding-top:8px; }
+  #screen-prep:has(#prepDevices:not([hidden])) .prep-who{ display:none; }
+  #prepBody #prepHint{ line-break:strict; }
+  #prepDevices #prepTest{ margin-top:3px; }
+  .prep-camera:has(video[hidden]) > div{ display:flex; align-items:center; gap:10px; }
+  #prepCamera,#prepPreview{ flex-shrink:0; padding-inline:10px; }
+  .prep-camera:has(#prepPreview:not([hidden])) > div{ display:block; }
+  #prepPreview{ margin-left:3px; }
+  @media(max-height:615px){
+    .prep-ticket:has(#prepCheck:not([hidden])) .prep-who{ padding:8px 14px; }
+    .prep-ticket:has(#prepCheck:not([hidden])) #prepPortrait{ height:66px; width:66px; }
+    .prep-ticket:has(#prepCheck:not([hidden])) .prep-who strong{ margin:0; font-size:19px; }
+    #prepCheck dl{ gap:4px 10px; margin-bottom:6px; padding-bottom:7px; }
+    #prepBody #prepHint{ font-size:14px; line-height:1.5; }
+    #prepCheck h3,#prepDevices h3{ margin-bottom:6px; }
+    #prepBody #prepCheck p{ margin-bottom:0; font-size:14px; }
+    #tutBody summary{ min-height:44px; }
+    #tutModal #tutLead{ margin-block:6px; }
+    #tutFace{ min-height:86px; }
+  }
+  @media(max-height:700px),(max-width:359px){
+    #screen-prep{ padding-inline:12px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+    #prepSteps{ margin-block:3px; }
+    .prep-who{ padding:10px 12px; gap:12px; }
+    #prepPortrait{ height:82px; }
+    #prepBody{ padding-block:6px; }
+    .prep-ticket > div:not(.prep-who){ padding:12px 14px; }
+    #prepEntry label{ margin-top:10px; }
+    #prepBody #prepHint{ margin-top:10px; }
+    #prepNext{ min-height:48px; font-size:16px; }
+    #prepDevices .practice-tabs{ margin-bottom:4px; }
+    .prep-camera{ padding-top:8px; margin-top:8px; }
+  }
 
   /* ============ 通話 ============
      本物と同じ「顔・名前・残り秒数」を主役にする。機嫌と盛り上がりは、表情とペンライトの勢いで見せる。
@@ -437,9 +510,9 @@
   .chip.s{ flex-shrink:0; }
   .chip .kp{ overflow-wrap:normal; }   /* 言葉の途中では折らない。入りきらない組は tight、それでも無理なら wrap（fitChips） */
   .chips.tight .chip{ font-size:12px; padding:5px 3px; } .chips.wrap{ flex-wrap:wrap; }
-  #screen-talk:not(.rehearsal) .chip{ padding-block:4px; }
-  #screen-talk:not(.rehearsal) .chips.tight{ gap:4px; }
-  #screen-talk:not(.rehearsal) .chips.tight .chip{ padding-inline:2px; }
+  #screen-talk.screen .chip{ padding-block:4px; }
+  #screen-talk.screen .chips.tight{ gap:4px; }
+  #screen-talk.screen .chips.tight .chip{ padding-inline:2px; }
   .chip:active{ background:var(--mc); color:var(--on-mc); }
   .controls{ display:flex; align-items:center; justify-content:space-between; }
   .rbtn{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(255,255,255,.17); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
@@ -495,15 +568,15 @@
     #screen-talk.kb .led{ display:none; }
 
     /* 口元までの高さに収まらない長文は会話欄の中でスクロールする */
-    #screen-talk:not(.rehearsal) .chat{
+    #screen-talk.screen .chat{
       flex-shrink:0; justify-content:flex-start; overflow-y:auto; overscroll-behavior:contain;
       padding-top:10px; margin-top:-10px;
       max-height:calc(var(--vvh,100dvh) * .67 - 254px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     }
-    #screen-talk:not(.rehearsal) .chat > *{ flex-shrink:0; }
-    #screen-talk:not(.rehearsal) .chat > :nth-child(1 of .now,.typing){ margin-top:auto; }
-    #screen-talk:not(.rehearsal).kb .chat{ max-height:max(76px,calc(var(--vvh,100dvh) * .44 - 26px - env(safe-area-inset-top))); }
-    #screen-talk:not(.rehearsal).kb .msg.idol{
+    #screen-talk.screen .chat > *{ flex-shrink:0; }
+    #screen-talk.screen .chat > :nth-child(1 of .now,.typing){ margin-top:auto; }
+    #screen-talk.screen.kb .chat{ max-height:max(76px,calc(var(--vvh,100dvh) * .44 - 26px - env(safe-area-inset-top))); }
+    #screen-talk.screen.kb .msg.idol{
       font-size:clamp(14px,calc(var(--vvh,100dvh) * .05),17px);
       padding-block:clamp(6px,calc(var(--vvh,100dvh) * .035 - 3px),11px);
     }
@@ -515,16 +588,16 @@
     .msg.idol.xl, #screen-talk.kb .msg.idol.xl{ font-size:13.5px; line-height:1.42; padding:9px 13px; } .chat:has(.idol.now.xl) .msg.me{ display:none; }
     .micbtn{ height:58px; } .pens{ bottom:224px; height:66px; }
     .moresheet{ bottom:calc(80px + env(safe-area-inset-bottom)); }
-    #screen-talk:not(.rehearsal,.kb) .chat{ max-height:calc(var(--vvh,100dvh) * .67 - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    #screen-talk:not(.kb) .chat{ max-height:calc(var(--vvh,100dvh) * .67 - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   }
   @media (max-width:389px){ .chip{ font-size:13px; } .chip.s{ flex-shrink:1; } } @media (max-width:359px){ .micbtn{ width:166px; } }
   @media (max-width:759px) and (max-height:500px){
     /* 自分の吹き出しが口元に掛からないよう、舞台の上半分に顔を収める */
-    #screen-talk:not(.rehearsal,.kb) .av{ top:calc(76px + env(safe-area-inset-top)); height:42%; }
-    #screen-talk:not(.rehearsal,.kb) .chat{ gap:11px; max-height:calc(var(--vvh,100dvh) * .76 - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-    #screen-talk:not(.rehearsal,.kb) .msg.idol:not(.xl){ font-size:16px; line-height:1.4; padding:9px 12px; }
-    #screen-talk:not(.rehearsal) .msg.me{ padding:5px 12px; font-size:13px; }
-    #screen-talk:not(.rehearsal) .pens{ bottom:204px; }
+    #screen-talk:not(.kb) .av{ top:calc(76px + env(safe-area-inset-top)); height:42%; }
+    #screen-talk:not(.kb) .chat{ gap:11px; max-height:calc(var(--vvh,100dvh) * .76 - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    #screen-talk:not(.kb) .msg.idol:not(.xl){ font-size:16px; line-height:1.4; padding:9px 12px; }
+    #screen-talk.screen .msg.me{ padding:5px 12px; font-size:13px; }
+    #screen-talk.screen .pens{ bottom:204px; }
   }
 
   /* 横に広い画面：左に舞台、右に会話の記録 */
@@ -547,52 +620,52 @@
     .campip{ left:auto; right:calc(100% + 16px); bottom:16px; width:120px; height:160px; }
 
     /* 短い会話は顔の高さに。履歴が増えると上下の余白から使い、末尾までスクロールできる */
-    #screen-home, #screen-talk:not(.rehearsal){ --side:clamp(360px,36vw,520px); --gutter:clamp(16px,2.5vw,40px); --fade:clamp(48px,7vw,112px); }
-    .hstage, #screen-talk:not(.rehearsal) .stage{
+    #screen-home, #screen-talk.screen{ --side:clamp(360px,36vw,520px); --gutter:clamp(16px,2.5vw,40px); --fade:clamp(48px,7vw,112px); }
+    .hstage, #screen-talk.screen .stage{
       -webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent);
       mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent);
     }
-    #screen-talk:not(.rehearsal) .almost{ right:var(--side); }
-    #screen-talk:not(.rehearsal){ --side-y:clamp(16px,7dvh,88px); }
-    #screen-talk:not(.rehearsal) .talkside{ padding:var(--side-y) var(--gutter); border:0; gap:14px; }
-    #screen-talk:not(.rehearsal) .chat{ gap:14px; padding:8px 4px 4px 10px; margin-left:-10px; }
-    #screen-talk:not(.rehearsal) .chat:has(.idol:not(.now)){
+    #screen-talk.screen .almost{ right:var(--side); }
+    #screen-talk.screen{ --side-y:clamp(16px,7dvh,88px); }
+    #screen-talk.screen .talkside{ padding:var(--side-y) var(--gutter); border:0; gap:14px; }
+    #screen-talk.screen .chat{ gap:14px; padding:8px 4px 4px 10px; margin-left:-10px; }
+    #screen-talk.screen .chat:has(.idol:not(.now)){
       padding-top:24px;
       -webkit-mask-image:linear-gradient(transparent,#000 24px);
       mask-image:linear-gradient(transparent,#000 24px);
     }
-    #screen-talk:not(.rehearsal) .chat > *{ flex-shrink:0; }
-    #screen-talk:not(.rehearsal) .chat > :first-child{ margin-top:0; }
-    #screen-talk:not(.rehearsal) .chat > :nth-child(1 of .idol,.typing){ margin-top:auto; }
-    #screen-talk:not(.rehearsal) .chat > :last-child{ margin-bottom:auto; }
-    #screen-talk:not(.rehearsal) .msg.sys{ align-self:stretch; text-align:left; text-wrap:balance; font-size:14px; line-height:1.6; color:var(--soft); }
-    #screen-talk:not(.rehearsal) .msg.sys:first-child{ font-size:17px; font-weight:600; color:white; }
-    #screen-talk:not(.rehearsal) .msg.sys + .sys{ margin-top:-6px; }
-    #screen-talk:not(.rehearsal) .msg.idol{ padding:14px 18px; font-size:19px; }
-    #screen-talk:not(.rehearsal) .msg.idol.long{ font-size:17px; }
-    #screen-talk:not(.rehearsal) .msg.idol.now::before{ display:block; top:20px; left:1px; border-width:9px 10px 9px 0; border-color:transparent white transparent transparent; }
-    #screen-talk:not(.rehearsal) .msg.me{ padding:10px 16px; font-size:16px; }
+    #screen-talk.screen .chat > *{ flex-shrink:0; }
+    #screen-talk.screen .chat > :first-child{ margin-top:0; }
+    #screen-talk.screen .chat > :nth-child(1 of .idol,.typing){ margin-top:auto; }
+    #screen-talk.screen .chat > :last-child{ margin-bottom:auto; }
+    #screen-talk.screen .msg.sys{ align-self:stretch; text-align:left; text-wrap:balance; font-size:14px; line-height:1.6; color:var(--soft); }
+    #screen-talk.screen .msg.sys:first-child{ font-size:17px; font-weight:600; color:white; }
+    #screen-talk.screen .msg.sys + .sys{ margin-top:-6px; }
+    #screen-talk.screen .msg.idol{ padding:14px 18px; font-size:19px; }
+    #screen-talk.screen .msg.idol.long{ font-size:17px; }
+    #screen-talk.screen .msg.idol.now::before{ display:block; top:20px; left:1px; border-width:9px 10px 9px 0; border-color:transparent white transparent transparent; }
+    #screen-talk.screen .msg.me{ padding:10px 16px; font-size:16px; }
     /* 最新の一往復だけを白と推しの色で表示。前の発言も本文の大きさは保つ */
-    #screen-talk:not(.rehearsal) .msg.idol:not(.now){ color:#f0e4f3; background:var(--raise2); font-weight:500; }
-    #screen-talk:not(.rehearsal) .msg.me:not(.now){ color:white; background:color-mix(in srgb,var(--mc) 30%,var(--night)); font-weight:500; }
-    #screen-talk:not(.rehearsal) .inputrow{ gap:12px; }
-    #screen-talk:not(.rehearsal) #talkInput{ background:var(--raise2); color:white; font-weight:500; }
-    #screen-talk:not(.rehearsal) #talkInput::placeholder{ color:var(--soft); opacity:1; }
-    #screen-talk:not(.rehearsal) #talkInput:focus{ outline:2px solid var(--mc); outline-offset:1px; }
-    #screen-talk:not(.rehearsal) :is(#sendBtn,#moreBtn){ width:64px; padding:0; border-radius:26px; }
-    #screen-talk:not(.rehearsal) .chip{ border-color:rgba(255,255,255,.45); border-radius:12px; }
-    #screen-talk:not(.rehearsal) .moresheet{ right:var(--gutter); bottom:calc(var(--side-y) + 68px); }
+    #screen-talk.screen .msg.idol:not(.now){ color:#f0e4f3; background:var(--raise2); font-weight:500; }
+    #screen-talk.screen .msg.me:not(.now){ color:white; background:color-mix(in srgb,var(--mc) 30%,var(--night)); font-weight:500; }
+    #screen-talk.screen .inputrow{ gap:12px; }
+    #screen-talk.screen #talkInput{ background:var(--raise2); color:white; font-weight:500; }
+    #screen-talk.screen #talkInput::placeholder{ color:var(--soft); opacity:1; }
+    #screen-talk.screen #talkInput:focus{ outline:2px solid var(--mc); outline-offset:1px; }
+    #screen-talk.screen :is(#sendBtn,#moreBtn){ width:64px; padding:0; border-radius:26px; }
+    #screen-talk.screen .chip{ border-color:rgba(255,255,255,.45); border-radius:12px; }
+    #screen-talk.screen .moresheet{ right:var(--gutter); bottom:calc(var(--side-y) + 68px); }
     @media (min-width:1180px){
-      #screen-talk:not(.rehearsal) .chips:not(.tight) .chip{ font-size:14px; }
+      #screen-talk.screen .chips:not(.tight) .chip{ font-size:14px; }
     }
     @media (max-height:600px){
-      #screen-talk:not(.rehearsal){ --side-y:12px; }
-      #screen-talk:not(.rehearsal) .talkside{ gap:10px; }
-      #screen-talk:not(.rehearsal) .chat{ gap:10px; }
+      #screen-talk.screen{ --side-y:12px; }
+      #screen-talk.screen .talkside{ gap:10px; }
+      #screen-talk.screen .chat{ gap:10px; }
     }
     @media (max-aspect-ratio:1/1){
-      #screen-talk:not(.rehearsal){ --fade:32px; }
-      #screen-talk:not(.rehearsal) .av{ top:auto; bottom:0; height:min(calc(100% - 86px),calc((100vw - var(--side)) * 2.05)); }
+      #screen-talk.screen{ --fade:32px; }
+      #screen-talk.screen .av{ top:auto; bottom:0; height:min(calc(100% - 86px),calc((100vw - var(--side)) * 2.05)); }
     }
   }
 
@@ -931,16 +1004,16 @@
   }
   /* 選択中の色を保ち、押している間だけ濃くする */
   @media (hover:hover) and (pointer:fine){
-    :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) button:enabled:not(.member):hover{ filter:brightness(1.12); }
+    :is(#screen-home,#screen-talk.screen,#screen-dex,#setModal,#passSheet) button:enabled:not(.member):hover{ filter:brightness(1.12); }
     :is(.htop .textbtn,.dexhead .textbtn):hover{ text-decoration:underline; text-underline-offset:5px; }
-    #screen-talk:not(.rehearsal) .chip:hover{ border-color:var(--mc); }
+    #screen-talk.screen .chip:hover{ border-color:var(--mc); }
     #changePass:hover, #homeHow:hover{ text-decoration-thickness:2px; }
   }
-  :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) button:enabled:not(.member):active{ filter:brightness(.82); }
+  :is(#screen-home,#screen-talk.screen,#screen-dex,#setModal,#passSheet) button:enabled:not(.member):active{ filter:brightness(.82); }
   @media (prefers-reduced-motion:reduce){
     *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; }
-    :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) :is(button,.knob,.swt,.caret,.av){ transition:none; }
-    :is(#screen-home,#screen-talk:not(.rehearsal),#screen-dex,#setModal,#passSheet) .btn:active{ transform:none; }
+    :is(#screen-home,#screen-talk.screen,#screen-dex,#setModal,#passSheet) :is(button,.knob,.swt,.caret,.av){ transition:none; }
+    :is(#screen-home,#screen-talk.screen,#screen-dex,#setModal,#passSheet) .btn:active{ transform:none; }
   }
 
   /* 舞台と参加券 */
@@ -1031,34 +1104,34 @@
   }
   /* 通話の見た目。推しの返事と端末の案内を別の場所に出す */
 
-  #screen-talk:not(.rehearsal) .stage .backdrop{bottom:12%}
-  #screen-talk:not(.rehearsal) .led{top:calc(94px + env(safe-area-inset-top));opacity:.34}
-  #screen-talk:not(.rehearsal) .led canvas{height:60px}
-  #screen-talk:not(.rehearsal) .callbar{background:linear-gradient(var(--night),transparent);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
-  #screen-talk:not(.rehearsal) .who{font:600 16px/1.35 var(--display);text-shadow:none}
-  #screen-talk:not(.rehearsal) .who-ic{border-radius:50%}
-  #screen-talk:not(.rehearsal) .byebtn:not(.hint){border:1px solid #ffffff72;background:transparent;color:white;font:500 15px var(--display);border-radius:var(--corner)}
-  #screen-talk:not(.rehearsal) .talkside{background:var(--call)}
-  #screen-talk:not(.rehearsal) .chat .msg.now{font-weight:500;font-family:var(--display);box-shadow:none}
-  #screen-talk:not(.rehearsal) .msg.idol.now{border-radius:4px 19px 19px 19px;background:#fffcf5;color:#281925;letter-spacing:.01em}
-  #screen-talk:not(.rehearsal) .msg.idol.now:before{display:none}
-  #screen-talk:not(.rehearsal) .msg.me.now{border-radius:var(--corner);font-weight:500}
-  #screen-talk:not(.rehearsal) .micbtn{border-radius:40px;font-weight:600;background:#f9f7f6;color:var(--call);animation:none}
-  #screen-talk:not(.rehearsal) .micbtn.on{background:var(--hot);color:white;border:1px solid #ffffff6b}
-  #screen-talk:not(.rehearsal) .micbtn.wait{color:#d6d8e6;background:none;border:1px dashed #e1dfec82}
-  #screen-talk:not(.rehearsal) .draft{font:400 14px/1.4 var(--display);background:none;border:0;padding:0;color:#fff;align-self:center;max-width:100%;text-align:center}
-  #screen-talk:not(.rehearsal) .rbtn{border-radius:40px;background:#ffffff1b}
-  #screen-talk:not(.rehearsal) .pens{z-index:0;bottom:28%;height:90px}
-  #screen-talk:not(.rehearsal) .pens i{box-shadow:none}
-  #screen-talk:not(.rehearsal) .chips:empty{display:none}
-  #screen-talk:not(.rehearsal) .levels{display:none;gap:3px;align-items:center;height:22px}
-  #screen-talk:not(.rehearsal) .on .levels{display:flex}
-  #screen-talk:not(.rehearsal) .on svg:has(+ .cl){display:none}
+  #screen-talk.screen .stage .backdrop{bottom:12%}
+  #screen-talk.screen .led{top:calc(94px + env(safe-area-inset-top));opacity:.34}
+  #screen-talk.screen .led canvas{height:60px}
+  #screen-talk.screen .callbar{background:linear-gradient(var(--night),transparent);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+  #screen-talk.screen .who{font:600 16px/1.35 var(--display);text-shadow:none}
+  #screen-talk.screen .who-ic{border-radius:50%}
+  #screen-talk.screen .byebtn:not(.hint){border:1px solid #ffffff72;background:transparent;color:white;font:500 15px var(--display);border-radius:var(--corner)}
+  #screen-talk.screen .talkside{background:var(--call)}
+  #screen-talk.screen .chat .msg.now{font-weight:500;font-family:var(--display);box-shadow:none}
+  #screen-talk.screen .msg.idol.now{border-radius:4px 19px 19px 19px;background:#fffcf5;color:#281925;letter-spacing:.01em}
+  #screen-talk.screen .msg.idol.now:before{display:none}
+  #screen-talk.screen .msg.me.now{border-radius:var(--corner);font-weight:500}
+  #screen-talk.screen .micbtn{border-radius:40px;font-weight:600;background:#f9f7f6;color:var(--call);animation:none}
+  #screen-talk.screen .micbtn.on{background:var(--hot);color:white;border:1px solid #ffffff6b}
+  #screen-talk.screen .micbtn.wait{color:#d6d8e6;background:none;border:1px dashed #e1dfec82}
+  #screen-talk.screen .draft{font:400 14px/1.4 var(--display);background:none;border:0;padding:0;color:#fff;align-self:center;max-width:100%;text-align:center}
+  #screen-talk.screen .rbtn{border-radius:40px;background:#ffffff1b}
+  #screen-talk.screen .pens{z-index:0;bottom:28%;height:90px}
+  #screen-talk.screen .pens i{box-shadow:none}
+  #screen-talk.screen .chips:empty{display:none}
+  #screen-talk.screen .levels{display:none;gap:3px;align-items:center;height:22px}
+  #screen-talk.screen .on .levels{display:flex}
+  #screen-talk.screen .on svg:has(+ .cl){display:none}
   .levels i{width:3px;height:18px;background:currentColor;animation:listenPulse .86s ease-in-out infinite alternate;border-radius:3px}
   .levels i:nth-child(2n){animation-delay:-.45s;height:13px}.levels i:nth-child(3n){animation-delay:-.64s;height:22px}
   @keyframes listenPulse{0%{transform:scaleY(.28)}100%{transform:scaleY(1)}}
-  #screen-talk:not(.rehearsal):has(.micbtn.on) #talkAv{scale:1.045;transform-origin:0 56%}
-  #screen-talk:not(.rehearsal) #talkAv{transition:scale .48s ease}
+  #screen-talk.screen:has(.micbtn.on) #talkAv{scale:1.045;transform-origin:0 56%}
+  #screen-talk.screen #talkAv{transition:scale .48s ease}
   #screen-talk .recovery{background:#191c28;color:#fff;position:relative;text-align:left;border-top:2px solid #ffc382;padding:10px 12px 6px;flex-shrink:0}
   .helpHeading{display:flex;align-items:center;gap:8px;font:550 16px/1.42 var(--display);color:#ffdb9d}
   .helpBody{margin:4px 0 8px;font:400 14px/1.52 var(--display);word-break:keep-all;overflow-wrap:anywhere}
@@ -1067,43 +1140,41 @@
   .helpActions .useText{background:#faf8f0;color:#171927;border-color:transparent}
   #screen-talk .talkside:has(.recovery:not([hidden])) :is(#draft,.chips,.controls,.inputrow){display:none}
   #screen-talk .talkside:has(.recovery:not([hidden])) #camPip{left:8px;bottom:calc(100% - 44px);width:60px;height:80px}
-  body:has(#screen-talk.active) .toast.scriptNote{background:var(--call);color:#fff;box-shadow:none;top:calc(58px + env(safe-area-inset-top));border-radius:0;font:400 12px/1.5 var(--display);padding:6px 10px}
-  body:has(.recovery:not([hidden])) .scriptNote{display:none}
   @media(max-width:759px){
-   #screen-talk:not(.rehearsal,.kb) .talkside{gap:10px;background:linear-gradient(transparent,var(--call) 54px);padding:54px 15px calc(14px + env(safe-area-inset-bottom))}
-   #screen-talk:not(.rehearsal,.kb) .chat{min-height:0;gap:7px;max-height:calc(100dvh * .39 - 42px)}
-   #screen-talk:not(.rehearsal,.kb) .talkside:has(.chips .chip) .chat{max-height:24dvh}
-   #screen-talk:not(.rehearsal,.kb) .chat .msg.idol.now{padding:11px 14px;line-height:1.5}
-   #screen-talk:not(.rehearsal,.kb) .micbtn{height:56px;flex:1;margin-inline:12px}
-   #screen-talk:not(.rehearsal,.kb) .stage .av{top:calc(92px + env(safe-area-inset-top));height:min(66%,118vw)}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:min(52%,96vw)}
-   #screen-talk:not(.rehearsal,.kb) .talkside:has(.recovery:not([hidden])) .chat{max-height:19dvh}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .msg.me{display:none}
-   #screen-talk:not(.rehearsal,.kb) .campip{bottom:calc(100% - 40px);width:70px;height:95px}
+   #screen-talk:not(.kb) .talkside{gap:10px;background:linear-gradient(transparent,var(--call) 54px);padding:54px 15px calc(14px + env(safe-area-inset-bottom))}
+   #screen-talk:not(.kb) .chat{min-height:0;gap:7px;max-height:calc(100dvh * .39 - 42px)}
+   #screen-talk:not(.kb) .talkside:has(.chips .chip) .chat{max-height:24dvh}
+   #screen-talk:not(.kb) .chat .msg.idol.now{padding:11px 14px;line-height:1.5}
+   #screen-talk:not(.kb) .micbtn{height:56px;flex:1;margin-inline:12px}
+   #screen-talk:not(.kb) .stage .av{top:calc(92px + env(safe-area-inset-top));height:min(66%,118vw)}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .av{height:min(52%,96vw)}
+   #screen-talk:not(.kb) .talkside:has(.recovery:not([hidden])) .chat{max-height:19dvh}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .msg.me{display:none}
+   #screen-talk:not(.kb) .campip{bottom:calc(100% - 40px);width:70px;height:95px}
   }
   @media(max-width:759px) and (max-height:605px){
-   #screen-talk:not(.rehearsal,.kb) .stage .av{top:calc(66px + env(safe-area-inset-top));height:60%}
-   #screen-talk:not(.rehearsal,.kb) .led{top:66px}
-   #screen-talk:not(.rehearsal,.kb) .talkside{padding:35px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;background:linear-gradient(transparent,var(--call) 35px)}
-   #screen-talk:not(.rehearsal,.kb) .micbtn{height:48px;font-size:15px;margin-inline:7px}
-   #screen-talk:not(.rehearsal,.kb) .micbtn.wait{font-size:13px}
-   #screen-talk:not(.rehearsal,.kb) .chat .msg.idol.now{font-size:16px;padding:8px 11px}
-   #screen-talk:not(.rehearsal,.kb) .draft{font-size:13px}
+   #screen-talk:not(.kb) .stage .av{top:calc(66px + env(safe-area-inset-top));height:60%}
+   #screen-talk:not(.kb) .led{top:66px}
+   #screen-talk:not(.kb) .talkside{padding:35px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;background:linear-gradient(transparent,var(--call) 35px)}
+   #screen-talk:not(.kb) .micbtn{height:48px;font-size:15px;margin-inline:7px}
+   #screen-talk:not(.kb) .micbtn.wait{font-size:13px}
+   #screen-talk:not(.kb) .chat .msg.idol.now{font-size:16px;padding:8px 11px}
+   #screen-talk:not(.kb) .draft{font-size:13px}
    #screen-talk .recovery{padding:6px 8px}
    #screen-talk .helpBody{margin:3px 0 6px;font-size:12px;line-height:1.45}
    #screen-talk .helpHeading{font-size:14px}
    .helpActions button{font-size:13px;min-height:44px}
-   #screen-talk:not(.rehearsal,.kb) .rbtn{width:44px;height:46px}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:48%}
+   #screen-talk:not(.kb) .rbtn{width:44px;height:46px}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .av{height:48%}
   }
   @media(max-width:759px) and (max-height:500px){
-   #screen-talk:not(.rehearsal,.kb) .stage .av{height:52%}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .av{height:42%}
-   #screen-talk:not(.rehearsal) .pens{height:60px;bottom:36%}
+   #screen-talk:not(.kb) .stage .av{height:52%}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .av{height:42%}
+   #screen-talk.screen .pens{height:60px;bottom:36%}
   }
   @media(min-width:760px){
-   #screen-talk:not(.rehearsal) .stage .backdrop{bottom:0}
-   #screen-talk:not(.rehearsal) .pens{bottom:-4px}
+   #screen-talk.screen .stage .backdrop{bottom:0}
+   #screen-talk.screen .pens{bottom:-4px}
    #screen-talk .talkside:has(.recovery:not([hidden])) #camPip{left:auto;right:calc(100% + 14px);bottom:16px;width:120px;height:160px}
   }
   /* 参加券の右端から練習方法を選ぶ */
@@ -1203,22 +1274,22 @@
   }
 
   /* 聞き取り中の表示と案内。誤って推しの発言に見えない位置に置く */
-  #screen-talk:not(.rehearsal) .recovery .helpBody{line-break:strict}
-  #screen-talk:not(.rehearsal) .recovery .helpBody span{white-space:nowrap}
-  #screen-talk:not(.rehearsal) .chat .msg.me{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+  #screen-talk.screen .recovery .helpBody{line-break:strict}
+  #screen-talk.screen .recovery .helpBody span{white-space:nowrap}
+  #screen-talk.screen .chat .msg.me{word-break:normal;line-break:strict;overflow-wrap:anywhere}
   #permModal .permNote span{display:block}
   #permModal .permitLine span{font-weight:400}
   @media(max-width:759px){
-   #screen-talk:not(.rehearsal,.kb):has(.chat .me.now) .pens{bottom:36%}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .pens{bottom:41%}
+   #screen-talk:not(.kb):has(.chat .me.now) .pens{bottom:36%}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .pens{bottom:41%}
   }
   @media(max-width:759px) and (max-height:500px){
-   #screen-talk:not(.rehearsal,.kb):has(.chat .me.now) .pens{bottom:42%}
-   #screen-talk:not(.rehearsal,.kb):has(.recovery:not([hidden])) .pens{bottom:46%}
+   #screen-talk:not(.kb):has(.chat .me.now) .pens{bottom:42%}
+   #screen-talk:not(.kb):has(.recovery:not([hidden])) .pens{bottom:46%}
   }
   @media(min-width:760px){
-   #screen-talk:not(.rehearsal) .recovery{padding:14px}
-   #screen-talk:not(.rehearsal) .stage .backdrop{inset:0 0 -2px}
+   #screen-talk.screen .recovery{padding:14px}
+   #screen-talk.screen .stage .backdrop{inset:0 0 -2px}
   }
 
   /* 幅に合わせて3人を拡大し、小さな画面では衣装の下端を舞台に隠す。
@@ -1300,8 +1371,8 @@
   /* 舞台と同じ色を窓と通話に引き継ぐ。 */
     #permModal .voiceInfo summary{color:var(--soft)}
     #permModal .permFine{color:var(--soft)}
-    #screen-talk:not(.rehearsal) .recovery{background:var(--raise)}
-    #screen-talk:not(.rehearsal) .helpActions .useText{background:#fff6ea;color:var(--night)}
+    #screen-talk.screen .recovery{background:var(--raise)}
+    #screen-talk.screen .helpActions .useText{background:#fff6ea;color:var(--night)}
     #screen-home .pass #nickname:focus{box-shadow:inset 0 -2px #a01350}
     @media(hover:hover){
       body #screen-home .mode-opener:hover{background:#f3e0d7}
@@ -1313,6 +1384,36 @@
     @media(prefers-reduced-motion:reduce){
       #screen-home .beam,#screen-home .led canvas,#screen-talk .beam,#screen-talk .led canvas,#screen-talk .pens i{animation:none!important;transition:none!important}
     }
+  /* 初めて触る人に、操作と結果が同時に見えるようにする */
+  #screen-home #homeHow{ font-size:14px; }
+  #screen-home .pass label, #screen-home .mode-opener small{ font-size:13px; }
+  .modes #practiceTitle{ font-size:clamp(17px,5vw,20px); }
+  .modes #practiceReply{ margin:0 auto 0 8px; color:var(--soft); font-size:14px; }
+  .modes #changePass,.modes #odaiToggle small,.modes #autoSendToggle small,.modes #eventPlan,.modes p.ticket-note,.modes #quickPlan{ font-size:14px; }
+  .modes p.ticket-note,.modes #quickPlan{ word-break:normal; }
+  .modes #eventPlan{ color:white; }
+  .modes #openRehearsal{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 8px; width:100%; min-height:48px; background:transparent; border:none; color:white; font-size:15px; padding:4px 0; }
+  #openRehearsal span{ font-size:14px; color:var(--soft); }
+  #openRehearsal::after{ content:""; width:7px; height:7px; border:solid var(--mc); border-width:2px 2px 0 0; transform:rotate(45deg); }
+  #screen-talk.rehearsal .almost{ top:calc(16px + env(safe-area-inset-top)); background:var(--paper); color:var(--wine); padding:9px 12px; font-size:15px; }
+  #soundCheck{ width:min(90%,320px); font-size:15px; line-height:1.65; text-align:center; }
+  #trySound{ margin:14px auto 0; }
+  #rehearsalRecap{ margin:10px 0 0; padding-top:10px; border-top:1px dashed var(--paper-edge); font-size:15px; line-height:1.6; text-align:left; }
+  #rehearsalRecap b{ color:var(--wine); }
+  #firstCue{ color:white; font-size:16px; line-height:1.5; text-align:center; }
+  #screen-talk:is(.reviewing,.kb) #firstCue,#screen-talk .talkside:has(.recovery:not([hidden])) #firstCue{ display:none; }
+  #screen-talk.rehearsal .pens,#screen-talk.rehearsal .led{ display:none; }
+  #setModal .camnote,#passSheet .camnote{ font-size:14px; }
+  @media(max-width:369px),(max-height:610px){
+    .modes #eventPlan{ font-size:13px; }
+    .modes .practice-tabs{ margin:6px 0; }
+    .modes #openRehearsal{ min-height:44px; gap:0 5px; }
+    #openRehearsal span{ font-size:13px; }
+    #tutModal .modalbox{ padding-inline:12px; max-height:calc(100dvh - 16px); }
+    #tutModal header{ padding-block:2px; }
+    #tutModal footer{ padding-block:6px 10px; }
+    #screen-talk.rehearsal .almost{ font-size:14px; padding:8px; }
+  }
 </style>
 </head>
 <body>
@@ -1335,7 +1436,7 @@
     <div class="hside">
       <div class="hwho" aria-live="polite">
         <h2 id="homeName"></h2>
-        <button class="textbtn" id="homeHow" hidden>あそびかた</button>
+        <button class="textbtn" id="homeHow">あそびかた</button>
         <p id="homeFav"></p>
         <p id="homeRel"></p>
       </div>
@@ -1352,14 +1453,14 @@
   </section>
 
   <dialog class="modes" id="practiceModes" aria-label="練習方法">
-    <header><strong id="practiceTitle">練習方法</strong><button class="fold" type="button">閉じる</button></header>
+    <header><strong id="practiceTitle">練習方法</strong><span id="practiceReply"></span><button class="fold" type="button">閉じる</button></header>
     <div class="practice-tabs" role="group" aria-label="練習の種類">
       <button type="button" id="chooseQuick" aria-controls="quickPlan" aria-pressed="false">すぐ話す</button>
       <button type="button" id="chooseEvent" aria-controls="eventPlan" aria-pressed="true">本番の流れ</button>
     </div>
-    <p id="quickPlan" hidden>順番待ち・採点なしで、すぐに話せます。</p>
+    <p id="quickPlan" hidden>順番待ちも採点もありません。</p>
     <div id="eventPlan" class="run-steps">
-      <span>受付</span><i></i><span>順番待ち</span><i></i><span>カウントダウン</span><i></i><span>通話</span><i></i><span>採点</span>
+      <span>受付</span><i></i><span>順番待ち</span><i></i><span>通話（秒数あり）</span><i></i><span>採点</span>
     </div>
     <div class="ticket-line">
       <b id="countTitle">何枚出しにしますか？</b>
@@ -1373,13 +1474,16 @@
       <button type="button" id="takeMore" aria-label="参加券を1枚増やす">＋</button>
     </div>
     <p class="ticket-note" id="takeNote"></p>
-    <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>お題3つと、困った時の言葉を出す</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+    <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>話題を3つと、返事の候補を表示</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
     <button class="camtoggle" id="autoSendToggle" role="switch" aria-checked="false">
       <span class="ctxt">声を自動で送る<small id="sendPolicy">送る前に直す・言い直す</small></span>
       <span class="swt" aria-hidden="true"><span class="knob"></span></span>
     </button>
     <button class="btn" id="goQuick" aria-describedby="passLine" hidden></button>
     <button id="goQueue" aria-describedby="passLine"><b>この券で列に並ぶ</b></button>
+    <button type="button" id="openRehearsal" aria-controls="screen-prep">
+      <b>本番リハーサル</b><span>残り秒数・ヒントなし</span>
+    </button>
   </dialog>
 
   <!-- ============ 参加券を変える ============ -->
@@ -1406,7 +1510,8 @@
       <div id="nameReuse" style="display:none;"></div>
       <div class="label">通話のしかた</div>
       <button class="camtoggle" id="memToggle" role="switch" aria-checked="false" style="display:none; margin-bottom:8px;"><span class="ctxt">前回の会話を覚えていてもらう</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">推しの返事のあと、自動で聞き取る</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="idolFirstToggle" role="switch" aria-checked="false"><span class="ctxt">推しから話しかけてもらう<small>リハーサルはいつも自分から</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">自分の番にマイクをオンにする</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <button class="camtoggle" id="camToggle" role="switch" aria-checked="false"><span class="ctxt">自分の顔も映す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <p class="camnote">映すのはこの端末の中だけです。録画も送信もしません。</p>
       <div class="sheetfoot"><button class="btn" id="passDone">練習方法に戻る</button></div>
@@ -1431,7 +1536,7 @@
   <section id="screen-queue" class="screen">
     <div class="q-top">
       <div class="q-nav"><button class="textbtn" id="queueCancel">やめる</button><button class="textbtn" id="queueSkip" hidden>待たずに進む</button></div>
-      <div class="q-info" id="qInfo" hidden>通話の録画・録音は禁止されています。</div>
+      <div class="q-info" id="qInfo" hidden>リハーサル中です。待っている間は持ち時間が減りません。</div>
       <div class="q-head" aria-live="polite"><div class="q-big" id="qBig"></div><div class="q-sub" id="qSub"></div></div>
       <div class="q-memo"><div class="q-row" id="qMission"></div><div class="q-row" id="qNote"></div></div>
     </div>
@@ -1449,20 +1554,69 @@
   </section>
 
   <!-- ============ PREP（本番リハーサル・実践モード）============ -->
-  <section id="screen-prep" class="screen">
-    <div class="prep-top">
-      <button class="prep-back" id="prepBack" aria-label="戻る">‹</button>
-      <div class="prep-title" id="prepTitle">使い方</div>
-      <button class="prep-skip" id="prepSkip">スキップ</button>
+  <section id="screen-prep" class="screen" aria-labelledby="prepTitle">
+    <header class="prep-top">
+      <button class="textbtn" id="prepBack">戻る</button>
+      <h2 id="prepTitle">本番リハーサル</h2>
+      <button class="textbtn" id="prepClose">やめる</button>
+    </header>
+    <ol id="prepSteps" aria-label="受付の進み具合"><li>参加券</li><li>通話準備</li><li>最終確認</li></ol>
+    <div id="prepBody">
+      <div class="prep-ticket">
+        <div class="prep-who">
+          <div id="prepPortrait" aria-hidden="true"></div>
+          <div><span id="prepPart"></span><strong id="prepMember"></strong><span id="prepSummary"></span></div>
+        </div>
+        <div id="prepEntry">
+          <h3 id="prepQuestion" tabindex="-1">何枚出しにしますか？</h3>
+          <div class="ticket-edges" role="group" aria-labelledby="prepQuestion">
+            <button type="button" id="prepLess" aria-label="参加券を1枚減らす">−</button>
+            <div aria-live="polite" aria-atomic="true"><b id="prepCount"></b><span id="prepSec"></span></div>
+            <button type="button" id="prepMore" aria-label="参加券を1枚増やす">＋</button>
+          </div>
+          <label for="prepNick">呼ばれたい名前 <span>任意</span></label>
+          <input id="prepNick" maxlength="28" placeholder="例）そら" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div id="prepDevices" hidden>
+          <h3 tabindex="-1" id="prepDeviceTitle">どうやって話しますか？</h3>
+          <div class="practice-tabs" role="group" aria-labelledby="prepDeviceTitle">
+            <button id="prepText" type="button">文字で話す</button><button id="prepVoice" type="button">声で話す</button>
+          </div>
+          <p id="prepPolicy"></p>
+          <button id="prepTest" type="button" hidden>声を試す</button>
+          <p id="prepHeard" role="status"></p>
+          <div class="prep-camera">
+            <video id="prepVideo" autoplay playsinline muted hidden></video>
+            <div><button id="prepCamera" type="button">カメラを試す</button>
+            <button id="prepPreview" type="button" hidden>映りを確認</button><p id="prepCameraNote" role="status"></p></div>
+          </div>
+        </div>
+        <div id="prepCheck" hidden>
+          <h3 tabindex="-1" id="prepCheckTitle">この内容で並びますか？</h3>
+          <dl>
+            <dt>呼び名</dt><dd id="checkName"></dd>
+            <dt>話し方</dt><dd id="checkVoice"></dd>
+            <dt>カメラ</dt><dd id="checkCamera"></dd>
+            <dt>返事</dt><dd id="checkReply"></dd>
+          </dl>
+          <p>身分証は使いません。<br>「3、2、1」の後につながります。</p>
+        </div>
+      </div>
+      <p id="prepHint"></p>
     </div>
-    <div class="prep-body" id="prepBody"></div>
-    <div class="prep-dots" id="prepDots"></div>
-    <div class="prep-foot" id="prepFoot"></div>
+    <div id="prepFoot"><button class="btn" type="button" id="prepNext"></button></div>
   </section>
 
   <!-- ============ TALK ============ -->
   <section id="screen-talk" class="screen">
-    <div class="pausecover" id="pauseCover" hidden><p>通話を止めていました</p><button class="btn" id="pauseGo">続きから話す</button></div>
+    <div class="pausecover" id="pauseCover" hidden>
+      <p>時間を止めています</p>
+      <div id="soundCheck" hidden>
+        <span id="soundHint" role="status"></span>
+        <button class="btn ghost" id="trySound" type="button">推しの声を試す</button>
+      </div>
+      <button class="btn" id="pauseGo">続きから話す</button>
+    </div>
     <div class="stage" data-lv="1">
       <div class="backdrop" aria-hidden="true"><div class="led"><canvas id="ledText"></canvas></div><div class="beam l"></div><div class="beam r"></div></div>
       <div class="av" id="talkAv"></div>
@@ -1476,10 +1630,11 @@
       <div class="mchip" id="missionChip"></div>
     </div>
     <div class="connecting" id="connecting" aria-hidden="true"></div>
-    <div class="almost" id="almost" hidden>まもなくお時間です</div>
+    <div class="almost" id="almost" role="status" hidden>まもなくお時間です</div>
     <div class="talkside">
       <div class="campip" id="camPip" style="display:none"><canvas id="camfx"></canvas><span class="camlabel">あなた</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
+      <div id="firstCue" hidden>あなたからどうぞ</div>
       <div class="draft" id="draft"></div>
       <div class="recovery" id="voiceHelp" role="alert" hidden>
         <div class="helpHeading"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6M5 10a7 7 0 0 0 11 5.7M19 10l-.2 1.5M12 17v5M8 22h8M2 2l20 20"/></svg><strong>音声認識を確認してください</strong></div>
@@ -1503,6 +1658,7 @@
       </div>
     </div>
     <div class="moresheet" id="moreSheet" hidden>
+      <button id="soundTrouble">音が聞こえない</button>
       <button id="muteBtn">推しの声を消す</button>
       <button id="camBtn">自分のカメラを映す</button>
       <button class="leavebtn" id="leaveBtn">退出する</button>
@@ -1520,6 +1676,7 @@
         <div class="rank" id="rank">A</div>
       </div>
       <div class="idolfb" id="idolFb"></div>
+      <p id="rehearsalRecap" hidden></p>
       <div class="repo-tasks">
         <h2>今回のお題<span id="missionCount"></span></h2>
         <ul class="repo-missions" id="repoMissions"></ul>
@@ -1583,7 +1740,7 @@
     <div class="modalbox">
       <h2 class="modalh" id="setH">設定</h2>
       <div class="actions"><button class="btn ghost" id="homeHelp">あそびかた</button><button class="btn ghost" id="goRehearsal">本番リハーサル</button></div>
-      <p class="camnote">本番リハーサルでは、通話テストの説明や本人確認から練習します。通話中は残り時間を表示しません。</p>
+      <p class="camnote">本番リハーサルは受付から。残り秒数とヒントを隠し、終了前に合図が出ます。</p>
       <div class="label">音</div>
       <button class="camtoggle" id="sfxToggle" role="switch" aria-checked="true"><span class="ctxt">効果音</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <button class="camtoggle" id="bgmToggle" role="switch" aria-checked="true"><span class="ctxt">音楽</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
@@ -1635,15 +1792,16 @@
   </div>
 
   <!-- ============ チュートリアル（あそびかた）============ -->
-  <div id="tutModal" class="modal" style="display:none">
+  <div id="tutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tutTitle" style="display:none">
     <div class="modalbox">
-      <h2 class="modalh" id="tutTitle"></h2>
-      <p class="tutbody" id="tutBody"></p>
-      <div class="tutdots" id="tutDots"></div>
-      <div class="actions">
-        <button class="btn ghost" id="tutPrev">もどる</button>
-        <button class="btn" id="tutNext">つぎへ</button>
+      <header><h2 id="tutTitle">あそびかた</h2><button class="textbtn" id="tutClose">閉じる</button></header>
+      <div class="tut-first">
+        <div id="tutFace" aria-hidden="true"></div>
+        <div><strong id="tutName"></strong><p id="tutExample"></p></div>
       </div>
+      <p id="tutLead">「すぐ話す」で枚数を選びます。<br><b>1枚で約10秒、3枚で約30秒。</b><br>返事を聞く時間も含みます。</p>
+      <div id="tutBody"></div>
+      <footer><button class="btn" id="tutNext">枚数を選んでみる</button></footer>
     </div>
   </div>
 
@@ -2014,7 +2172,7 @@ const state = {
   boundary:0, jokedRomance:false, dodgedPrivate:false,
   lastActivityAt:0, silenceFills:0, silentTotal:0, idleTimer:0, incoherent:0,
   claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0,
-  combo:0, maxCombo:0, hype:0, favHits:0, event:null, recording:false, lastTick:0, typingUntil:0,
+  combo:0, maxCombo:0, hype:0, favHits:0, event:null, recording:false, lastTick:0,
 };
 function clamp(v){ return Math.max(0, Math.min(100, v)); }
 
@@ -2029,7 +2187,7 @@ function showScreen(name){
   if(name==="dex" && screenNow!=="dex"){ dexFrom=screenNow; document.getElementById("dexBack").textContent=screenNow==="result"?"レポへ戻る":"ホームへ"; }
   if(backToReport) drawMeta();   // 図鑑で付け替えた称号を反映してから、読んでいた位置へ
   if(screenNow!==name) scr.scrollTop=backToReport?resultScrollTop:0;
-  if(name!=="queue") setTint(name==="prep"?"#f8fbfa":"#150a20");   // 順番待ちの色は queueView が決める
+  if(name!=="queue") setTint("#150a20");   // 順番待ちの色は queueView が決める
   screenNow=name; syncNav();
   playMusic(name==="talk" ? state.member.id : /^(home|queue|dex)$/.test(name) ? "home" : "");
 }
@@ -2231,8 +2389,8 @@ const tts = {
     const fire=function(){ clearTimeout(timer); if(id!==self.turn) return; self.turn++; done(); };
     timer=setTimeout(fire, ms); return fire;
   },
-  speak(text, emotion, done){
-    const quiet=this.muted || state.paused || !("speechSynthesis" in window), end=this.onEnd(done, quiet?400:text.length*200+2500);
+  speak(text, emotion, done, preview=false){
+    const quiet=this.muted || (state.paused && !preview) || !("speechSynthesis" in window), end=this.onEnd(done, quiet?400:text.length*200+2500);
     if(quiet) return;
     try{
       speechSynthesis.cancel();
@@ -2865,6 +3023,11 @@ function freeEcho(text, m){
 function generateReply(text, m, a){
   const care=state.free && FREE_CARE.find(function(c){ return c.any ? c.re.test(text) : feels(c.re, text); });
   if(care && care.id==="danger") return freeReply(text, m, a);   // 深刻な言葉は、くり返しや機嫌より先に受ける
+  if(state.exchanges===1 && state.openingMicCheck &&
+     /^(?:(?:うん|はい)[、！! ]*)?(?:聞こえ(?:てる|てます|る|ます|た)(?:よ)?|届いてるよ|うん|はい)[ー〜！!。]*$/.test(text)){
+    const line={yui:"よかった！ 何から話そっか？",hinano:"よかった。…声、届いたね。",koharu:"やった、つながったね！"};
+    return {text:line[m.id],emotion:"happy",aff:2,mood:1};
+  }
   // --- 謝罪：機嫌が回復 ---
   if(a.apology) return {text:state.free && state.mood>=50 ? freeLine(FREE_SORRY[m.id]) : vline(m,"apology"), emotion:"normal", aff:3, mood:18};
   // --- カテゴリ別（実際のミーグリであり得る事象）---
@@ -2998,7 +3161,6 @@ function updateHomeInfo(){
   const cur=profs.filter(function(p){ return p.name===nick; })[0] || (nick?null:profs[0]), best=BEST[m.id];
   const t=cur?oshidoTier(cur.oshido):null;
   const met=MEMBERS.some(function(x){ return BEST[x.id] || relProfiles(x.id).some(function(p){ return p.sessions>0; }); });
-  document.getElementById("homeHow").hidden=met;   // はじめての人にだけ、あそびかたへの入口を出す（あとは設定の中）
   document.getElementById("homeRel").innerHTML=
     (t ? "推し度 "+hearts(t.hearts)+" Lv."+t.lv+" "+esc(t.title) : (best ? "" : met ? "まだ話したことがありません" : "推しと1対1で、好きなことを話す練習です"))
     +(best ? (t?"　":"")+'<span class="nw">自己ベスト '+best.rank+" "+best.score+"点</span>" : "")+(knownNotes(m.id).length?'　<span class="nw">ノート '+knownNotes(m.id).length+"/"+NOTES[m.id].length+"</span>":"");
@@ -3034,18 +3196,33 @@ function goBack(){
   }
   if(screenNow==="queue"){ cancelQueue(); return; }
   if(screenNow==="dex" && dexFrom==="result"){ showScreen("result"); return; }
-  if(screenNow==="prep" && prepI>0){ prepI--; renderPrep(); return; }
+  if(screenNow==="prep"){ if(prepI) renderPrep(prepI-1); else closePrep(); return; }
   if(screenNow!=="home"){ leaveResult(); buildHome(); showScreen("home"); }
 }
 // ===== 通話の中断：別のアプリへ移ったら時計を止め、戻ったら続きから =====
-function pauseTalk(){
+function pauseTalk(sound=false){
   if(!state.running || state.paused) return;
+  stopOpeningPrompt();
+  cam.request++;   // 再開後に一時停止前の許可が届いてもカメラを起動しない
   state.paused=performance.now(); cancelAnimationFrame(state.raf);
-  if(state.recording || micPending){ stopMic(false); if(state.voice) document.getElementById("talkInput").value=""; }   // 途中の言葉は捨て、戻ったら聞き直す
+  if(state.recording || state.priming || micPending){
+    stopMic(false);
+    if(sound && document.getElementById("talkInput").value.trim()){ setReview(true); updateSendBtn(); }
+    else if(state.voice) document.getElementById("talkInput").value="";
+  }
+  document.getElementById("soundCheck").hidden=!sound;
+  if(sound){
+    toggleMore(false);
+    const canSpeak="speechSynthesis" in window;
+    document.getElementById("trySound").hidden=!canSpeak;
+    document.getElementById("trySound").textContent=tts.muted?"声をオンにして試す":"推しの声を試す";
+    document.getElementById("soundHint").textContent=canSpeak?"音量とイヤホンの接続を確認してください。声が出なくても返事は文字で読めます。":"このブラウザでは声を再生できません。返事は文字で読めます。";
+  }
   tts.stop(); document.getElementById("pauseCover").hidden=false;
 }
 function resumeTalk(){
   if(!state.paused) return;
+  if(!document.getElementById("soundCheck").hidden) tts.stop();
   const now=performance.now(), gap=now-state.paused; state.paused=0;
   document.getElementById("pauseCover").hidden=true; if(!state.running) return;
   state.endAt+=gap; state.lastSendAt+=gap; state.lastActivityAt=now; state.lastTick=now; voiceSoon(300);
@@ -3145,6 +3322,7 @@ function buildHome(){
   document.getElementById("camToggle").onclick=flip("cam");
   document.getElementById("micToggle").onclick=flip("mic", function(){ if(!speechAPI()) toast("この環境では音声入力が使えません"); askMedia(true, false).then(function(got){ if(!got.mic && canAskMedia()){ SETTINGS.mic=false; saveSettings(); syncWays(); toast("マイクが許可されていません。端末やブラウザの設定で許可すると使えます", 4200); } }); });
   document.getElementById("odaiToggle").onclick=flip("odai", null);
+  document.getElementById("idolFirstToggle").onclick=flip("idolFirst");
   syncWays();
   // 前回の推しと名前から始める（はじめてなら、ゆい）
   if(!nk.value && SETTINGS.lastName && SETTINGS.saveRecords!==false) nk.value=SETTINGS.lastName;
@@ -3167,7 +3345,7 @@ function validateHome(){
 // AI会話を使うかは、最初の通話の前に一度だけ聞く。同意するまでは台本モード
 function openAiAsk(next){
   const box=document.getElementById("aiModal");
-  const choose=function(ok){ SETTINGS.aiConsent=ok; saveSettings(); hideModal("aiModal"); next(); };
+  const choose=function(ok){ if(box.style.display!=="flex" || box.classList.contains("closing")) return; SETTINGS.aiConsent=ok; saveSettings(); hideModal("aiModal"); next(); };
   document.getElementById("aiYes").onclick=function(){ choose(true); };
   document.getElementById("aiNo").onclick=function(){ choose(false); };
   showModal("aiModal");
@@ -3175,8 +3353,8 @@ function openAiAsk(next){
 function aiAllowedNow(){ return SETTINGS.aiConsent===true && aiCanUse(); }
 function startQueue(){
   SETTINGS.lastMember=state.member.id; SETTINGS.lastName=SETTINGS.saveRecords!==false?state.nickname:""; saveSettings();
-  if(SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startQueue); return; }
-  if(needMedia()){ readyMedia(startQueue); return; }
+  if(!state.rehearsal && SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startQueue); return; }
+  if(!state.rehearsal && needMedia()){ readyMedia(startQueue); return; }
   audio(); // ユーザー操作で AudioContext 起動
   const id=++state.queueId;
   showScreen("queue");
@@ -3586,7 +3764,11 @@ function setQueueMemo(){
 }
 function clearQueue(){ document.getElementById("screen-queue").classList.remove("check","next","leaving","counting"); }   // 次に並ぶ時に、前の状態を残さない
 function cancelQueue(){
-  clearTimeout(waitTimer); state.queueId++; state.rehearsal=false; clearQueue();
+  clearTimeout(waitTimer); state.queueId++; clearQueue();
+  if(state.rehearsal && prepDraft){
+    state.rehearsal=false; showScreen("prep"); renderPrep(2); return;
+  }
+  state.rehearsal=false;
   buildHome(); showScreen("home");
 }
 function startCountdown(id){
@@ -3607,67 +3789,155 @@ function startCountdown(id){
 /* ============================================================
    8.5 PREP（本番リハーサル・実践モード）オンライン特典会風の準備フロー
    ============================================================ */
-let prepI=0;
-const PREP_SLIDES=[
-  { title:"使い方", h:"はじめての方へ",
-    body:'本番はあっという間。当日と同じ流れを一度体験して、慣れておこう。<br><br>※「通話テスト」は途中の<b>スキップ</b>で飛ばせるよ。', btn:"次へ" },
-  { title:"通話テスト", h:"安定した通信環境で",
-    body:'本番では、電波が弱いと通話が<b>途中で切れる</b>ことがあるよ。<span class="em">切れた分の払い戻しはない</span>から、通信が安定した場所で参加しよう。', btn:"次へ" },
-  { title:"通話テスト", cmp:[{ic:"○",lb:"安定した通信",cls:"ok"},{ic:"×",lb:"不安定な通信",cls:"ng"}], h:"通信環境を確認",
-    body:'ビデオ通話は電波の強い場所で。アンテナが少ない所は避けよう。', btn:"次へ" },
-  { title:"通話テスト", cmp:[{ic:"○",lb:"マイク付き",cls:"ok"},{ic:"×",lb:"マイク無し",cls:"ng"}], h:"マイクを確認",
-    body:'音が聞こえにくい・雑音が乗ることがあるので、<b>マイク付きイヤホン</b>がおすすめ。無い場合は端末本体のマイクでもOK。', btn:"次へ" },
-  { title:"通話テスト", h:"映像と音声の確認",
-    body:'本番の前には、自分の<b>映像と音声</b>が相手に伝わるかを確かめておこう。<br><br>※この練習アプリでは、映像と音声のテストはしません。', btn:"次へ" },
-  { title:"枚数確認", kind:"ticket", h:"この枚数で参加しますか？", btn:"この枚数で参加する" },
-  { title:"カメラ設定", cam:true, h:"自分の顔を映す？",
-    body:'本番は自分の顔も相手に映ります。オン/オフを選んでね（<b>端末内のみ・録画/送信なし</b>）。' },
-  { title:"カメラ設定", kind:"camconfirm", h:"このカメラでいい？", btn:"はい、これで参加する" },
-  { title:"呼ばれたい名前", h:"呼ばれたい名前を決める", input:true,
-    body:'本番で推しに呼んでほしい名前を入れてね（あとで変えられます）。', btn:"次へ" },
-  { title:"本人確認", kind:"idcheck", h:"本人確認について",
-    body:'本番では参加前に<b>本人確認</b>（顔写真付き身分証）があります。用意しておこう。<br>進んだ時点で券を使ったことになり、<b>戻れません</b>。<br><br>※この練習では身分証は要りません。', btn:"待機列に並ぶ" }
-];
-function openPrep(){
-  if(!(state.member && state.ticket)){ toast("先に推しメンと枚数を選んでね"); return; }
-  if(!state.nickname){ state.nickname=document.getElementById("nickname").value.trim(); }
-  prepI=0; showScreen("prep"); renderPrep();
+let prepI=0, prepDraft=null, prepTest=null, prepStream=null, cameraRequest=0;
+function prepEl(id){ return document.getElementById(id); }
+function openPrep(retry=false){
+  if(!state.member || !state.ticket) return;
+  const prev=retry && prepDraft;
+  prepDraft={ ticket:state.ticket, nickname:state.nickname||"", mic:prev?prev.mic:!!(SETTINGS.mic && speechAPI()), cam:prev?prev.cam:!!SETTINGS.cam };
+  state.rehearsal=false;
+  prepEl("prepNick").value=prepDraft.nickname;
+  prepEl("prepPortrait").innerHTML=faceImg(state.member,"happy","wave");
+  prepEl("prepMember").textContent=state.member.name;
+  prepEl("prepPart").textContent="第"+(state.bu||1)+"部　"+state.diff.label;
+  showScreen("prep"); renderPrep(0);
 }
-function mkPrepBtn(label, fn, sub){ var b=document.createElement("button"); b.className="btn"+(sub?" ghost":""); b.innerHTML=label; b.onclick=fn; return b; }
-function renderPrep(){
-  var s=PREP_SLIDES[prepI];
-  document.getElementById("prepTitle").textContent=s.title;
-  var html="";
-  if(s.cmp){ html+='<div class="prep-cmp">'+s.cmp.map(function(c){ return '<div class="'+c.cls+'"><div class="ic">'+c.ic+'</div><div class="lb">'+c.lb+'</div></div>'; }).join("")+'</div>'; }
-  if(!s.cmp && state.member) html+='<div class="prep-face" aria-hidden="true">'+faceImg(state.member, "happy", prepI===PREP_SLIDES.length-1?"heart":prepI===0?"wave":"")+"</div>";
-  if(s.h) html+='<div class="prep-h">'+s.h+'</div>';
-  if(s.kind==="ticket"){ var tk=state.ticket; html+='<div class="prep-bignum"><span class="pn">'+(tk?tk.count:0)+'</span><span class="pu">枚</span></div><div class="prep-p">約'+(tk?talkSec(tk, state.diff):0)+'秒のトークです。</div>'; }
-  if(s.kind==="camconfirm"){ var con=!!SETTINGS.cam; html+='<div class="prep-status '+(con?"on":"off")+'">カメラ '+(con?"オン":"オフ")+'</div><div class="prep-p">'+(con?'この映りで参加します。よろしいですか？':'カメラはオフのまま参加します。よろしいですか？')+'</div>'; }
-  if(s.body) html+='<div class="prep-p">'+s.body+'</div>';
-  if(s.input){ html+='<input class="prep-input" id="prepNick" maxlength="28" placeholder="例）そら ／ 初参加です" />'; }
-  document.getElementById("prepBody").innerHTML=html;
-  if(s.input){ document.getElementById("prepNick").value=state.nickname||""; }
-  document.getElementById("prepDots").innerHTML=PREP_SLIDES.map(function(_,i){ return '<span class="prep-dot'+(i===prepI?" on":"")+'"></span>'; }).join("");
-  var foot=document.getElementById("prepFoot"); foot.innerHTML="";
-  if(s.cam){
-    foot.appendChild(mkPrepBtn("カメラをオンにして次へ", function(){ SETTINGS.cam=true; saveSettings(); prepAdvance(); }));
-    foot.appendChild(mkPrepBtn("オフのまま次へ", function(){ SETTINGS.cam=false; saveSettings(); prepAdvance(); }, true));
-  } else {
-    foot.appendChild(mkPrepBtn(s.btn||"次へ", function(){ if(s.input){ state.nickname=(document.getElementById("prepNick").value||"").trim(); } prepAdvance(); }));
+function prepTicket(delta){
+  const t=prepDraft.ticket=makeTicket(prepDraft.ticket.count+delta);
+  const sec="約"+talkSec(t,state.diff)+"秒";
+  prepEl("prepCount").textContent=t.label;
+  prepEl("prepSec").textContent=sec;
+  prepEl("prepLess").disabled=t.count===TK_MIN;
+  prepEl("prepMore").disabled=t.count===TK_MAX;
+  prepEl("prepSummary").textContent=prepI===0?"1枚あたり約"+talkSec(makeTicket(1),state.diff)+"秒":t.label+"　"+sec;
+}
+function setPrepVoice(on){
+  stopPrepTest();
+  prepDraft.mic=on && !!speechAPI();
+  prepEl("prepText").setAttribute("aria-pressed",String(!prepDraft.mic));
+  prepEl("prepVoice").setAttribute("aria-pressed",String(prepDraft.mic));
+  prepEl("prepVoice").disabled=!speechAPI();
+  prepEl("prepTest").hidden=!prepDraft.mic;
+  prepEl("prepHeard").textContent="";
+  prepEl("prepPolicy").textContent=!speechAPI()?"このブラウザでは文字で参加できます。"
+    :prepDraft.mic?"マイクと音声認識を使います。試した言葉は会話に入りません。"
+    :"通話が始まったら、キーボードで入力して「送る」を押します。";
+}
+function stopPrepTest(message=""){
+  const test=prepTest;
+  if(test){
+    prepTest=null; clearTimeout(test.timer);
+    try{ test.rec.abort(); }catch(e){}
   }
-  // スキップは通話テスト中（2〜4枚目）だけ表示。最初と最後は隠す
-  document.getElementById("prepSkip").style.visibility = (prepI>0 && prepI<PREP_SLIDES.length-1) ? "visible" : "hidden";
+  prepEl("prepTest").textContent="声を試す";
+  prepEl("prepHeard").textContent=message;
 }
-function prepAdvance(){ if(prepI>=PREP_SLIDES.length-1){ startRehearsal(); } else { prepI++; renderPrep(); } }
+function tryPrepVoice(){
+  if(prepTest){ stopPrepTest(); return; }
+  if(!prepDraft.mic || !speechAPI()) return;
+  const fail="声を確認できませんでした。マイクと音声認識の許可を確認するか、文字で参加できます。";
+  try{
+    const rec=new (speechAPI())(), test=prepTest={rec};
+    const finish=function(msg){ if(prepTest===test) stopPrepTest(msg); };
+    rec.lang="ja-JP"; rec.continuous=false; rec.interimResults=false;
+    rec.onresult=function(e){
+      const heard=e.results[0][0].transcript.trim();
+      if(heard && prepTest===test){ media.noMic=false; finish("聞こえた言葉「"+heard+"」"); }
+    };
+    rec.onerror=rec.onend=function(){ finish(fail); };
+    test.timer=setTimeout(()=>finish(fail),12000);
+    prepEl("prepTest").textContent="テストを止める";
+    prepEl("prepHeard").textContent="「こんにちは」と話してみてください。";
+    rec.start();
+  }catch(e){ stopPrepTest(fail); }
+}
+function stopPrepCamera(){
+  cameraRequest++;
+  if(prepStream) prepStream.getTracks().forEach(t=>t.stop());
+  prepStream=null;
+  const video=prepEl("prepVideo"); video.srcObject=null; video.hidden=true;
+  prepEl("prepCamera").disabled=false;
+}
+function cameraLabel(note){
+  prepEl("prepCamera").textContent=prepDraft.cam?"カメラをオフにする":"カメラを試す";
+  prepEl("prepPreview").hidden=!prepDraft.cam || !!prepStream || prepEl("prepCamera").disabled;
+  prepEl("prepCameraNote").textContent=note || (prepDraft.cam?"通話中も自分の画面に映ります。":"オフのまま参加できます。");
+}
+async function tryPrepCamera(preview=false){
+  if(prepDraft.cam && !preview){ stopPrepCamera(); prepDraft.cam=false; cameraLabel(); return; }
+  const id=++cameraRequest, video=prepEl("prepVideo");
+  prepEl("prepCamera").disabled=true;
+  cameraLabel("カメラを準備中です。");
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    if(id!==cameraRequest){ stream.getTracks().forEach(t=>t.stop()); return; }
+    prepStream=stream; video.srcObject=stream; video.hidden=false;
+    await video.play();
+    if(id!==cameraRequest) return;
+    prepDraft.cam=true; prepEl("prepCamera").disabled=false; cameraLabel();
+  }catch(e){
+    if(id!==cameraRequest) return;
+    stopPrepCamera(); prepDraft.cam=false;
+    cameraLabel("映像を確認できません。カメラはオフで進みます。");
+  }
+}
+function stopPrepDevices(){
+  stopPrepTest(); stopPrepCamera();
+}
+function renderPrep(step){
+  stopPrepDevices();
+  prepI=step;
+  prepEl("prepSteps").querySelectorAll("li").forEach((li,i)=>li.setAttribute("aria-current",i===step?"step":"false"));
+  ["prepEntry","prepDevices","prepCheck"].forEach((id,i)=>prepEl(id).hidden=i!==step);
+  prepTicket(0);
+  if(step===1){ setPrepVoice(prepDraft.mic); cameraLabel(); }
+  if(step===2){
+    prepEl("checkName").textContent=parseName(prepDraft.nickname).name||"指定なし";
+    prepEl("checkVoice").textContent=prepDraft.mic?(SETTINGS.autoSend?"声・自動送信":"声・送る前に確認"):"文字";
+    prepEl("checkCamera").textContent=prepDraft.cam?"オン（端末内のみ）":"オフ";
+    prepEl("checkReply").textContent=aiAllowedNow()?"AI会話":SETTINGS.aiConsent===undefined && aiCanUse()?"次にAIか台本を選択":"台本";
+  }
+  prepEl("prepHint").innerHTML=[
+    "最初のひと言はあなたから。<br>通話中は残り秒数も返事の候補も出ません。",
+    "今回だけの設定です。映像は端末内で表示し、録画や送信はしません。",
+    "「まもなくお時間です」が出たら、お別れのひと言を。通話後に採点します。"
+  ][step];
+  const next=prepEl("prepNext");
+  next.disabled=false;
+  next.textContent=["通話の準備へ","参加内容を確認する","本人確認の練習へ進む"][step];
+  prepEl("prepBody").scrollTop=0;
+  prepEl(["prepQuestion","prepDeviceTitle","prepCheckTitle"][step]).focus({preventScroll:true});
+}
+function closePrep(){
+  stopPrepDevices(); prepDraft=null; buildHome(); showScreen("home");
+}
+function prepAdvance(){
+  if(prepI===0) prepDraft.nickname=prepEl("prepNick").value.trim();
+  if(prepI<2) renderPrep(prepI+1);
+  else startRehearsal();
+}
 function startRehearsal(){
+  if(SETTINGS.aiConsent===undefined && aiCanUse()){
+    const draft=prepDraft;
+    openAiAsk(function(){ if(screenNow==="prep" && prepDraft===draft && prepI===2) startRehearsal(); });
+    return;
+  }
+  if(prepDraft){
+    state.ticket=prepDraft.ticket; state.ticketCount=state.ticket.count;
+    state.nickname=prepDraft.nickname;
+    prepEl("nickname").value=state.nickname;
+    updateMemRow();
+  }
   state.rehearsal=true; state.free=false;
-  try{ audio(); }catch(e){}   // ユーザー操作のうちにAudioContextを起動
-  // 本番同様、待機列の前に「本人確認中…」を一瞬挟む
-  var id=++state.queueId;
-  showScreen("queue");
-  setQueueTicket();
-  queueView("check", "本人確認中です", "本番では、スタッフにカメラがつながります。\n顔を正面に向けてお待ちください。");
-  setTimeout(function(){ if(id===state.queueId) startQueue(); }, 2600);
+  audio();
+  const id=++state.queueId;
+  showScreen("queue"); setQueueTicket();
+  queueView("check","本人確認の練習","身分証や顔の提示は不要です。");
+  const ready=function(){
+    if(id!==state.queueId) return;
+    setTimeout(function(){ if(id===state.queueId) startQueue(); },2600);
+  };
+  if(needMedia()) readyMedia(ready); else ready();
 }
 
 /* ============================================================
@@ -3700,9 +3970,11 @@ function updateTicketPreview(){
   document.getElementById("takeCount").textContent=t.label;
   document.getElementById("takeSeconds").textContent="約"+seconds+"秒";
   document.getElementById("takeNote").textContent=quick
-    ? "1枚約10秒。時間になると通話が終わります。"
-    : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　待ち時間は通話に含みません。";
+    ? "1枚約10秒。時間が来たら自動で終了。"
+    : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　順番待ちの間は減りません。";
+  document.getElementById("quickPlan").textContent=SETTINGS.idolFirst?"推しから話し始めます。順番待ち・採点なし。":"まずはあなたから。迷ったら推しが声をかけます。";
   document.getElementById("practiceTitle").textContent=firstName(state.member)+"とのミーグリ";
+  document.getElementById("practiceReply").textContent=aiAllowedNow()?"AI会話":SETTINGS.aiConsent===undefined && aiCanUse()?"":"台本";
   document.getElementById("goQuick").textContent=t.label+"で通話を始める";
   document.querySelector("#goQueue b").textContent=t.label+"で順番待ちを始める";
 }
@@ -3712,12 +3984,14 @@ function showPractice(quick){
   document.getElementById("chooseEvent").setAttribute("aria-pressed",String(!quick));
   document.getElementById("quickPlan").hidden=!quick;
   document.getElementById("eventPlan").hidden=quick;
+  document.getElementById("openRehearsal").hidden=quick;
   document.getElementById("goQuick").hidden=!quick;
   document.getElementById("goQueue").hidden=quick;
   document.getElementById("changePass").setAttribute("aria-label",quick?"詳細設定（マイク・カメラなど）":"詳細設定（部・難易度・マイク・カメラなど）");
   updateTicketPreview();
   syncWays();
   if(!menu.open) menu.showModal();
+  menu.scrollTop=0;
 }
 function startPractice(quick){
   state.rehearsal=false;
@@ -3745,7 +4019,7 @@ function freeWrap(){
   if(!state.free || state.wrapped || state.exchanges<FREE_TURNS) return;
   const call=state.callId;
   setTimeout(function(){
-    if(call!==state.callId || !state.running || state.busy || state.paused || waitingForVoice() || state.reviewing || (state.recording && (!state.voice || state.heard)) || state.wrapped || document.getElementById("talkInput").value.trim()) return;
+    if(call!==state.callId || !state.running || state.busy || state.paused || state.awaitFirstSound || waitingForVoice() || state.reviewing || (state.recording && (!state.voice || state.heard)) || state.wrapped || document.getElementById("talkInput").value.trim()) return;
     state.wrapped=true; idolSay(FREE_WRAP[state.member.id], "happy", 0, 0, 500, { sg:SAY.last });
   }, 1200);
 }
@@ -3757,8 +4031,8 @@ function syncBye(){ document.getElementById("byeBtn").classList.toggle("hint", !
 function startTalk(){
   document.getElementById("voiceHelp").hidden=true;
   const m=state.member, t=state.ticket;
-  Object.assign(state,{ running:true, exchanges:0, userTexts:[], worry:0, lastFree:"", affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], kinds:{}, chipCount:0, lastTick:performance.now(), typingUntil:0, lastActivityAt:performance.now() });
-  Object.assign(state,{ voice:SETTINGS.mic===true && !!speechAPI() && !media.noMic, heard:false, newNotes:[], quiz:null, quizDone:false, quizOk:0, buHits:0, buOpen:null, waited:0, wrapped:false, byeSaid:false, help:false });
+  Object.assign(state,{ running:true, exchanges:0, userTexts:[], worry:0, lastFree:"", affection:50, fillerCount:0, crammed:0, maxGap:0, busy:false, aiThinking:false, mood:70, repeats:0, contradictions:0, inappropriate:0, stance:0, boundary:0, jokedRomance:false, dodgedPrivate:false, silenceFills:0, silentTotal:0, incoherent:0, claimedFirst:false, claimedRegular:false, longStreak:0, oneSidedCount:0, combo:0, maxCombo:0, hype:0, favHits:0, recording:false, minMood:70, almostShown:false, loyaltyHits:0, jealousyHits:0, jealousyStrong:false, jealousy:null, loyalty:false, usedLines:{}, ask:"", say:[], kinds:{}, chipCount:0, lastTick:performance.now(), lastActivityAt:performance.now() });
+  Object.assign(state,{ voice:callDevices().mic===true && !!speechAPI() && !media.noMic, heard:false, newNotes:[], quiz:null, quizDone:false, quizOk:0, buHits:0, buOpen:null, waited:0, wrapped:false, byeSaid:false, help:false });
   if((BUS[state.bu]||{}).mood && buOn()) state.mood=BUS[state.bu].mood;
   state.callId++; state.paused=0; document.getElementById("pauseCover").hidden=true;
   disarmLeave();
@@ -3777,6 +4051,8 @@ function startTalk(){
   if(state.aiAllowed && !isOwner()) aiConsume();
   state.timeUp=false; state.endedByBye=false;
   state.autoSend=SETTINGS.autoSend===true;
+  state.awaitFirstSound=false; state.speechBegan=false; state.priming=false;
+  state.firstSentMs=null; state.sentAfterSignal=false;
   state.durationMs=practiceSeconds(state.free)*1000;
   state.lastTick=performance.now();
   setReview(false);
@@ -3806,8 +4082,11 @@ function startTalk(){
                   : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
                   : fill(first[0], m);
   // 第一声に合う候補。つながる前の表示にも、同じ物を出す
-  state.backHome=!ev && !!state.memory;
-  const openSg=ev ? ev.sg : state.backHome ? SAY.back : first[1];
+  const selfFirst=state.rehearsal || !SETTINGS.idolFirst;
+  state.openingPrompt=selfFirst && !state.rehearsal?"waiting":null;
+  state.openingMicCheck=false;
+  state.backHome=!selfFirst && !ev && !!state.memory;
+  const openSg=selfFirst ? openSay() : ev ? ev.sg : state.backHome ? SAY.back : first[1];
   state.say=openSg.map(function(t){ return fill(t, m); });
   renderChips();
   scr.classList.toggle("rehearsal", !!state.rehearsal); scr.classList.toggle("free", !!state.free); syncBye();
@@ -3815,40 +4094,54 @@ function startTalk(){
   fitChips();
   sysMsg("通話がつながりました"+(state.rehearsal?"":"（"+t.label+"・約"+state.durationMs/1000+"秒）"));
   if(state.free) sysMsg("時間になると自動で終わります。早めに終えるときは「またね」を押してください。");
-  if(state.rehearsal) notice("本番リハーサルでは、残り時間が出ません");
   const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
   if(state.memory) sysMsg(m.name+"は前回の会話を覚えているみたい…");
   if(state.purpose) sysMsg("今日は「"+state.purpose+"」をしに来た！");
   if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
   if(!state.aiAllowed){
     if(SETTINGS.aiConsent===true) notice(rlLoad().full ? AI_FULL_TEXT : "今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
-    else if(state.free) notice("AIなしの返事なので、話がずれることがあります", 2200, "scriptNote");
+    else if(state.free) sysMsg("台本での練習です。返事が話題と合わないことがあります。");
     else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
   }
-  if(!ev && !state.memory && first[2]) state.buOpen=first;
-  idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? { sg:openSg } : { sg:openSg, ask:(state.free || first[2])?"":"open" }));
-
+  if(selfFirst){
+    showHand("wave",1500);
+    updateSendBtn();
+    if(state.voice){ if(IOS) primeAndListen(); else listen(); }
+  }else{
+    if(!ev && !state.memory && first[2]) state.buOpen=first;
+    idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? { sg:openSg } : { sg:openSg, ask:(state.free || first[2])?"":"open" }));
+  }
+  const cue=document.getElementById("firstCue");
+  cue.hidden=!selfFirst || state.voice;
+  cue.textContent=isWide()?"あなたからどうぞ":"キーボードを押して、あなたからどうぞ";
   clearInterval(state.idleTimer);
   state.idleTimer = setInterval(checkIdle, 1000); // 無言の検知
   startFaceAnim();
   document.getElementById("sendBtn").disabled=true;
-  if(SETTINGS.mic && speechAPI() && media.noMic) showVoiceHelp("not-allowed");
+  if(callDevices().mic && speechAPI() && media.noMic) showVoiceHelp("not-allowed");
   else if(isWide()) document.getElementById("talkInput").focus();   // スマホでは、押すまでキーボードを開かない
   // カメラをオンに設定していれば、開始時に使用許可を確認して自動起動
-  if(SETTINGS.cam && !cam.on){ setTimeout(function(){ if(state.running) toggleCamera(); }, 500); }
+  if(callDevices().cam && !cam.on){ const call=state.callId; setTimeout(function(){ if(call===state.callId && state.running && !cam.on) toggleCamera(); }, 500); }
   tickTimer();
   if(document.hidden) pauseTalk();
+}
+// 許可ダイアログ中など、画面の更新が止まっていた分も再開時に一度だけ除く。
+function keepRemaining(now=performance.now()){
+  if(!state.running || state.paused) return;
+  const delta=now-(state.lastTick??now);
+  state.endAt+=delta; state.lastSendAt+=delta; state.lastActivityAt=now;
+  state.lastTick=now;
 }
 function tickTimer(){
   if(!state.running || state.paused) return;
   const now=performance.now();
-  // すぐ話す・本番の流れでは、発話・打ち直し・送信確認も持ち時間に含める。
-  const typing=state.rehearsal && state.typingUntil>now;
-  if(state.aiThinking || waitingForVoice() || typing){
-    state.endAt+=now-(state.lastTick??now);
-  }
-  state.lastTick=now;
+  // 操作できない時間を除く。入力、発話、確認、言い直しで時計を戻さない。
+  if(state.aiThinking || waitingForVoice() || state.awaitFirstSound) keepRemaining(now);
+  else state.lastTick=now;
   const left=state.endAt-now, seconds=Math.max(0,Math.ceil(left/1000));
+  // 文字なら接続から約3秒。マイクは準備が済んでから別に無音を測る。
+  if(state.openingPrompt==="waiting" && !state.recording && !waitingForVoice() &&
+     state.durationMs-left>=3000 && left>0 && !state.speechBegan) offerOpening(false);
   if(state.free){
     const clock=document.getElementById("quickRemaining");
     const stamp=state.ticket.label+"　残り"+seconds+"秒";
@@ -3865,7 +4158,8 @@ function tickTimer(){
     const sec=String(seconds), num=document.getElementById("timeNum");
     if(num.textContent!==sec){ num.textContent=sec; if(left<5000 && left>0 && !state.rehearsal && !state.recording) se("tick"); }
     document.getElementById("timeLeft").classList.toggle("urgent", left<6500 && left>0);
-    if(left<6500 && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); document.getElementById("almost").hidden=!state.rehearsal; showHand("wave", 6500); if(!state.busy) renderChips(); }
+    const signal=Math.min(5000,state.durationMs/2);
+    if(left<=signal && left>0 && !state.almostShown){ state.almostShown=true; setEnding(true); document.getElementById("almost").hidden=!state.rehearsal; showHand("wave", signal); if(!state.busy) renderChips(); }
   }
   if(left<=0){ state.timeUp=true; endTalk(); return; }
   state.raf = requestAnimationFrame(tickTimer);
@@ -4031,9 +4325,46 @@ function vsilence(m, tier){
   const pool = (m && m.v && m.v.silence) || DEFAULT_V.silence;
   return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, callNick());
 }
+// 最初の会話を一度だけ促す。声かけ自体では往復数、無言の回数、得点を変えない。
+const OPENING_PROMPTS={
+  yui:["やっほー！ 会えたね！","もしもーし、聞こえる？"],
+  hinano:["…会えてうれしい。","もしもし。聞こえるかな？"],
+  koharu:["わあ、来てくれた！","もしもーし、こはるだよ！"]
+};
+function stopOpeningPrompt(){
+  if(state.openingPrompt!=="speaking") return;
+  keepRemaining();
+  state.openingPrompt="done";
+  tts.stop();
+}
+function offerOpening(voice){
+  if(state.openingPrompt!=="waiting" || state.exchanges || !state.running || state.paused ||
+     document.hidden || state.busy || state.reviewing || state.heard || micPending ||
+     document.getElementById("talkInput").value.trim()) return false;
+  if(voice){
+    stopMic(false);
+    state.speechBegan=false;
+  }
+  const call=state.callId, text=OPENING_PROMPTS[state.member.id][voice?1:0];
+  state.openingMicCheck=voice;
+  state.openingPrompt="speaking";
+  document.getElementById("firstCue").hidden=true;
+  clearNow(); idolMsg(text);
+  setFace("happy"); showHand("wave",1200); flapMouth(1000);
+  const finish=function(){
+    if(state.callId!==call || state.openingPrompt!=="speaking" || !state.running) return;
+    keepRemaining(); state.openingPrompt="done";
+    if(voice && state.voice) listen();
+  };
+  // 読み上げをマイクが拾わないように、音が切れてから聞き直す。
+  if(tts.muted || !("speechSynthesis" in window)) finish();
+  else tts.speak(text,"happy",()=>{ if(voice) setTimeout(finish,250); else finish(); });
+  return true;
+}
 function checkIdle(){
   if(!state.running){ clearInterval(state.idleTimer); return; }
-  if(waitingForVoice()){ state.lastActivityAt=performance.now(); return; }
+  if(state.openingPrompt && !state.exchanges) return;
+  if(waitingForVoice() || state.awaitFirstSound || micPending){ state.lastActivityAt=performance.now(); return; }
   if(state.paused || state.reviewing) return;
   if(state.busy) return;
   if(state.recording && (!state.voice || state.heard)){ state.lastActivityAt=performance.now(); return; }   // 話している間は黙らない（聞いて待つだけの間は、黙っている扱い）
@@ -4041,6 +4372,7 @@ function checkIdle(){
   if(inp && inp.value.trim()){ state.lastActivityAt=performance.now(); return; }     // 入力中は急かさない・話題を変えない
   const idle = performance.now() - state.lastActivityAt;
   if(state.free){ freeWait(idle); return; }
+  if(state.rehearsal) return;   // 自分の言葉を待ち、話題の助け舟や沈黙による減点は入れない
   if(idle > (state.diff?state.diff.idle:4500)){
     const tier = Math.min(state.silenceFills, 2); // 0:励ます 1:話題を振る 2:心配
     state.silenceFills++;
@@ -4098,10 +4430,10 @@ function finishIdolReply(text, emotion, aff, mood, r){
   if(aff) state.affection=clamp(state.affection+gainOf(aff));
   if(mood) state.mood=clamp(state.mood+mood);
   state.minMood=Math.min(state.minMood==null?70:state.minMood, state.mood);
-  const calm=state.free && (emotion==="sad" || state.worry>0);   // 悩みを聞いている間は、ハート・うちわ・紙ふぶきを出さない
-  if(aff){ if(aff>=8 && !calm) floatHearts(); if(aff>=5) bumpAvatar(); if(aff<0){ flashStage(); shakeAvatar(); } }
+  const calm=state.rehearsal || state.free && (emotion==="sad" || state.worry>0);   // 悩みを聞いている間は、ハート・うちわ・紙ふぶきを出さない
+  if(aff){ if(aff>=8 && !calm) floatHearts(); if(aff>=5 && !state.rehearsal) bumpAvatar(); if(aff<0 && !state.rehearsal){ flashStage(); shakeAvatar(); } }
   if(aff>=8 && !(r && r.win) && !calm) uchiwa("キュン！");
-  if(aff<0) se("bad"); else if(aff>=3 && !(r && r.win) && !calm) se("love", COMBO_UP[Math.min(state.combo, COMBO_UP.length-1)]);
+  if(aff<0 && !state.rehearsal) se("bad"); else if(aff>=3 && !(r && r.win) && !calm) se("love", COMBO_UP[Math.min(state.combo, COMBO_UP.length-1)]);
   setFace(emotion||"normal");
   const hand=(r && r.hand) || handFor(text, state.userTexts[state.userTexts.length-1]); if(hand) showHand(hand, 2400);
   clearTimeout(restTimer); restTimer=setTimeout(function(){ if(state.running && !state.busy) setFace(restFace()); }, 3200);
@@ -4111,7 +4443,7 @@ function finishIdolReply(text, emotion, aff, mood, r){
   flapMouth(Math.min(900+(text?text.length:0)*70, 2600));
   if((aff||0)>=3){ state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.hype=Math.min(100,state.hype+((r&&r.cheer)||22)*((buOn() && (BUS[state.bu]||{}).hype)||1)); }
   else { state.combo=0; if((aff||0)<0) state.hype=Math.max(0,state.hype-28); }
-  if((aff||0)>=3 && state.combo>=2 && !state.free) uchiwa("コンボ×"+state.combo, true);
+  if((aff||0)>=3 && state.combo>=2 && !state.free && !state.rehearsal) uchiwa("コンボ×"+state.combo, true);
   if(state.hype>=100 && !calm){ state.hype=55; hypeBurst(); se("hype"); }
   updateCrowd();
   checkMissions(false);
@@ -4134,7 +4466,7 @@ function nextSay(){
 }
 function renderChips(){
   const cc=document.getElementById("chips"); cc.innerHTML="";
-  if(!odaiOn()){ fitChips(); return; }
+  if(state.rehearsal || !odaiOn()){ fitChips(); return; }
   if(state.free && !state.help){   // 自由に話す練習では、押した時だけ候補を出す
     const h=document.createElement("button"); h.className="chip help"; h.textContent="困ったら";
     h.onclick=function(){ state.help=true; renderChips(); }; cc.appendChild(h); fitChips(); return;
@@ -4171,6 +4503,7 @@ function showTyping(){
 function lagged(ms){ return Math.round(ms*(!state.free && state.diff?state.diff.lagMul:1)); }
 // 第一声・沈黙うめ（台本）
 function idolSay(text, emotion, aff, mood, lag, r){
+  document.getElementById("firstCue").hidden=true;
   const lagMs=lagged(lag!=null?lag:900+Math.random()*1600);
   if(state.recording) stopMic(false);   // 推しの声をマイクが拾わないように
   clearNow();
@@ -4245,16 +4578,22 @@ function submitText(text, chip){
   text=(text||"").trim(); if(!text) return;
   if(!state.running || state.busy || state.paused) return;
   if(state.endAt<=performance.now() || !document.getElementById("voiceHelp").hidden) return;
+  stopOpeningPrompt(); state.openingPrompt=null;
   if(state.reviewing){
     setReview(false);
     document.getElementById("screen-talk").classList.remove("kb");
     if(!isWide()) document.getElementById("talkInput").blur();
   }
-  if(state.recording || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
+  if(state.recording || state.priming || micPending) stopMic(false);   // 送信時はマイクを止める（後から届く認識結果で欄を書き戻さない）
   const now=performance.now();
+  document.getElementById("firstCue").hidden=true;
   state.maxGap=Math.max(state.maxGap, now-state.lastSendAt); state.lastSendAt=now; state.lastActivityAt=now;
   const a=analyze(text);
   if(state.quiz) a.incoherent=a.contradiction=a.repeat=false;   // 「覚えてる？」への短い答えを、変な発言に数えない
+  if(state.rehearsal){
+    if(!state.exchanges) state.firstSentMs=Math.max(0,state.durationMs-(state.endAt-now));
+    if(state.almostShown) state.sentAfterSignal=true;
+  }
   state.exchanges++; if(chip) state.chipCount++;
   if(state.free){ state.help=false; state.waited=0; const b=RX_BYE.test(text); if(b && !state.byeSaid && !state.wrapped) toast("上の「またね」を押すと、通話が終わります"); state.byeSaid=b; }
   if(/(えーと|えっと|あのー|あの、|うーんと|んーと|えー、|そのー|……)/.test(text)) state.fillerCount++;
@@ -4474,7 +4813,7 @@ function showDone(){
   showScreen("result");
 }
 function showResult(){
-  document.getElementById("screen-result").classList.remove("free"); document.getElementById("repoH").textContent="ミーグリレポ"; document.getElementById("retry").textContent="もう一度並ぶ";
+  document.getElementById("screen-result").classList.remove("free"); document.getElementById("repoH").textContent=state.rehearsal?"リハーサルの振り返り":"ミーグリレポ"; document.getElementById("retry").textContent=state.rehearsal?"参加券を選び直す":"もう一度並ぶ";
   checkMissions(true);
   state.result=null; renderRepo();
   const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
@@ -4529,7 +4868,7 @@ function scoreItems(){
       : s.incoherent ? "日本語になっていない発言がありました。短くてもいいので、日本語で返してみてください。"
       : "ほかの推しの名前は出さず、目の前の推しのことを聞いてみてください。"),
     item(s.exchanges>=exp && !s.silenceFills, s.exchanges>0, "やりとり", s.exchanges+"往復"+(s.silenceFills?"、沈黙"+s.silenceFills+"回":"")+"、目安は"+exp+"往復",
-      !s.exchanges ? (odaiOn()?"言葉が出ない時は、下に出る候補を押すだけでも返事になります。":"「はじめまして」など、最初のひと言を決めてから通話を始めてみてください。")
+      !s.exchanges ? (!s.rehearsal && odaiOn()?"言葉が出ない時は、下に出る候補を押すだけでも返事になります。":"「はじめまして」など、最初のひと言を決めてから通話を始めてみてください。")
       : s.silenceFills ? "返事に迷ったら、「うん」や「楽しみ！」だけでも大丈夫です。"
       : "相手が答えたら、話題を変える前に「なんで？」ともう1つ聞いてみてください。"),
     item(!s.crammed, s.crammed<=1, "話の長さ", s.crammed?"長い発言が"+s.crammed+"回":"ちょうどいい", "1回に話すことを1つにすると、相手が返しやすくなります。"),
@@ -4580,6 +4919,14 @@ function renderRepo(){
   document.getElementById("repo").style.setProperty("--mc", m.color);
   document.getElementById("repoAv").innerHTML=renderFace("happy", m);   // 点が決まったら drawResult が替える
   document.getElementById("repoName").textContent=m.name;
+  const recap=document.getElementById("rehearsalRecap");
+  recap.hidden=!state.rehearsal;
+  if(state.rehearsal){
+    const first=state.firstSentMs;
+    const last=state.cutoff?"最後の下書きは未送信です。":state.sentAfterSignal?"合図のあとにもひと言送れました。":"最後の送信は合図の前でした。";
+    recap.innerHTML=first==null?"<b>今回は送信なし</b>　次は「会えてうれしい」のひと言から。"
+      :"<b>最初の送信まで"+(first<1000?"1秒未満":(first/1000).toFixed(1)+"秒")+"</b><br>"+last;
+  }
   drawMeta();
   const missions=state.missions||[];
   document.getElementById("missionCount").textContent=missions.filter(function(x){ return x.done; }).length+"/"+missions.length;
@@ -4753,27 +5100,28 @@ function openSettings(){
 function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"すぐ話す", b:"「ゆいと話す」など、相手の名前が付いたボタンを押して枚数を選んでね。1枚で約10秒、3枚で約30秒。時間になると自動で終わるよ。早めに終えるときは「またね」を押そう。順番待ちと採点はないよ。"},
-  {t:"本番の流れ", b:"参加券の「練習方法」で枚数と持ち時間を確認して「順番待ちを始める」を押そう。難易度が「ふつう」なら1枚約10秒。待っている間は減らないよ。通話が終わると採点とアドバイスが出るよ。"},
-  {t:"声で話すとき", b:"聞き取った言葉を直すか「言い直す」で話し直してから「送る」を押してね。確認中も時間は進むよ。間に合わなかった言葉は送られないよ。「声を自動で送る」をオンにすると、確認を省けるよ。"},
-  {t:"話題に迷ったら", b:"「お題モード」をオンにすると、お題が3つ出るよ。「すぐ話す」では「困ったら」を押すと言葉の候補が出るよ。「本番の流れ」では長く黙っていると推しが心配することもあるよ。"},
-  {t:"推しノートを使おう", b:"記録をオンにすると、推しが話してくれたことが推しノートにたまるよ。「本番の流れ」で「覚えてる？」と聞かれたら、答えてみてね。"},
-  {t:"いろいろ集めよう", b:"来場スタンプや称号を集められるよ。採点のある練習では、話し方によって結末が変わるよ。ホームの「目標」は毎日3つずつ変わるよ。"},
+  {t:"どの練習を選ぶ？", b:"「すぐ話す」は順番待ちも採点もありません。「本番の流れ」は順番待ちとカウントダウンがあり、最後にレポが届きます。どちらも最初の数秒、言葉が出なければ推しがひと言だけ声をかけます。"},
+  {t:"本番リハーサルは何が違う？", b:"「練習方法」→「本番の流れ」→「本番リハーサル」。本人確認を体験したら、秒数と候補を隠して自分から話します。「まもなくお時間です」が出たら、最後にひと言。"},
+  {t:"声が届かない、聞き間違えた", b:"マイクと音声認識を許可してください。準備中は時計が止まります。聞き間違いは「言い直す」か文字で修正。自動送信をオフにしておくと、送る前に確認できます。相手の声が聞こえないときは「…」から音を試せます。"},
+  {t:"何を話せばいい？", b:"最近好きになったことをひとつ伝えて、相手にも聞いてみてください。「お題モード」をオンにすると、話題が3つ出ます。「すぐ話す」では「困ったら」を押すと候補が出ます。"},
+  {t:"もう一度会うときは？", b:"記録をオンにして同じ名前で会うと、前の話を覚えてくれることがあります。ホームの「目標」は毎日3つ。推しノートで前に聞いたことを振り返れます。"}
 ];
-let tutI=0;
-function renderTut(){
-  const s=TUT[tutI];
-  document.getElementById("tutTitle").textContent=s.t;
-  document.getElementById("tutBody").innerHTML=ph(s.b);
-  document.getElementById("tutPrev").style.visibility=(tutI===0)?"hidden":"visible";
-  document.getElementById("tutNext").textContent=(tutI===TUT.length-1)?"閉じる":"つぎへ";
-  document.getElementById("tutDots").innerHTML=TUT.map(function(_,i){return '<span class="tutdot'+(i===tutI?' on':'')+'"></span>';}).join("");
+function openTut(){
+  const m=state.member;
+  const examples={yui:"昨日のライブ、最後のダンスが好き！",hinano:"最近、どんな本を読んでる？",koharu:"今日ね、おいしいプリン見つけたよ"};
+  document.getElementById("tutFace").innerHTML=faceImg(m,"happy","wave");
+  document.getElementById("tutName").textContent=firstName(m)+"へのひと言なら";
+  document.getElementById("tutExample").innerHTML=ph("「"+examples[m.id]+"」");
+  document.getElementById("tutBody").innerHTML=TUT.map(s=>'<details><summary>'+s.t+'</summary><p>'+ph(s.b)+'</p></details>').join("");
+  const modal=document.getElementById("tutModal");
+  showModal("tutModal");
+  modal.querySelector(".modalbox").scrollTop=0;
+  document.getElementById("tutClose").focus();
 }
-function openTut(){ tutI=0; renderTut(); showModal("tutModal"); }
-function closeTut(){ hideModal("tutModal"); }
+function closeTut(){ hideModal("tutModal"); document.getElementById("homeHow").focus({preventScroll:true}); }
 
 // ===== カメラ（自分の顔）＋ WebGLふんわりビューティー（端末内完結・アップロードなし）=====
-const cam={ on:false, stream:null, video:null, gl:null, prog:null, tex:null, u:{}, raf:0 };
+const cam={ on:false, request:0, stream:null, video:null, gl:null, prog:null, tex:null, u:{}, raf:0 };
 function setupCamGL(){
   var cv=document.getElementById("camfx"); if(!cv) return false;
   var gl=null; try{ gl=cv.getContext("webgl")||cv.getContext("experimental-webgl"); }catch(e){}
@@ -4846,10 +5194,12 @@ function camLoop(){
 }
 function toggleCamera(){
   if(cam.on){ stopCamera(); return; }
+  if(!state.running || state.paused || document.hidden) return;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("カメラを使えません。SafariかChromeでサイトを開いてみてください"); return; }
+  const call=state.callId, request=++cam.request;
+  const current=()=>call===state.callId && request===cam.request && state.running && !state.paused && !document.hidden;
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:720}, height:{ideal:960}}, audio:false}).then(function(stream){
-    // 許可の返事が通話の後に届いたら（または二重に届いたら）、すぐ止める
-    if(!state.running || cam.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+    if(!current() || cam.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
     cam.stream=stream;
     var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=stream; cam.video=v;
     v.play().catch(function(){});
@@ -4858,9 +5208,10 @@ function toggleCamera(){
     cam.on=true; document.getElementById("camBtn").textContent="自分のカメラを止める";
     cancelAnimationFrame(cam.raf); camLoop();
     toast("カメラを映しています（端末の中だけ。録画・送信なし）");
-  }).catch(function(){ toast("カメラを使えませんでした（許可が必要です）"); });
+  }).catch(function(){ if(current()) toast("カメラを使えませんでした（許可が必要です）"); });
 }
 function stopCamera(){
+  cam.request++;
   cam.on=false; cancelAnimationFrame(cam.raf); cam.raf=0;
   if(cam.stream){ try{ cam.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} cam.stream=null; }
   cam.video=null;
@@ -4899,11 +5250,12 @@ async function choosePerm(mic, camera){
   }
 }
 // 前に「使う」と決めた人には、通話がつながる前に聞く（iPhoneは、開き直すとまた許可を聞くため）
-function needMedia(){ return !media.asked && canAskMedia() && !!((SETTINGS.mic && speechAPI()) || SETTINGS.cam); }
-function readyMedia(next){ audio(); askMedia(!!SETTINGS.mic, !!SETTINGS.cam).then(next); }
+function callDevices(){ return state.rehearsal && prepDraft ? prepDraft : SETTINGS; }
+function needMedia(){ const d=callDevices(); return !media.asked && canAskMedia() && !!((d.mic && speechAPI()) || d.cam); }
+function readyMedia(next){ audio(); const d=callDevices(); askMedia(!!d.mic, !!d.cam).then(next); }
 function syncWays(){
-  document.getElementById("sendPolicy").textContent=SETTINGS.autoSend?"話し終わると、そのまま送信":"オフのときは、送る前に直せます";
-  [["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
+  document.getElementById("sendPolicy").textContent=SETTINGS.autoSend?"話し終わると、そのまま送信":"送る前に、修正や言い直しができます";
+  [["idolFirstToggle","idolFirst"],["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
     const b=document.getElementById(x[0]), on=!!SETTINGS[x[1]]; b.classList.toggle("on", on); b.setAttribute("aria-checked", on?"true":"false");
   });
 }
@@ -4939,20 +5291,24 @@ function retryUtterance(){
   setReview(false);
   const input=document.getElementById("talkInput");
   input.value=""; input.blur();
-  state.typingUntil=0; state.lastActivityAt=performance.now();
+  state.lastActivityAt=performance.now();
   document.getElementById("screen-talk").classList.remove("kb");
   updateSendBtn();
   state.voice=false; toggleMic();
 }
 function updateMicUI(){
   var b=document.getElementById("micBtn"); if(!b) return;
-  var wait=!!state.voice && !state.recording;   // 推しが考える間と話す間
+  var wait=!!state.voice && !state.recording && !state.priming;   // 推しが考える間と話す間
   b.classList.toggle("on", !!state.recording); b.classList.toggle("wait", wait); b.classList.toggle("sm", wait);
-  b.querySelector(".cl").textContent = micPending ? "聞き取り中…" : state.recording ? (state.heard ? (state.autoSend?"タップで送る":"聞き取りを終える") : state.micWait?"準備中…":"聞いています") : wait ? "返事のあとに聞く" : "タップで話す";
-  if(!state.recording && !micPending) document.getElementById("draft").textContent="";
+  const label=b.querySelector(".cl");
+  if(state.priming || state.micWait) label.textContent="準備をやめる";
+  else if(micPending) label.textContent="聞き取り中…";
+  else if(state.recording) label.textContent=!state.heard?"聞いています":state.autoSend?"タップで送る":"聞き取りを終える";
+  else label.textContent=wait?"返事のあとに聞く":"タップで話す";
+  if(!state.recording && !state.priming && !micPending) document.getElementById("draft").textContent="";
 }
 /* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
-function openKb(){ toggleMore(false); if(state.recording || micPending) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
+function openKb(){ toggleMore(false); stopOpeningPrompt(); if(state.recording || state.priming || micPending) stopMic(false); document.getElementById("screen-talk").classList.add("kb"); document.getElementById("talkInput").focus(); }
 function closeKb(){
   const input=document.getElementById("talkInput");
   if(state.running && input.value.trim()){
@@ -4977,6 +5333,8 @@ function fitViewport(){
 function toggleMic(){
   if(!speechAPI()){ toast("この環境では音声入力が使えません。文字で話しかけてください"); return; }
   if(!state.running || state.paused || state.reviewing || !document.getElementById("voiceHelp").hidden) return;
+  stopOpeningPrompt();
+  if(state.priming){ state.voice=false; stopMic(false); return; }
   if(state.recording){
     if(state.heard){ stopMic(true); return; }   // ここで聞き取りを確定する
     state.voice=false; stopMic(false); return;  // 何も話していない時にタップ＝声で話すのをやめる
@@ -4989,18 +5347,32 @@ function toggleMic(){
 }
 function voiceSoon(ms){ clearTimeout(voiceTimer); if(state.voice) voiceTimer=setTimeout(listen, ms); }
 function primeAndListen(){
-  const call=state.callId; document.getElementById("draft").textContent="マイクを準備しています…";
-  tts.prime(function(){ if(call===state.callId) listen(); });
+  if(!canListen()) return;
+  state.lastTick=performance.now();
+  const token=state.priming={};
+  updateMicUI();
+  document.getElementById("firstCue").hidden=true;
+  document.getElementById("draft").textContent="マイクを準備しています（時間停止中）";
+  tts.prime(function(){
+    if(state.priming!==token) return;
+    keepRemaining(); state.priming=false; updateMicUI(); listen();
+  });
 }
 function canListen(){
   return state.running && state.voice && !state.reviewing && !state.busy && !state.paused && !state.recording && !micPending && !document.hidden && !!speechAPI()
     && !waitingForVoice() && !document.getElementById("screen-talk").classList.contains("kb") && !document.getElementById("talkInput").value.trim();
 }
-function waitingForVoice(){ return !!state.micWait || !document.getElementById("voiceHelp").hidden; }
+function waitingForVoice(){ return state.openingPrompt==="speaking" || !!state.priming || !!state.micWait || !document.getElementById("voiceHelp").hidden; }
 // ブラウザのエラーだけでは、どの設定がオフかまでは断定できない。
 function showVoiceHelp(reason){
   const box=document.getElementById("voiceHelp");
   const speech=reason==="service-not-allowed";
+  if(reason==="silent" || reason==="interrupted"){
+    box.querySelector("strong").textContent=reason==="silent"?"声を確認できませんでした":"聞き取りが止まりました";
+    box.querySelector(".helpBody").textContent="時間を止めています。もう一度マイクを試すか、文字で続けられます。";
+    box.querySelector(".retryVoice").textContent="もう一度試す";
+    box.hidden=false; return;
+  }
   box.querySelector("strong").textContent=reason==="timeout"?"音声入力を開始できませんでした":!IOS?"声を文字にできませんでした":speech?"音声認識を確認してください":"マイクと音声認識を確認してください";
   const body=box.querySelector(".helpBody");
   const local=typeof location!=="undefined" && location.protocol==="file:";
@@ -5028,26 +5400,46 @@ function listen(){
   clearTimeout(voiceTimer);
   if(!canListen()) return;
   const input=document.getElementById("talkInput"), draft=document.getElementById("draft");
-  let r, base="", said="", began=performance.now();
+  let r, base="", said="", began=performance.now(), beganSpeaking=false;
+  const speaking=function(){
+    if(!mine()) return;
+    ready();
+    // 締め切り直前に声が入っても、その前の無音チェックで切らない。
+    if(state.awaitFirstSound) keepRemaining();
+    const first=!beganSpeaking;
+    state.awaitFirstSound=false; state.speechBegan=true; beganSpeaking=true;
+    if(first) watch();
+    state.lastActivityAt=performance.now();
+  };
   const mine=function(){ return recog===r && state.recording; };
   const ready=function(){
     if(!mine() || !state.micWait) return;
-    state.micWait=false; media.noMic=false; state.lastActivityAt=performance.now();
+    keepRemaining(); state.micWait=false; media.noMic=false;
+    // 最初に声が入るまでだけ待つ。言い直しや会話中の間で持ち時間を増やさない。
+    state.awaitFirstSound=!state.speechBegan && !state.exchanges && (state.rehearsal || !SETTINGS.idolFirst);
     updateMicUI(); watch();
   };
   const watch=function(){
     clearTimeout(deafTimer);
     deafTimer=setTimeout(function(){
       if(!mine() || state.heard) return;
+      if(state.awaitFirstSound || beganSpeaking){
+        if(!beganSpeaking && offerOpening(true)) return;
+        state.voice=false; stopMic(false); showVoiceHelp("silent"); return;
+      }
       if(IOS && ++deafRuns<2){ stopMic(false); primeAndListen(); return; }
       draft.textContent="声が届いていないようです。文字でも話せます";
-    }, DEAF_MS);
+    }, state.awaitFirstSound || beganSpeaking ? 4000 : DEAF_MS);
   };
   try{
     r=recog=new (speechAPI())(); r.lang="ja-JP"; r.interimResults=true; r.continuous=!IOS; r.maxAlternatives=1;
     state.heard=false; micRuns++;
-    r.onstart=function(){ if(!mine()) return; ready(); if(!state.heard) draft.textContent="聞いています…そのまま話してね"; };
-    r.onspeechstart=function(){ if(mine()){ ready(); state.lastActivityAt=performance.now(); } };
+    r.onstart=function(){
+      if(!mine()) return;
+      ready();
+      if(!state.heard) draft.textContent=state.awaitFirstSound?"あなたからどうぞ。声が入るまで時間は減りません":"聞いています";
+    };
+    r.onspeechstart=function(){ speaking(); if(mine() && !state.heard) draft.textContent="聞いています"; };
     r.onresult=function(e){
       if(!mine() && micPending?.r!==r) return;
       said=""; ready();
@@ -5056,18 +5448,20 @@ function listen(){
         said+=state.autoSend ? fixSpeech(heard) : heard;
       }
       const text=(base+said).trim(); if(!text) return;
-      input.value=text; draft.textContent=text; deafRuns=0;
+      speaking(); state.openingPrompt=null; input.value=text; draft.textContent=text; deafRuns=0;
       state.lastActivityAt=performance.now();
       if(!state.heard){ state.heard=true; updateMicUI(); }
       updateSendBtn();
       if(!mine()) return;   // 停止後に届いた最後の結果。確定のタイマーを作り直さない
-      // すぐ話す・本番の流れでは無音の間も持ち時間に含める。
+      // 発話後の間も持ち時間に含める。
       const ms=IOS ? 4000 : state.free ? 2500 : 1500; clearTimeout(hearTimer);
-      hearTimer=setTimeout(function(){ if(!mine()) return; if(state.rehearsal) state.endAt+=ms; stopMic(true); }, ms);
+      hearTimer=setTimeout(function(){ if(!mine()) return; stopMic(true); }, ms);
     };
     r.onerror=function(ev){
       if(!mine() && micPending?.r!==r) return;
-      const why=(ev && ev.error)||""; if(why==="no-speech" || why==="aborted") return;
+      const why=(ev && ev.error)||"";
+      if(why==="aborted" || (why==="no-speech" && (state.heard || micPending))) return;
+      if(why==="no-speech" && !state.micWait && offerOpening(true)) return;
       const denied=why==="not-allowed" || why==="service-not-allowed";
       state.voice=false; stopMic(false);
       if(denied){
@@ -5077,28 +5471,34 @@ function listen(){
       else if(input.value.trim()){
         setReview(true); updateSendBtn();
         notice("途中まで聞き取りました。直して送るか、言い直せます", 3200);
-      }else notice("音声入力が止まりました。文字で入力してね", 4200);
+      }else showVoiceHelp(why==="no-speech"?"silent":"interrupted");
     };
     r.onend=function(){
       if(!mine()) return;
       if(state.heard && IOS){ stopMic(true, true); return; }          // iPhoneでは話し終わりで認識が確定する
       if(state.heard){ base+=said; said=""; try{ r.start(); return; }catch(e){ stopMic(true, true); return; } }   // 途中の間で切れただけなら、続きを聞く
+      if(state.awaitFirstSound || beganSpeaking || state.micWait){
+        if(!state.micWait && offerOpening(true)) return;
+        state.voice=false; stopMic(false); showVoiceHelp("silent"); return;
+      }
       const quick=performance.now()-began<1000; stopMic(false);
-      if(quick && ++deafRuns>3){ state.voice=false; updateMicUI(); notice("マイクが止まりました。ボタンを押すと、もう一度聞きます"); return; }
+      if(quick && ++deafRuns>3){ state.voice=false; updateMicUI(); showVoiceHelp("silent"); return; }
       if(IOS) primeAndListen(); else voiceSoon(quick?800:150);
     };
+    state.lastTick=performance.now();
     state.recording=true; state.micWait=true; updateMicUI();
     // 許可が返らない間に持ち時間を使い切らず、再試行か文字入力を選べるようにする。
     deafTimer=setTimeout(function(){
       if(!mine() || !state.micWait) return;
       state.voice=false; stopMic(false); showVoiceHelp("timeout");
     }, 15000);
-    draft.textContent="マイクを準備しています…";
+    document.getElementById("firstCue").hidden=true;
+    draft.textContent="マイクを準備しています（時間停止中）";
     r.start();
   }catch(e){
     state.voice=false; stopMic(false);
     if(e.name==="NotAllowedError" || e.name==="SecurityError") showVoiceHelp("not-allowed");
-    else toast("音声入力を開始できませんでした");
+    else showVoiceHelp("interrupted");
   }
 }
 function detachRecog(r){ r.onstart=r.onspeechstart=r.onresult=r.onerror=r.onend=null; }
@@ -5111,7 +5511,9 @@ function cancelPendingMic(){
 function stopMic(submit, ended){
   cancelPendingMic(); clearTimeout(hearTimer); clearTimeout(deafTimer); clearTimeout(voiceTimer);
   var wasRec=state.recording, r=recog, input=document.getElementById("talkInput");
-  state.recording=false; state.micWait=false; recog=null;
+  if(state.priming || state.micWait || state.awaitFirstSound) keepRemaining();
+  if(state.priming){ state.priming=false; tts.stop(); }
+  state.awaitFirstSound=false; state.recording=false; state.micWait=false; recog=null;
   if(!r){ updateMicUI(); return; }
   if(!submit || !wasRec){ detachRecog(r); try{ r.abort(); }catch(e){} state.heard=false; updateMicUI(); return; }
   // 最後の認識結果を受け取り、確認するか自動で送る
@@ -5182,12 +5584,12 @@ function init(){
   info.addEventListener("toggle",()=>{ if(info.open) info.scrollIntoView({block:"nearest"}); });
   const help=document.getElementById("voiceHelp");
   help.querySelector(".useText").onclick=()=>{
-    help.hidden=true;
+    keepRemaining(); help.hidden=true;
     if(isWide()) document.getElementById("talkInput").focus();
     else openKb();
   };
   help.querySelector(".retryVoice").onclick=()=>{
-    help.hidden=true;
+    keepRemaining(); help.hidden=true;
     const input=document.getElementById("talkInput");
     if(input.value.trim()){ setReview(true); updateSendBtn(); return; }
     toggleMic();
@@ -5225,8 +5627,18 @@ function init(){
   document.getElementById("setModal").addEventListener("click", function(e){ if(e.target===this) closeSettings(); });
   document.getElementById("queueCancel").onclick=cancelQueue;
   document.getElementById("leaveBtn").onclick=onLeave;
-  document.getElementById("prepBack").onclick=()=>{ if(prepI>0){ prepI--; renderPrep(); } else { buildHome(); showScreen("home"); } };
-  document.getElementById("prepSkip").onclick=()=>{ prepI=PREP_SLIDES.length-1; renderPrep(); };
+  prepEl("openRehearsal").onclick=()=>{ menu.close(); openPrep(); };
+  prepEl("prepBack").onclick=goBack;
+  prepEl("prepClose").onclick=closePrep;
+  prepEl("prepLess").onclick=()=>prepTicket(-1);
+  prepEl("prepMore").onclick=()=>prepTicket(1);
+  prepEl("prepNick").onkeydown=e=>{ if(e.key==="Enter" && !isImeKey(e)) prepEl("prepNick").blur(); };
+  prepEl("prepText").onclick=()=>setPrepVoice(false);
+  prepEl("prepVoice").onclick=()=>setPrepVoice(true);
+  prepEl("prepTest").onclick=tryPrepVoice;
+  prepEl("prepCamera").onclick=()=>tryPrepCamera();
+  prepEl("prepPreview").onclick=()=>tryPrepCamera(true);
+  prepEl("prepNext").onclick=prepAdvance;
   document.getElementById("memToggle").onclick=()=>{ state.useMemory=!state.useMemory; updateMemRow(); };
   // 折りたたみ（③詳細設定・オプション）
   [["diffMore","diffSliders"]].forEach(function(p){
@@ -5252,11 +5664,27 @@ function init(){
   });
   document.getElementById("sendBtn").onclick=()=>submitText(document.getElementById("talkInput").value);
   document.getElementById("talkInput").addEventListener("keydown",e=>{ if(isImeKey(e)) return; if(e.key==="Enter"){ e.preventDefault(); submitText(e.target.value);} });
-  document.getElementById("talkInput").addEventListener("input",e=>{ if(state.recording || micPending) stopMic(false); updateSendBtn(); state.typingUntil=performance.now()+1300; });
+  document.getElementById("talkInput").addEventListener("input",e=>{
+    if(e.target.value.trim()){
+      stopOpeningPrompt(); state.openingPrompt=null; state.speechBegan=true;
+      document.getElementById("firstCue").hidden=true;
+    }
+    if(state.recording || state.priming || micPending) stopMic(false);
+    updateSendBtn();
+  });
   document.getElementById("muteBtn").onclick=()=>{
-    tts.muted=!tts.muted; if(tts.muted) tts.stop();
+    tts.muted=!tts.muted;
+    if(tts.muted && !state.priming){ stopOpeningPrompt(); tts.stop(); voiceSoon(300); }
     var mb=document.getElementById("muteBtn");
     mb.textContent = tts.muted?"推しの声を出す":"推しの声を消す";
+  };
+  document.getElementById("soundTrouble").onclick=()=>pauseTalk(true);
+  document.getElementById("trySound").onclick=()=>{
+    if(!state.paused || document.getElementById("soundCheck").hidden) return;
+    tts.muted=false;
+    document.getElementById("muteBtn").textContent="推しの声を消す";
+    document.getElementById("trySound").textContent="もう一度聞く";
+    tts.speak("こんにちは。聞こえる？","happy",null,true);
   };
   document.getElementById("camBtn").onclick=toggleCamera;
   document.getElementById("moreBtn").onclick=()=>toggleMore(document.getElementById("moreSheet").hidden);
@@ -5273,7 +5701,7 @@ function init(){
   document.getElementById("micBtn").onclick=toggleMic;
   document.getElementById("retry").onclick=()=>{
     leaveResult();
-    if(state.rehearsal){ startRehearsal(); return; }
+    if(state.rehearsal){ openPrep(true); return; }
     const quick=state.free;
     buildHome();
     showScreen("home");
@@ -5293,8 +5721,14 @@ function init(){
   document.getElementById("setClose").onclick=closeSettings;
   document.getElementById("homeHelp").onclick=()=>{ closeSettings(); openTut(); };
   document.getElementById("homeHow").onclick=openTut;
-  document.getElementById("tutPrev").onclick=function(){ if(tutI>0){ tutI--; renderTut(); } };
-  document.getElementById("tutNext").onclick=function(){ if(tutI<TUT.length-1){ tutI++; renderTut(); } else { closeTut(); } };
+  document.getElementById("tutClose").onclick=closeTut;
+  document.getElementById("tutNext").onclick=()=>{ closeTut(); showPractice(true); };
+  document.getElementById("tutModal").addEventListener("keydown",e=>{
+    if(e.key!=="Tab") return;
+    const first=document.getElementById("tutClose"), last=document.getElementById("tutNext");
+    if(e.shiftKey && e.target===first){ e.preventDefault(); last.focus(); }
+    if(!e.shiftKey && e.target===last){ e.preventDefault(); first.focus(); }
+  });
   // タップ波紋（リップル）
   document.addEventListener("pointerdown", function(e){
     var el=e.target.closest && e.target.closest(".btn,.diff"); if(!el) return;
@@ -5313,8 +5747,8 @@ document.addEventListener("click", function(e){
 // 拡大縮小を止める（iPhoneのSafariは、CSSの指定だけだと2本指の拡大が残ることがある）。1本指のスクロールはそのまま
 ["gesturestart","gesturechange"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false}); });
 document.addEventListener("touchmove", function(e){ if(e.touches.length>1 && e.cancelable) e.preventDefault(); }, {passive:false});
-document.addEventListener("visibilitychange", function(){ if(document.hidden){ pauseTalk(); if(state.judging) decideResult(null); } if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
-window.addEventListener("pagehide", function(){ if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す（iPhoneは裏へ回った後に閉じると届かないので、すぐ上でも残す）
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(screenNow==="prep"){ stopPrepDevices(); cameraLabel(); } pauseTalk(); if(state.judging) decideResult(null); } if(actx){ if(document.hidden) actx.suspend(); else actx.resume(); } });
+window.addEventListener("pagehide", function(){ if(screenNow==="prep") stopPrepDevices(); if(state.judging) decideResult(null); });   // 採点を待つ間に閉じても、記録は残す（iPhoneは裏へ回った後に閉じると届かないので、すぐ上でも残す）
 window.addEventListener("popstate", function(){ nav.on=false; goBack(); syncNav(); });
 document.addEventListener("click", function(){ setTimeout(syncNav, 0); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !e.isComposing && topModal()) goBack(); });
