@@ -59,7 +59,7 @@ test("称号は20種。条件を満たすともらえ、最初の1つは自動�
   at(a, "2027-01-10"); a.call(a.MEMBERS[0]);
   assert.strictEqual(a.titleName(), "");
   assert.deepStrictEqual(Array.from(a.recordPlay(60).titles, (t) => t.id), ["first"]);
-  assert.strictEqual(a.titleName(), "はじめての列");
+  assert.strictEqual(a.titleName(), "はじめての通話");
   // 全部の条件を満たした状態で、20種すべてがもらえる
   const p = a.getPlay(); p.calls = 60; p.wins = 9; p.combo = 6; p.pure = 6; for (let i = 1; i <= 5; i++) p.bus[i] = 1;
   for (let i = 0; i < 31; i++) p.days.unshift({ d: "x" + i, m: "yui" });
