@@ -63,6 +63,28 @@ test("決まりどおりの返事と講評は200で返す", async () => {
   assert.deepEqual(await answer("POST", JSON.stringify(evaluate()), ai.deps), { status: 200, body: VERDICT });
 });
 
+test("時間切れの声は本人の最後の言葉だけを渡し、表情だけを返す。利用回数も数える", async () => {
+  const ai = fakeAI({ emotion:"shy", reply:"この返事は話さない" }), kv = counted(ai);
+  const result = await kv.ask(talk({mode:"closing", user:"最後に、ありがとう", nickname:"不要な名前",
+    history:[{role:"idol",text:"前の発言"}]}));
+  assert.deepEqual(result, { status:200, body:{emotion:"shy"} });
+  assert.equal(ai.calls.length,1);
+  const req = ai.calls[0].body;
+  assert.deepEqual(req.contents, [{ role:"user", parts:[{text:"最後に、ありがとう"}] }]);
+  assert.doesNotMatch(JSON.stringify(req), /不要な名前|前の発言/);
+  assert.deepEqual(req.generationConfig.responseSchema.required, ["emotion"]);
+  assert.equal([...kv.counts].find(([k]) => k.endsWith(":total"))[1], 1);
+});
+
+test("時間切れの空文、長すぎる入力、対象外の相手を断り、未知の表情は使わない", async () => {
+  const ai=fakeAI({emotion:"unknown"});
+  for (const data of [{user:" "},{user:"あ".repeat(301)},{user:37},{member:"unknown"}]) {
+    assert.equal((await answer("POST",talk({mode:"closing",...data}),ai.deps)).status,400);
+  }
+  assert.equal(ai.calls.length,0);
+  assert.equal((await answer("POST",talk({mode:"closing"}),ai.deps)).status,502);
+});
+
 test("型・長さ・件数が決まりに合わなければ、AIを呼ばずに400や413で返す", async () => {
   const line = (n) => Array.from({ length: n }, () => ({ role: "user", text: "あ" }));
   const cases = [
