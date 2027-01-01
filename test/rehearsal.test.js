@@ -147,7 +147,7 @@ test("6秒のリハーサルで秒数と候補を隠す。連続入力でも延�
   assert.equal(a.draft().ticket.count, 1);
 });
 
-test("レポに最初の送信までの秒数と、合図後に送れたかが出る", () => {
+test("レポに最初の送信までの秒数と、合図後に送れたかが出る", async () => {
   const a = start();
   entry(a); a.el("prepLess").click();
   next(a); next(a); next(a); a.waitForCall();
@@ -155,6 +155,8 @@ test("レポに最初の送信までの秒数と、合図後に送れたかが�
   a.el("talkInput").value = "またね";
   a.el("talkInput").dispatchEvent({ type: "input" });
   a.el("sendBtn").click();
+  a.go(2000); await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(a.state.endAt-a.sandbox.performance.now(),4600);
   a.go(8000);
   assert.equal(a.screen(), "result");
   assert.match(a.el("rehearsalRecap").innerHTML, /最初の送信まで5\.4秒.*合図のあと/);
