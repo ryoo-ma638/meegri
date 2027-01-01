@@ -48,6 +48,39 @@ test("初期設定は自分が先。詳細設定で相手の第一声も選べ�
   }
 });
 
+test("文字で3秒迷ったときだけ短く声をかける。リハーサルは静かに待つ", () => {
+  for (const mode of ["quick", "queue", "rehearsal"]) {
+    const a = start();
+    if (mode === "rehearsal") {
+      entry(a); next(a); next(a); next(a);
+    } else {
+      a.el(mode === "quick" ? "goTalk" : ".mode-opener").click();
+      a.el(mode === "quick" ? "goQuick" : "goQueue").click();
+    }
+    a.waitForCall(); a.go(2980); a.checkIdle();
+    assert.equal(a.state.log.length, 0);
+    a.go(20); a.checkIdle();
+    const count = mode === "rehearsal" ? 0 : 1;
+    assert.equal(a.state.log.length, count);
+    if (count) assert.equal(a.state.log[0].who, "idol");
+    for (let i = 0; i < 10; i++) { a.go(1000); a.checkIdle(); }
+    assert.equal(a.state.log.length, count);
+    assert.equal(a.state.silenceFills, 0);
+    assert.equal(a.state.exchanges, 0);
+  }
+});
+
+test("書き始めた人には声をかけず、送信も待たせない", () => {
+  const a = start();
+  a.quick(1); a.go(2900);
+  a.el("talkInput").value = "会えてうれしい";
+  a.el("talkInput").dispatchEvent({ type: "input" });
+  a.go(2400); a.checkIdle();
+  assert.equal(a.state.log.length, 0);
+  a.el("sendBtn").click();
+  assert.equal(a.state.log[0].who, "me");
+});
+
 test("準備中の戻るは入力を保ち、やめると元の枚数・名前・設定に戻る", () => {
   const a = start({ mic: true, cam: false });
   entry(a);

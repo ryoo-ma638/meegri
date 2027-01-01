@@ -56,13 +56,22 @@ test("iPhoneで自分から話すとき、無音の準備・許可・最初の�
   assert.equal(a.state.exchanges, 0);
 });
 
-test("声が届かないまま4秒で止めて選択肢を出す。文字なら再開、再試行なら最初の発話を待つ", () => {
+test("4秒無音ならひと言だけ声をかけて聞き直す。2度目は再試行か文字を選ぶ", () => {
   for (const text of [true, false]) {
     const a = open({ idolFirst: false });
     a.quick(1);
     const first = a.sr(), help = a.el("voiceHelp");
     a.go(4000); a.checkIdle();
-    assert.ok(first.calls.includes("abort") && !help.hidden);
+    assert.ok(first.calls.includes("abort") && help.hidden);
+    assert.match(a.spoken.at(-1).text, /聞こえる/);
+    assert.equal(a.state.log.length, 1);
+    assert.equal(a.state.exchanges, 0);
+    a.go(1200); assert.ok(!a.state.recording);
+    a.talkDone(); a.go(300);
+    assert.ok(a.state.recording && a.sr() !== first);
+    a.go(4000);
+    assert.equal(a.state.log.length, 1);
+    assert.ok(!help.hidden);
     assert.match(help.querySelector("strong").textContent, /声を確認/);
     a.go(15000); a.checkIdle();
     assert.equal(left(a), 10000); assert.equal(a.state.silenceFills, 0);
@@ -79,10 +88,63 @@ test("声が届かないまま4秒で止めて選択肢を出す。文字なら�
   }
 });
 
+test("本番の流れで最初の声を拾えなければ、声かけが終わってから聞く。自動送信でも推しの声は送らない", async () => {
+  const a = open({ idolFirst: false, iphone: true });
+  a.el(".mode-opener").click(); a.choose(1); a.el("autoSendToggle").click();
+  a.el("goQueue").click(); a.waitForCall(); a.talkDone();
+  const first = a.sr(), late = first.onresult;
+  a.go(1800); first.onspeechstart(); first.onend();
+  assert.equal(a.state.log.length, 1);
+  assert.equal(a.state.log[0].who, "idol");
+  assert.ok(!a.state.recording);
+  late(heard("もしもし", true)); a.go(1800);
+  assert.equal(a.state.exchanges, 0);
+  a.talkDone(); a.go(300); assert.ok(a.state.recording);
+  assert.equal(left(a), 10000);
+  a.sr().onresult(heard("聞こえるよ", true)); a.sr().onend();
+  assert.deepEqual([...a.state.userTexts], ["聞こえるよ"]);
+  a.go(2000); await flush();
+  assert.match(a.state.log.at(-1).text, /よかった/);
+});
+
+test("リハーサルの最初の声が届かないときは推しが話さず、再試行を待つ", () => {
+  const a = open({ idolFirst: false });
+  a.el(".mode-opener").click(); a.choose(1); a.el("openRehearsal").click();
+  for (let i = 0; i < 3; i++) a.el("prepNext").click();
+  a.waitForCall(); a.go(8000); a.checkIdle();
+  assert.equal(a.state.log.length, 0);
+  assert.ok(!a.el("voiceHelp").hidden);
+  assert.equal(left(a), 10000);
+  a.el("voiceHelp").querySelector(".retryVoice").click();
+  a.sr().onresult(heard("こんにちは"));
+  assert.equal(a.el("talkInput").value, "こんにちは");
+});
+
+test("声かけ中に文字に切り替えたら、読み上げの終了が遅れても聞き取りを始めない", () => {
+  const a = open({ idolFirst: false });
+  a.quick(1); a.go(4100); assert.ok(!a.state.recording);
+  const finish = a.spoken.at(-1).onend;
+  a.el("kbBtn").click(); finish(); a.go(1000);
+  assert.equal(left(a), 9000);
+  assert.equal(a.made.length, 1);
+  assert.ok(!a.state.recording);
+});
+
+test("文字の声かけ中も入力でき、推しの短い読み上げを持ち時間から引かない", () => {
+  const a = open({ mic: false, idolFirst: false });
+  a.quick(1); a.go(3000);
+  assert.equal(a.spoken.length, 1);
+  a.go(1500); assert.equal(left(a), 7000);
+  a.el("talkInput").value = "やっほー";
+  a.el("talkInput").dispatchEvent({ type: "input" });
+  a.el("sendBtn").click(); assert.equal(a.state.exchanges, 1);
+  a.go(500); assert.equal(left(a), 6500);
+});
+
 test("準備中のマイクをもう一度押すと取り消し。遅れて準備が終わっても再開しない", () => {
   const a = open({ iphone: true, idolFirst: false });
   a.quick(1); a.go(1000); a.toggleMic();
-  a.talkDone(); a.go(4000);
+  a.talkDone(); a.go(3000); a.talkDone(); a.go(1000);
   assert.equal(a.made.length, 0);
   assert.equal(left(a), 6000);
   assert.ok(!a.state.priming && !a.state.voice);
