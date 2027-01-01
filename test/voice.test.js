@@ -5,13 +5,13 @@ const loadApp = require("./load-app");
 
 const NAMES = ["endTalk", "toggleMic", "checkIdle", "pauseTalk", "resumeTalk", "choosePerm", "needMedia", "media", "tts", "faceState", "withoutPlayback", "screen:()=>screenNow"];
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X)";
-function open({ iphone = false, media, mic = true, delayed = false, idolFirst = true } = {}) {
+function open({ iphone = false, media, mic = true, delayed = false, delayVoice = false, idolFirst = true } = {}) {
   const made = [], spoken = [], order = [];
   function SR() { made.push(this); this.calls = []; }
   ["start", "stop", "abort"].forEach((k) => { SR.prototype[k] = function () { this.calls.push(k); order.push(k); if (k === "start" && !delayed) this.onstart(); }; });
   const synth = { speaking: false, getVoices: () => [], cancel() { order.push("cancel"); },
     pause() { order.push("pause"); }, resume() { order.push("resume"); },
-    speak(u) { spoken.push(u); order.push(u.volume === 0 ? "無音" : "声"); } };
+    speak(u) { spoken.push(u); order.push(u.volume === 0 ? "無音" : "声"); if(!delayVoice) u.onstart?.(); } };
   const navigator = { userAgent: iphone ? IPHONE : "Mozilla/5.0 (Macintosh)" };
   if (media) navigator.mediaDevices = { getUserMedia: media };
   const app = loadApp.practice(NAMES, {
@@ -35,6 +35,67 @@ function speakAfterGreeting(a) {
 }
 
 const left = (a) => a.state.endAt - a.sandbox.performance.now();
+
+test("無言の待機中と推しの声だけではマイクが反応せず、返答を止めない", () => {
+  const a=open({idolFirst:false}); a.quick(1);
+  const r=a.sr(), mic=a.el("micBtn");
+  assert.equal(mic.classList.contains("on"),false,"待機中に波を出さない");
+  a.go(4000); const count=a.order.length;
+  r.onspeechstart(); a.go(240);
+  assert.deepEqual(a.order.slice(count),[],"声の検出通知だけでは読み上げを一瞬も止めない");
+  for(const text of ["あ","もしか","もしもしき","もしもしキコ"]) r.onresult(heard(text,false));
+  r.onresult(heard("もしもし聞こえる",true));
+  assert.deepEqual(a.order.slice(count),[],"判別できない仮の文字や推しの声でも止めない");
+  assert.equal(mic.classList.contains("on"),false);
+  assert.equal(a.el("talkInput").value,"");
+  assert.equal(a.state.exchanges,0);
+  r.onresult(heard("聞こえるよ",true));
+  assert.ok(mic.classList.contains("on"));
+  assert.equal(a.el("talkInput").value,"聞こえるよ");
+  assert.equal(a.order.at(-1),"cancel");
+});
+
+test("台本の返答を待つ時間と音声の準備中は止まり、話し始めてから時間を使う", async()=>{
+  const a=open({idolFirst:false,mic:false,delayVoice:true}); a.quick(1);
+  a.go(2000); a.el("talkInput").value="今日は何してた？";
+  a.el("talkInput").dispatchEvent({type:"input"}); a.el("sendBtn").click();
+  assert.ok(a.state.busy); a.go(600); assert.equal(left(a),8000);
+  a.go(1100); await flush();
+  assert.ok(!a.state.busy && a.state.log.some(l=>l.who==="idol"));
+  a.go(420); assert.equal(left(a),8000);
+  a.spoken.at(-1).onstart(); a.go(1000); assert.equal(left(a),7000);
+  a.talkDone(); a.go(400); assert.equal(left(a),6600);
+});
+
+test("開始通知のない読み上げでも時計は再開し、遅れて届いた通知で時間を戻さない", ()=>{
+  const a=open({mic:false,delayVoice:true}); a.quick(1);
+  a.go(700); const voice=a.spoken.at(-1);
+  a.go(1800); assert.equal(left(a),10000);
+  a.go(200); assert.equal(left(a),9800);
+  voice.onstart(); a.go(200); assert.equal(left(a),9600);
+});
+
+test("読み上げがまだ再生待ちなら、開始の通知が遅くても残りを維持する", ()=>{
+  const a=open({mic:false,delayVoice:true}); a.quick(1);
+  a.sandbox.speechSynthesis.pending=true;
+  a.go(3000); assert.equal(left(a),10000);
+  a.sandbox.speechSynthesis.pending=false;
+  a.spoken.at(-1).onstart(); a.go(300);
+  assert.equal(left(a),9700);
+});
+
+test("残り1秒でAIがすぐ返しても、消音なら返事が出るまで時間を使わない", async()=>{
+  const a=open({mic:false,idolFirst:false}); a.tts.muted=true;
+  const calls=fakeClosing(a,async()=>({ok:true,json:async()=>({reply:"やっほー",emotion:"happy",aff:2,mood:1})}));
+  a.quick(1); a.go(9000);
+  a.el("talkInput").value="会いに来たよ";
+  a.el("talkInput").dispatchEvent({type:"input"}); a.el("sendBtn").click();
+  await flush(); assert.equal(calls.length,1); assert.ok(a.state.busy && !a.state.aiThinking);
+  a.go(2000); assert.equal(left(a),1000);
+  await flush(); assert.ok(!a.state.busy);
+  a.go(980); assert.ok(a.state.running);
+  a.go(20); assert.ok(a.state.timeUp);
+});
 
 function fakeClosing(a, reply=async()=>({ok:true,json:async()=>({ emotion:"shy" })})){
   a.SETTINGS.aiConsent=true;
@@ -173,7 +234,9 @@ test("通常送信を終えた言葉は、時間切れで二重に送らない",
   a.quick(1); a.talkDone();
   a.sr().onresult(heard("今日はありがとう",true)); a.sr().onend();
   a.el("sendBtn").click(); await flush();
+  a.go(1800); await flush(); assert.ok(!a.state.busy);
   a.state.endAt=a.sandbox.performance.now()+100; a.go(140); await flush();
+  assert.ok(a.state.timeUp);
   assert.equal(calls.length,1); assert.equal(calls[0].body.mode,undefined);
   assert.equal(calls[0].body.user,"今日はありがとう");
   assert.equal(a.state.sentAtZero,false);
@@ -212,10 +275,11 @@ test("声かけの途中の聞こえるよを最初のマイクのまま拾う�
     const r = a.sr();
     a.go(4000);
     const end = a.spoken.at(-1).onend;
-    r.onspeechstart(); assert.equal(a.order.at(-1), "pause");
+    const count=a.order.length;
+    r.onspeechstart(); assert.equal(a.order.length,count);
     a.go(120);
     r.onresult(heard("聞こえる")); // 途中までは推しと同じ
-    assert.equal(a.order.at(-1), "resume");
+    assert.equal(a.order.length,count,"同じ言葉の間は再生を中断しない");
     assert.equal(a.el("talkInput").value, "");
     r.onresult(heard("聞こえるよ", true));
     assert.equal(a.order.at(-1), "cancel");
@@ -245,6 +309,9 @@ test("声が重なった結果から推しの部分を除き、別の言葉は�
   assert.equal(a.withoutPlayback("今日も来たよ！もしもし、聞こえる？", line), "今日も来たよ");
   assert.equal(a.withoutPlayback("えっ！うれしい！ライブが楽しみ", "えっ、うれしい！"), "ライブが楽しみ");
   assert.equal(a.withoutPlayback("うん！", line), "うん！");
+  assert.equal(a.withoutPlayback("もしもし、小春だよ", "もしもーし、こはるだよ！"), "");
+  assert.equal(a.withoutPlayback("会えて嬉しい", "会えてうれしいよ！",true), "");
+  assert.equal(a.withoutPlayback("頑張るね。私も楽しみ", "がんばるね！"), "私も楽しみ");
 });
 
 test("自動送信でも読み上げだけでは時計を進めず、表情も往復数も変えない", () => {
@@ -281,10 +348,11 @@ test("通常の返事でも、発話の開始通知なしで届いた仮の言�
     a.el("sendBtn").click(); a.go(4000); await flush();
     const r=a.sr(), u=a.spoken.at(-1);
     assert.ok(a.state.recording && !a.state.busy);
+    const before=a.order.length;
     r.onspeechstart(); a.go(500);
-    assert.equal(a.order.at(-1), "resume", "言葉のない通知だけで止め続けない");
+    assert.equal(a.order.length,before,"言葉のない通知だけでは止めない");
     r.onresult(heard(u.text, true)); assert.equal(a.el("talkInput").value, "");
-    r.onresult(heard("ライブの")); assert.equal(a.order.at(-1), "cancel");
+    r.onresult(heard("ライブの衣装")); assert.equal(a.order.at(-1), "cancel");
     u.onend(); a.go(600); a.checkIdle();
     assert.equal(r, a.sr());
     r.onresult(heard("ライブの衣装が好き", true)); r.onend();
@@ -295,12 +363,12 @@ test("通常の返事でも、発話の開始通知なしで届いた仮の言�
 });
 
 test("読み上げ中に認識が切れた端末でも、マイクを押してすぐ話せる", () => {
-  for (const mode of ["end","audio-capture","tap"]) {
+  for (const mode of ["end","audio-capture","network","tap"]) {
     const a = open({ iphone:true, idolFirst:false });
     a.quick(2); a.talkDone(); a.go(4000);
     const old = a.sr(), late=old.onresult, finish=a.spoken.at(-1).onend;
     if (mode==="end") old.onend();
-    if (mode==="audio-capture") old.onerror({error:mode});
+    if (mode==="audio-capture" || mode==="network") old.onerror({error:mode});
     a.el("micBtn").click();
     assert.ok(a.state.recording && a.sr()!==old);
     late(heard("古い声",true)); finish(); a.go(500);
@@ -433,7 +501,7 @@ test("文字の声かけ中も入力でき、推しの短い読み上げを持�
   a.el("talkInput").value = "やっほー";
   a.el("talkInput").dispatchEvent({ type: "input" });
   a.el("sendBtn").click(); assert.equal(a.state.exchanges, 1);
-  a.go(500); assert.equal(left(a), 6500);
+  a.go(500); assert.equal(left(a), 7000,"送った後の待ち時間も減らない");
 });
 
 test("準備中のマイクをもう一度押すと取り消し。遅れて準備が終わっても再開しない", () => {
@@ -508,7 +576,7 @@ test("時間切れは確認中・確定待ちの最後の声を一度だけ届�
     if (step.startsWith("自動")) a.el("autoSendToggle").click();
     a.el("goQuick").click();
     const r = speakAfterGreeting(a);
-    a.go(7300); r.onresult(heard("また会いに来るね", true));
+    a.go(left(a)-300); r.onresult(heard("また会いに来るね", true));
     if (step.endsWith("確定待ち")) a.el("micBtn").click();
     else {
       r.onend(); assert.ok(a.state.reviewing);
@@ -548,7 +616,7 @@ test("本番で許可を待つ間は時間と無言判定が止まり、長引�
   assert.ok(help.hidden && a.el("screen-talk").classList.contains("kb"));
   a.el("talkInput").value = "こんにちは"; a.el("talkInput").dispatchEvent({ type: "input" });
   a.el("sendBtn").click(); a.go(1000);
-  assert.strictEqual(left(), before - 1000); assert.strictEqual(a.state.exchanges, 1);
+  assert.strictEqual(left(), before); assert.strictEqual(a.state.exchanges, 1);
 });
 
 test("通話前に許可を取り直せなかったら、案内のあと再試行できる", async () => {

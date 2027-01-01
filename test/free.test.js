@@ -54,7 +54,8 @@ test("入力中も時計が進み、時間切れの下書きは送らず、も�
   a.submitText("こんにちは");
   a.go(2000); await new Promise((resolve) => setImmediate(resolve));
   assert.ok(!a.state.busy);
-  a.go(5500);
+  assert.equal(a.state.endAt-a.sandbox.performance.now(),8000,"返事を待つ間は残り8秒を維持");
+  a.go(7500);
   const input = a.el("talkInput");
   input.value = "書きかけ"; input.dispatchEvent({ type: "input" });
   a.go(500); assert.ok(a.state.timeUp); assert.deepStrictEqual([...a.state.userTexts], ["こんにちは"]);
