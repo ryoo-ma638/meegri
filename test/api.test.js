@@ -270,18 +270,19 @@ test("AIの返事を待たず「またね」で終えたら、後から来た返
 
 function openApp(ai, names) {
   const seen = [];
-  const app = loadApp(["MEMBERS", "HISTORY", "state", ...names], {
+  const app = loadApp(["MEMBERS", "HISTORY", "state", "SETTINGS", ...names], {
     fetch: async (url, opt) => {
       const r = await answer(opt.method, opt.body, ai.deps); seen.push(r.status);
       return { ok: r.status < 400, status: r.status, json: async () => r.body };
     },
   });
+  app.SETTINGS.aiConsent=true;
   return { ...app, seen };
 }
 
 test("画面が送る返事と講評の依頼は、いちばん長い場合でも決まりを通る", async () => {
   const ai = fakeAI({ ...GOOD, reply: "あ".repeat(140) });
-  const app = openApp(ai, ["aiReply", "aiEvaluate", "SETTINGS"]);
+  const app = openApp(ai, ["aiReply", "aiEvaluate"]);
   app.SETTINGS.rememberChats = true;
   for (const m of app.MEMBERS) {
     app.HISTORY.length = 0;
