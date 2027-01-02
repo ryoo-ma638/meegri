@@ -22,6 +22,13 @@ function setup(call = {}, ai = null) {
   const fetch = async () => { const v = ai === "wait" ? await later : ai; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => ({}) }; };
   const a = loadApp(NAMES, { fetch, setTimeout: (f, ms) => setTimeout(f, ms).unref() });   // 演出の残りを待たずにテストを終える
   Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4) }, FINE_CALL, call);
+  // 各発言に対応する推しの返事を用意する。回数や好感度だけで評価は作れない。
+  const sent=a.state.exchanges-Number(!!a.state.sentAtZero);
+  a.state.beats=Array.from({length:sent},(_,i)=>({
+    text:["新曲を聴いたよ","朝の電車で聴いてるよ","今日の髪型も好き","いつかライブで聴きたい","また来るよ","ありがとう"][i],
+    prompt:i===1?"いつ聴いたの？":"", chip:i<a.state.chipCount, fromAI:true,
+    response:i<(call.replies??sent)?{text:"私も楽しみ！",aff:8,mood:6,emotion:"happy"}:null
+  }));
   a.SETTINGS.aiConsent=true;
   a.setPlay(a.newPlay());
   a.HISTORY.push({ role: "user", text: "こんにちは" }, { role: "idol", text: "やっほー" });
@@ -42,10 +49,11 @@ test("AIの点が低い時は、どんな通話でも良い結末にならない
   }
 });
 
-test("AIの点が高ければ、ルールの点が低くても良い結末になる", () => {
+test("AIの点が高く会話が成り立てば、好感度だけで良い結末を取り消さない", () => {
   for (const [name, call] of Object.entries(CALLS)) {
     const a = setup({ affection: 50, ...call }), r = a.decideResult(ev(92));
-    assert.strictEqual(r.rank, "S"); assert.ok(GOOD.includes(r.eid), name + " " + r.eid);
+    if(call.boundary){ assert.ok(r.total<=61); assert.ok(!GOOD.includes(r.eid)); }
+    else { assert.strictEqual(r.rank, "S"); assert.ok(GOOD.includes(r.eid), name + " " + r.eid); }
   }
 });
 
@@ -140,10 +148,10 @@ test("結果の一言は、3人の話し方で、起きた事ごとに全部あ�
 });
 
 function show(call, ev) { const a = setup(call, ev); a.showResult(); return tick().then(() => a); }
-test("次に試すこと：AIの助言があればそれを、無ければいちばん直したい項目を1つだけ出す", async () => {
+test("次の目標は1つ。詳しい採点の中でAIの講評も読める", async () => {
   const tip = async (call, e) => (await show(call, e)).el("nextTip").innerHTML.replace(/<wbr>/g, "");
-  const ai = await tip({}, ev(80));
-  assert.ok(ai.includes("AIの講評") && ai.includes("次</span>") && ai.includes("よかった所"));
+  const ai = (await show({},ev(80))).el("items").innerHTML.replace(/<wbr>/g,"");
+  assert.ok(ai.includes("AIの講評") && ai.includes("次</span>") && ai.includes("よかった所"),ai.slice(0,200));
   assert.match(await tip({ exchanges: 0 }), /最初のひと言/);
   const withHints = setup({ exchanges: 0 });
   withHints.SETTINGS.odai = true; withHints.showResult(); await tick();
@@ -151,8 +159,8 @@ test("次に試すこと：AIの助言があればそれを、無ければいち
   assert.ok((await tip({ crammed: 2 })).includes("1回に話すことを1つ"));
   assert.ok(!(await tip({ crammed: 2 })).includes("AIの講評"));
   assert.ok((await tip({ crammed: 1, cutoff: true })).includes("残り5秒"));   // ○より△を先に
-  assert.strictEqual(await tip({}), "");                                       // 直す所が無い時は、何も出さない
-  assert.ok((await tip({}, { ...ev(80), advice: "" })).includes("よかった所"));
+  assert.match(await tip({}), /次の目標/);
+  assert.ok(((await show({}, { ...ev(80), advice: "" })).el("items").innerHTML.replace(/<wbr>/g,"")).includes("よかった所"));
 });
 
 test("暴言の回は、AIの褒め言葉も助言も出さない", async () => {
@@ -208,10 +216,11 @@ test("採点の項目と一言は、起きた事に合わせる", async () => {
   assert.ok(!quiet.includes("下に出る候補"), "お題モードがオフなら候補は出ない");
   assert.ok((await items({ chipCount: 4 })).includes("半分より多く自分の言葉"));
   assert.ok((await items({ chipCount: 6 })).includes("1回でも自分の言葉"));
-  const rehearsal = await items({ rehearsal: true, cutoff: true });
+  const next = async call=>(await show(call)).el("nextTip").innerHTML.replace(/<wbr>/g,"");
+  const rehearsal = await next({ rehearsal: true, cutoff: true });
   assert.match(rehearsal, /まもなくお時間です/);
   assert.doesNotMatch(rehearsal, /残り5秒/);
-  assert.match(await items({ cutoff: true }), /残り5秒/);
+  assert.match(await next({ cutoff: true }), /残り5秒/);
   const other = await show({ jealousyStrong: true, mood: 50 });
   assert.ok(other.el("idolFb").innerHTML.replace(/<wbr>/g, "").includes("ほかの子の話") && other.el("nextTip").innerHTML.replace(/<wbr>/g, "").includes("ほかの推しの名前"));
 });
@@ -234,7 +243,8 @@ test("本番の採点元とランクの境界は、確定した点と一致す�
   assert.match(b.el("scoreGuide").innerHTML,/低い方/);
   assert.equal(b.el("scoreSource").textContent,"AIと端末");
   const c=await show({exchanges:3, replies:1, sentAtZero:true});
-  assert.match(c.el("items").innerHTML.replace(/<wbr>/g,""),/送信3回・返事1回/);
+  assert.match(c.el("items").innerHTML.replace(/<wbr>/g,""),/送信2回・返事1回/);
+  assert.match(c.el("scoreGuide").innerHTML.replace(/<[^>]*>/g,""),/最後の声は点数に含めません/);
   assert.equal(c.el("scoreSource").textContent,"端末で採点");
 });
 

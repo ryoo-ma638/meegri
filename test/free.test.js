@@ -38,6 +38,58 @@ test("練習方法を切り替えると説明の先頭に戻り、枚数を保�
   }
 });
 
+test("初めてAIか台本を選んだら、同じ枚数・練習方法の参加券で開始を待つ", () => {
+  for (const quick of [true, false]) for (const useAI of [true, false]) {
+    const a = loadApp.practice(["screen:()=>screenNow"], {}, { aiConsent: undefined });
+    const start = a.el(quick ? "goQuick" : "goQueue");
+    const label = quick ? start : a.el("#goQueue b");
+    a.el(quick ? "goTalk" : ".mode-opener").click(); a.choose(1);
+    assert.match(label.textContent, /AIか台本を選ぶ/);
+    start.click(); a.go(8000);
+    assert.equal(a.el("aiModal").style.display, "flex");
+    assert.match(a.el("aiNext").textContent, /参加券に戻/);
+    assert.match(a.el("aiQuota").textContent, /今日あと5回/);
+    a.el(useAI ? "aiYes" : "aiNo").click(); a.go(30000);
+    assert.equal(a.screen(), "home"); assert.ok(a.el("practiceModes").open && !a.state.running);
+    assert.equal(a.el("goQueue").hidden, quick);
+    assert.equal(a.el("takeSeconds").textContent, "約10秒");
+    assert.match(a.el("practiceReply").textContent, useAI ? /今日あと5回/ : /台本/);
+    assert.match(label.textContent, quick ? /通話を始める.*10秒/ : /順番待ち/);
+    start.click(); a.waitForCall();
+    assert.equal(a.state.free, quick); assert.equal(a.state.aiAllowed, useAI);
+    assert.equal(a.state.endAt - a.sandbox.performance.now(), 10000);
+  }
+});
+
+test("設定から選ぶと設定に、リハーサルから選ぶと最終確認に戻る", () => {
+  const a = loadApp.practice([], {}, { aiConsent: undefined });
+  a.el("homeSettings").click(); a.el("aiToggle").click();
+  assert.match(a.el("aiNext").textContent, /設定に戻/);
+  a.el("aiYes").click(); a.go(30000);
+  assert.equal(a.el("setModal").style.display, "flex");
+  assert.ok(a.SETTINGS.aiConsent && !a.el("practiceModes").open && !a.state.running);
+  const b = loadApp.practice(["screen:()=>screenNow"], {}, { aiConsent: undefined });
+  b.el(".mode-opener").click(); b.el("openRehearsal").click();
+  for (let i = 0; i < 3; i++) b.el("prepNext").click();
+  assert.match(b.el("aiNext").textContent, /参加内容の確認に戻/);
+  b.el("aiYes").click(); b.go(30000);
+  assert.equal(b.screen(), "prep"); assert.ok(!b.el("prepCheck").hidden && !b.state.running);
+  assert.match(b.el("checkReply").textContent, /今日あと5回/);
+  b.el("prepNext").click(); b.waitForCall();
+  assert.ok(b.state.rehearsal && b.state.aiAllowed);
+});
+
+test("参加券は文字なら送信方法を示し、マイクに戻すと声の自動送信を表示する", () => {
+  const a = loadApp.practice(["syncWays"], { window: { addEventListener() {}, SpeechRecognition() {} } }, { mic: false });
+  a.el("goTalk").click();
+  for (const mic of [false, true, false]) {
+    a.SETTINGS.mic = mic; a.syncWays();
+    assert.equal(a.el("textPolicy").hidden, mic);
+    assert.equal(a.el("autoSendToggle").hidden, !mic);
+    assert.equal(a.el("sendSetting").hidden, false, "詳細設定では声の設定を残す");
+  }
+});
+
 test("すぐ話すときは1枚10秒・3枚30秒で自動終了。無言なら記録を残さずホームへ", () => {
   for (const n of [1, 3]) {
     const a = open(); a.quick(n);
@@ -112,16 +164,30 @@ test("第一声は、質問の付かないあいさつだけ", () => {
   for (let i = 0; i < 20; i++) assert.doesNotMatch(a.freeOpen(a.state.member), /\{n\}|きみ/);
 });
 
-test("「困ったら」は、お題モードの時だけ出る。候補は押すまで出さず、話すとまた隠れる", () => {
-  const a = open(); a.quick(); a.go(3000);
+test("初回のすぐ話すは、お題なしでも「困ったら」から例文を選べる。選ぶとすぐ送る", () => {
+  const a = open(); a.el("goTalk").click();
+  assert.equal(a.el("quickHelpNote").hidden, false);
+  a.el("goQuick").click(); a.go(3000);
   const chips = () => { const c = a.el("chips"); c.children = []; a.renderChips(); return c.children; };
-  assert.strictEqual(chips().length, 0);
-  a.SETTINGS.odai = true;
+  assert.equal(a.state.missions.length, 0);
   assert.deepStrictEqual(chips().map((b) => b.textContent), ["困ったら"]);
-  chips()[0].onclick();
-  assert.strictEqual(chips().length, 3);
-  a.submitText("今日は雨だったよ");
+  const help = chips()[0];
+  assert.match(help.children[0].textContent, /押すとすぐ送信/);
+  help.click(); assert.equal(a.state.exchanges, 0);
+  const examples = chips();
+  assert.equal(examples.length, 3);
+  examples[0].click();
+  assert.equal(a.state.exchanges, 1); assert.equal(a.state.chipCount, 1);
   assert.strictEqual(a.state.help, false);
+  a.el("leaveBtn").click(); a.el("leaveBtn").click();
+  a.quick();
+  assert.equal(a.el("quickHelpNote").hidden, true);
+  assert.strictEqual(chips().length, 0);
+  a.el("leaveBtn").click(); a.el("leaveBtn").click();
+  a.el("goTalk").click(); a.el("odaiToggle").click();
+  assert.equal(a.el("quickHelpNote").hidden, false);
+  a.el("goQuick").click();
+  assert.deepStrictEqual(chips().map((b) => b.textContent), ["困ったら"]);
 });
 
 test("やりとりが始まった後は、20秒と、そのあと60秒に1回ずつ声をかけるだけ", () => {

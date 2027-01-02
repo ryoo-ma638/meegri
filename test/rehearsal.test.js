@@ -110,6 +110,9 @@ test("初回の利用確認を閉じても受付に残り、列を抜けた後�
   assert.equal(a.screen(), "prep"); assert.equal(a.step(), 2);
   assert.equal(a.SETTINGS.aiConsent, undefined);
   next(a); a.el("aiNo").click();
+  a.go(30000);
+  assert.equal(a.screen(), "prep"); assert.equal(a.step(), 2);
+  next(a);
   assert.equal(a.screen(), "queue");
   a.go(500); a.el("queueCancel").click(); a.go(30000);
   assert.equal(a.screen(), "prep"); assert.equal(a.step(), 2);
