@@ -45,13 +45,16 @@ function counted(ai, over={}) {
     assert.equal(cmd,"EVAL"); assert.match(script,/redis\.call/);
     const keys=["",...args.slice(0,n)];
     const [action,mode,day,month,minute,person,burst,price,owner,tries,all]=args.slice(n);
+    // この模擬では集計のキーだけを分ごとに分ける。実際の60秒窓はLua検査で確認。
+    for (const i of [4,6]) keys[i]+="/"+Math.floor(args[n+11]/60000);
     const get=i=>kv.counts.get(keys[i])||0;
     const set=(i,v,ttl=172800)=>{kv.counts.set(keys[i],v);kv.ttl.set(keys[i],ttl);};
     const ok=(...result)=>({ok:true,json:async()=>({result})});
+    if(action==="failed"||action==="finish") return ok("ok",get(7),0,0,0);
     if(action==="login"){
       if(get(11)>=tries) return ok("limit-person");
       if(get(10)>=all) return ok("limit-total");
-      set(10,get(10)+1); set(11,get(11)+1); return ok("ok");
+      if(mode!=="valid"){set(10,get(10)+1); set(11,get(11)+1);} return ok("ok");
     }
     if(action==="pause") set(1,1);
     if(action==="resume") set(1,0);
@@ -62,8 +65,8 @@ function counted(ai, over={}) {
     if(call.price!==price) return ok("ticket-mismatch");
     if(!call.paid && !owner && get(7)+price>30) return ok("tickets",get(7));
     if(action==="settle"){
-      if(!call.paid){ set(7,get(7)+price);call.paid=1; }
-      return ok("ok",get(7),level);
+      if(!call.paid&&!owner){ set(7,get(7)+price);call.paid=1; }
+      return ok("ok",get(7),level,owner?0:price,get(7));
     }
     if(get(1)) return ok("paused");
     if(get(3)>=month) return ok("limit-month");
@@ -227,9 +230,9 @@ test("オーナーコードは、合えば200、違うときと未設定のと�
 
 test("公開版の関数と手元のサーバーは、同じ番号と中身を返す", async (t) => {
   const realFetch = globalThis.fetch, saved = { ...process.env };
-  Object.assign(process.env, ENV, KV); delete process.env.GEMINI_MODEL;
+  Object.assign(process.env, ENV, KV,{VERCEL_ENV:'production',MEEGRI_AUDIENCE:'adult',MEEGRI_PROJECT_CHECKED:'1'}); delete process.env.GEMINI_MODEL;
   globalThis.fetch = counted(fakeAI(GOOD)).deps.fetch;
-  t.after(() => { globalThis.fetch = realFetch; for (const k of Object.keys({ ...ENV, ...KV })) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } });
+  t.after(() => { globalThis.fetch = realFetch; for (const k of Object.keys({ ...ENV, ...KV, VERCEL_ENV:null,MEEGRI_AUDIENCE:null,MEEGRI_PROJECT_CHECKED:null })) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } });
 
   // ポートは開かず、サーバーの処理へ直接渡す。7バイトずつに切り、文字の途中で分かれて届く場合も通す
   const local = (method, raw) => new Promise((resolve) => {
@@ -287,7 +290,12 @@ test("練習方法を返答に反映し、AI待ちの間は時計を止め、本
     app.go(7999); assert.ok(app.state.running);
     app.go(1); assert.ok(app.state.timeUp);
     app.go(3100); await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(judge.calls.length, quick ? 0 : 1);
+    assert.equal(judge.calls.length,0);
+    if(!quick){
+      app.el("askCoach").click();
+      await new Promise(resolve=>setImmediate(resolve));
+    }
+    assert.equal(judge.calls.length,quick?0:1);
     if (!quick) {
       const grading = judge.calls[0].body.systemInstruction.parts[0].text;
       assert.match(grading, /持ち時間.*沈黙の長さを推測せず/);
@@ -514,7 +522,7 @@ test("参加券を開いた後、別の画面が最後の1回を使ったら送�
   assert.equal(a.state.aiAllowed, false); assert.equal(requests, 0);
 });
 
-test("画面は上限の番号を受けたら知らせ、その日はもうAIを呼ばない", async () => {
+test("画面は上限の番号を受けたら知らせ、しばらく回線の再確認を待つ", async () => {
   const kv = counted(fakeAI(GOOD),{now:Date.now});
   let calls = 0;
   const app = loadApp(["MEMBERS", "HISTORY", "state", "aiReply", "aiRemaining", "aiCanUse", "SETTINGS", "aiAllowedNow"], {
@@ -527,7 +535,7 @@ test("画面は上限の番号を受けたら知らせ、その日はもうAIを
   assert.equal(app.state.aiAllowed, false);
   assert.equal(app.aiRemaining(), 29);
   assert.equal(app.aiAllowedNow(), false);
-  assert.equal(app.sandbox.document.body.children.at(-1).textContent, "この回線の本日の受付は終了しました。台本で続けます。");
+  assert.equal(app.sandbox.document.body.children.at(-1).textContent, "この回線の今日の受付は終了しました。同じWi-Fiでは枠を共有します。");
 });
 
 test("同じ通話の二重送信でも参加券は一度。残りが足りない場合はAIを呼ばない",async()=>{
@@ -663,7 +671,7 @@ test("管理画面は状況を読んでから二段階で操作する。キャ�
   a.openSettings(); a.el("ownerCode").value=ENV.OWNER_CODE; await a.el("ownerIn").onclick();
   assert.deepEqual(actions,["owner"]);
   await a.el("usageRefresh").onclick();
-  assert.match(a.el("usageStats").textContent,/今日　0 \/ 1000回/);
+  assert.match(a.el("usageStats").textContent,/今日　0 \/ 120回/);
   a.el("usageStop").click(); a.el("usageCancel").click();
   assert.deepEqual(actions,["owner","status"]);
   for(const action of ["pause","resume"]){
