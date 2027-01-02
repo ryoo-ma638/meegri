@@ -75,7 +75,7 @@ test("自動送信を選ぶと最後の認識結果を受けてから1回だけ�
   el("goTalk").click(); el("autoSendToggle").click(); el("goQuick").click(); app.go(2000);
   el("micBtn").click();
   const r = sr.last();
-  r.onresult(heard("今日も", false));
+  r.onresult(heard("今日もかわいいね", false));
   el("micBtn").click();                          // 停止。この時点ではまだ送らない
   assert.strictEqual(state.userTexts.length, 0);
   r.onresult(heard("今日も可愛いね", true));      // 停止の後に届く、最後の結果

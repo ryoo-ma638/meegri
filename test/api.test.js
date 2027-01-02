@@ -249,7 +249,13 @@ test("練習方法を返答に反映し、AI待ちの間は時計を止め、本
     app.go(1); assert.ok(app.state.timeUp);
     app.go(3100); await new Promise((resolve) => setImmediate(resolve));
     assert.equal(judge.calls.length, quick ? 0 : 1);
-    if (!quick) assert.match(judge.calls[0].body.systemInstruction.parts[0].text, /持ち時間.*沈黙の長さを推測せず/);
+    if (!quick) {
+      const grading = judge.calls[0].body.systemInstruction.parts[0].text;
+      assert.match(grading, /持ち時間.*沈黙の長さを推測せず/);
+      assert.match(grading, /短い「うん」も問いに合えば評価/);
+      assert.match(grading, /相手の反応20点/);
+      assert.match(grading, /暴言は44点以下/);
+    }
   }
 });
 
@@ -404,6 +410,67 @@ test("オーナーコードは1人1日10回まで。正しい合い札なら回�
   assert.notEqual((await kv.ask({ mode: "owner", code: "new" }, "198.51.100.2", { env: { ...kv.deps.env, OWNER_CODE: "new" } })).body.pass, body.pass);
 });
 
+test("AI会話は無言退出では減らず、返答・表情・採点を頼んでも通話ごとに1回だけ減る", async () => {
+  const requests = [];
+  const a = loadApp.practice(["aiRemaining", "aiReply", "closingFace", "aiEvaluate"], {
+    fetch: async (_, opts) => {
+      const mode = JSON.parse(opts.body).mode || "reply";
+      requests.push(mode);
+      return { ok: true, json: async () => mode === "evaluate" ? VERDICT : GOOD };
+    },
+  }, { aiConsent: true });
+  const leave = () => { a.el("leaveBtn").click(); a.el("leaveBtn").click(); };
+  for (let i = 0; i < 5; i++) { a.quick(1); leave(); }
+  assert.equal(a.aiRemaining(), 5); assert.equal(requests.length, 0);
+  for (let left = 5; left > 0; left--) {
+    a.quick(1);
+    assert.equal(a.aiRemaining(), left);
+    assert.ok(await a.aiReply("おはよう", a.state.member));
+    assert.equal(a.aiRemaining(), left - 1);
+    assert.ok(await a.aiReply("元気？", a.state.member));
+    await a.closingFace("またね");
+    assert.ok(await a.aiEvaluate());
+    assert.equal(a.aiRemaining(), left - 1);
+    leave();
+  }
+  assert.deepEqual(requests.slice(-4), ["reply", "reply", "closing", "evaluate"]);
+  a.quick(1);
+  assert.equal(a.state.aiAllowed, false);
+  assert.match(a.el("practiceReply").textContent, /台本.*0回/);
+  a.go(2000); a.el("talkInput").value = "おはよう";
+  a.el("talkInput").dispatchEvent({ type: "input" }); a.el("sendBtn").click();
+  a.go(2000); await new Promise((r) => setImmediate(r));
+  assert.equal(requests.length, 20); assert.equal(a.state.replies, 1);
+});
+
+test("時間切れの声で初めて表情を頼む場合も1回。文字の下書きだけなら減らない", () => {
+  const requests = [];
+  const a = loadApp.practice(["aiRemaining"], {
+    fetch: async (_, opts) => { requests.push(JSON.parse(opts.body)); return { ok: true, json: async () => GOOD }; },
+  }, { aiConsent: true });
+  for (const voice of [false, true]) {
+    a.quick(1); a.go(9000);
+    a.el("talkInput").value = "ありがとう";
+    a.state.voiceDraft = voice;
+    a.go(1000);
+    assert.equal(a.aiRemaining(), voice ? 4 : 5);
+    assert.equal(requests.length, voice ? 1 : 0);
+    a.go(3200);
+  }
+  assert.equal(requests[0].mode, "closing");
+});
+
+test("参加券を開いた後、別の画面が最後の1回を使ったら送信前に台本へ切り替わる", async () => {
+  let requests = 0;
+  const a = loadApp.practice(["aiReply", "rlSave", "todayStr"], {
+    fetch: async () => { requests++; return { ok: true, json: async () => GOOD }; },
+  }, { aiConsent: true });
+  a.quick(1); assert.ok(a.state.aiAllowed);
+  a.rlSave({ date: a.todayStr(), count: 5 });
+  assert.equal(await a.aiReply("こんにちは", a.state.member), null);
+  assert.equal(a.state.aiAllowed, false); assert.equal(requests, 0);
+});
+
 test("画面は上限の番号を受けたら知らせ、その日はもうAIを呼ばない", async () => {
   const kv = counted(fakeAI(GOOD));
   let calls = 0;
@@ -412,7 +479,7 @@ test("画面は上限の番号を受けたら知らせ、その日はもうAIを
   });
   app.SETTINGS.aiConsent = true; app.state.member = app.MEMBERS[0]; app.state.aiAllowed = true;
   assert.ok(await app.aiReply("やあ", app.MEMBERS[0])); assert.ok(await app.aiReply("元気？", app.MEMBERS[0]));
-  assert.equal(app.aiRemaining(), 5);
+  assert.equal(app.aiRemaining(), 4);
   assert.equal(await app.aiReply("ねえ", app.MEMBERS[0]), null);
   assert.equal(app.state.aiAllowed, false);
   assert.equal(app.aiRemaining(), 0);

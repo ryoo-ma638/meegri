@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const loadApp = require("./load-app");
 
-const NAMES = ["endTalk", "toggleMic", "checkIdle", "pauseTalk", "resumeTalk", "choosePerm", "needMedia", "media", "tts", "faceState", "withoutPlayback", "screen:()=>screenNow"];
+const NAMES = ["endTalk", "toggleMic", "checkIdle", "pauseTalk", "resumeTalk", "choosePerm", "needMedia", "media", "tts", "faceState", "withoutPlayback", "goBack", "topModal", "screen:()=>screenNow"];
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X)";
 function open({ iphone = false, media, mic = true, delayed = false, delayVoice = false, idolFirst = true } = {}) {
   const made = [], spoken = [], order = [];
@@ -657,6 +657,50 @@ test("自動送信がオンでも、音声認識が通信エラーで途切れ�
   }
 });
 
+test("途中の声をキーボードや許可エラーから文字に切り替えても、時間切れの注意と取り消しが残る",()=>{
+  for(const via of ["キーボード","許可エラー","パソコンの許可エラー"]){
+    for(const action of ["そのまま","打ち直す","取り消す"]){
+      const a=open({iphone:true}); a.quick(1);
+      if(via.startsWith("パソコン")) a.sandbox.window.matchMedia=()=>({matches:true});
+      const r=speakAfterGreeting(a), late=r.onresult;
+      r.onresult(heard("あのね"));
+      if(via==="キーボード") a.el("kbBtn").click();
+      else{
+        r.onerror({error:"service-not-allowed"});
+        a.el("voiceHelp").querySelector(".useText").click();
+      }
+      late(heard("後から来た言葉",true));
+      const input=a.el("talkInput");
+      assert.equal(input.value,"あのね");
+      assert.ok(!a.state.recording && a.state.reviewing && !a.el("voiceCheck").hidden);
+      assert.match(a.el("voiceCheck").querySelector("label").textContent,/時間切れ.*送信/);
+      if(action==="取り消す") a.el("discardVoice").click();
+      if(action==="打ち直す"){
+        input.value="文字で書き直したよ"; input.dispatchEvent({type:"input"});
+      }
+      if(action!=="そのまま") assert.ok(!a.state.voiceDraft && !a.state.reviewing);
+      a.go(left(a)+100);
+      assert.deepEqual([...a.state.userTexts],action==="そのまま"?["あのね"]:[],via+action);
+    }
+  }
+});
+
+test("文字に切り替えて聞き取り候補を選んだ後、書き足した文字は時間切れで送らない",()=>{
+  for(const edit of [true,false]){
+    const a=open({iphone:true}); a.quick(1);
+    const r=speakAfterGreeting(a);
+    r.onresult(heard("めっちゃエーブイ！")); a.el("kbBtn").click();
+    assert.equal(a.el("voiceCorrection").hidden,false);
+    a.el("voiceCorrection").click();
+    const input=a.el("talkInput");
+    assert.equal(input.value,"めっちゃえぐい！");
+    assert.equal(a.el("voiceCorrection").hidden,true);
+    if(edit){ input.value+="まだ書きかけ"; input.dispatchEvent({type:"input"}); }
+    a.go(left(a)+100);
+    assert.deepEqual([...a.state.userTexts],edit?[]:["めっちゃえぐい！"]);
+  }
+});
+
 test("文字を入力したままマイクに戻っても入力欄を隠さない", () => {
   const a = open(); a.quick(); speakAfterGreeting(a);
   const input = a.el("talkInput"); a.el("kbBtn").click();
@@ -725,8 +769,73 @@ test("iPhoneで自動送信を選ぶと自然な区切りで送り、聞き直�
   assert.deepStrictEqual([...a.state.userTexts], ["おはよう"]); assert.deepStrictEqual(r.calls, ["start"], "stop も abort も呼ばない");
   const b = open({ iphone: true }); b.auto(); b.go(2000); b.talkDone(); b.go(400); b.go(5000); b.sr().onend();
   assert.strictEqual(b.order.at(-1), "無音"); b.talkDone(); assert.strictEqual(b.order.at(-1), "start");
-  b.sr().onresult(heard("ねえ", true)); b.toggleMic(); assert.ok(!b.sr().calls.includes("stop"), "タップで送る時も、自然に終わるのを少し待つ");
-  b.go(1300); assert.ok(b.sr().calls.includes("stop"));
+  b.sr().onresult(heard("ねえ", true)); b.toggleMic();
+  assert.deepEqual(b.sr().calls,["start","stop"],"タップした時はすぐに止める");
+  b.sr().onresult(heard("ねえ！",true)); b.sr().onend();
+  assert.deepEqual([...b.state.userTexts],["ねえ！"],"句読点の変化だけなら自動送信");
+  const c=open({iphone:true}); c.auto(); const quiet=speakAfterGreeting(c);
+  quiet.onresult(heard("こんにちは")); c.go(4100);
+  assert.deepEqual(quiet.calls,["start"],"自動で区切る時だけ自然に終わるのを待つ");
+  c.go(1100); assert.deepEqual(quiet.calls,["start","stop"]);
+});
+
+test("タップ後に別の言葉が混ざったらタップ時の文で確認し、時間切れでも追加部分を送らない",()=>{
+  for(const action of ["時間切れ","送る","取り消す","終了通知なし"]){
+    const a=open({iphone:true}); a.auto();
+    const r=speakAfterGreeting(a); r.onresult(heard("あのね"));
+    a.el("micBtn").click(); assert.deepEqual(r.calls,["start","stop"]);
+    a.go(1100); r.onresult(heard("あのねいまのなし"));
+    assert.ok(a.state.reviewing && !a.el("voiceCheck").hidden);
+    assert.match(a.el("voiceCheck").querySelector("label").textContent,/タップ時/);
+    r.onresult(heard("あのね今のなし",true));
+    if(action!=="終了通知なし") r.onend();
+    else a.go(1800);
+    assert.equal(a.el("talkInput").value,"あのね");
+    assert.equal(a.state.exchanges,0);
+    if(action==="取り消す") a.el("discardVoice").click();
+    if(action==="送る") a.el("sendBtn").click();
+    else a.go(left(a)+100);
+    assert.deepEqual([...a.state.userTexts],action==="取り消す"?[]:["あのね"]);
+  }
+});
+
+test("確定待ちの途中で内容が変わっても、すぐ取り消しや言い直しができ、前の通知では戻らない",()=>{
+  for(const action of ["取り消す","言い直す"]){
+    const a=open({iphone:true}); a.auto();
+    const r=speakAfterGreeting(a); r.onresult(heard("あのね")); a.toggleMic();
+    const end=r.onend, late=r.onresult;
+    late(heard("またね",true)); r.onerror({error:"not-allowed"});
+    assert.ok(a.state.reviewing && a.el("voiceHelp").hidden);
+    a.el(action==="取り消す"?"discardVoice":"sayAgain").click();
+    late(heard("前の言葉",true)); end();
+    assert.ok(!a.state.reviewing && !a.state.voiceDraft && !a.state.exchanges);
+    assert.equal(a.el("talkInput").value,"");
+    if(action==="言い直す"){ a.talkDone(); assert.ok(a.state.recording && a.sr()!==r); }
+  }
+});
+
+test("エービー型やエイビーシーを勝手に書き換えず、曖昧な聞き取りは選んだ場合だけ直す",()=>{
+  for(const auto of [true,false]){
+    for(const text of ["私はエービー型だよ","エイビーシーの歌","AV機器を買った","DVDとAVケーブル"]){
+      const a=open({iphone:true}); if(auto) a.auto(); else a.quick();
+      const r=speakAfterGreeting(a); r.onresult(heard(text,true)); r.onend();
+      if(!auto){
+        assert.equal(a.el("talkInput").value,text);
+        assert.ok(a.el("voiceCorrection").hidden);
+        a.el("sendBtn").click();
+      }
+      assert.deepEqual([...a.state.userTexts],[text]);
+    }
+    for(const fix of [true,false]){
+      const a=open({iphone:true}); if(auto) a.auto(); else a.quick();
+      const r=speakAfterGreeting(a); r.onresult(heard("めっちゃエーブイ！",true)); r.onend();
+      assert.ok(a.state.reviewing && !a.el("voiceCorrection").hidden && !a.state.exchanges);
+      assert.equal(a.el("talkInput").value,"めっちゃエーブイ！");
+      if(fix) a.el("voiceCorrection").click();
+      a.el("sendBtn").click();
+      assert.deepEqual([...a.state.userTexts],[fix?"めっちゃえぐい！":"めっちゃエーブイ！"]);
+    }
+  }
 });
 
 test("iPhone：聞こえないまま止まったら一度聞き直し、それでもだめなら文字で話せると伝える", () => {
@@ -752,6 +861,77 @@ test("「使う」と決めた人には、通話がつながる前に1回だけ�
   let n = 0; const a = open({ media: async () => { n++; return { getTracks: () => [] }; } });
   a.media.asked = false; assert.ok(a.needMedia()); a.quick(); assert.ok(!a.state.running);
   await flush(); assert.ok(a.state.running); assert.strictEqual(n, 1); assert.ok(!a.needMedia());
+});
+
+function delayedMedia(){
+  const requests=[], tracks=[];
+  const a=open({idolFirst:false,media:constraints=>new Promise((resolve,reject)=>{
+    requests.push({constraints,reject,allow:()=>resolve({getTracks:()=>[{stop(){tracks.push("stop");}}]})});
+  })});
+  a.media.asked=false;
+  return Object.assign(a,{requests,tracks});
+}
+
+test("初回に文字を選び直したら、前の許可が遅れても設定を戻さず、別の機器を再要求しない",async()=>{
+  for(const result of ["許可","機器なし"]){
+    const a=delayedMedia(); a.el("permBoth").click(); a.el("permMic").click();
+    assert.equal(a.requests.length,1);
+    assert.ok(!a.el("permWaiting").hidden && a.el("permBoth").disabled);
+    a.el("permNo").click();
+    assert.ok(a.el("permWaiting").hidden && !a.SETTINGS.mic && !a.SETTINGS.cam);
+    if(result==="許可") a.requests[0].allow();
+    else a.requests[0].reject({name:"NotFoundError"});
+    await flush();
+    assert.ok(!a.SETTINGS.mic && !a.SETTINGS.cam && !a.media.noMic);
+    assert.equal(a.requests.length,1);
+    assert.equal(a.tracks.length,result==="許可"?1:0);
+  }
+});
+
+test("再訪の許可待ちでは連打しても通話は一度だけ。文字で続けた後に届く許可で一言目を消さない",async()=>{
+  for(const via of ["許可を待つ","文字で続ける"]){
+    const a=delayedMedia(); a.quick(1); a.quick(1);
+    assert.equal(a.topModal(),"mediaWait");
+    assert.equal(a.requests.length,1); assert.ok(!a.state.running);
+    if(via==="許可を待つ"){
+      a.requests[0].allow(); await flush();
+      assert.ok(a.state.running && a.state.voice);
+    }else{
+      a.el("mediaText").click(); a.el("mediaText").click();
+      assert.ok(a.state.running && !a.state.voice && a.SETTINGS.mic);
+      const id=a.state.callId;
+      a.el("talkInput").value="最初のひとこと"; a.el("talkInput").dispatchEvent({type:"input"});
+      a.el("sendBtn").click(); assert.equal(a.state.exchanges,1);
+      a.requests[0].allow(); await flush();
+      assert.equal(a.state.callId,id);
+      assert.deepEqual([...a.state.userTexts],["最初のひとこと"]);
+    }
+    assert.equal(a.topModal(),"");
+    assert.equal(a.tracks.length,1);
+  }
+});
+
+test("許可待ちから戻って選び直したら、前の拒否や成功は新しい許可待ち・通話を上書きしない",async()=>{
+  for(const mode of ["すぐ話す","本番","リハーサル"]){
+    const a=delayedMedia();
+    if(mode==="すぐ話す") a.quick();
+    else{
+      a.el(".mode-opener").click();
+      if(mode==="本番") a.el("goQueue").click();
+      else{ a.el("openRehearsal").click(); for(let i=0;i<3;i++) a.el("prepNext").click(); }
+    }
+    assert.equal(a.topModal(),"mediaWait");
+    a.goBack(); assert.equal(a.topModal(),"");
+    if(mode==="リハーサル"){
+      assert.equal(a.screen(),"prep"); a.el("prepNext").click();
+    }else a.quick();
+    assert.equal(a.requests.length,2);
+    a.requests[0].reject({name:"NotAllowedError"}); await flush();
+    assert.ok(!a.media.noMic && !a.state.running);
+    assert.equal(a.topModal(),"mediaWait");
+    a.requests[1].allow(); await flush(); a.waitForCall();
+    assert.ok(a.state.voice && a.el("voiceHelp").hidden);
+  }
 });
 
 test("文字で始めた通話は文字入力が主役。確認中の取り消しや全消去で未送信の声を残さない",()=>{
