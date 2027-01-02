@@ -1686,6 +1686,18 @@
   #passName::placeholder{color:var(--soft)}
   #passSheet :is(.profchip,.profdel,.ri-prev){overflow-wrap:anywhere;max-width:100%}
   #passSheet #memToggle{margin-top:10px}
+  .modes .ticket-edges:has(+.wallet){border-radius:12px 12px 0 0}
+  .modes .ticket-edges + .wallet{margin:0 0 5px;border-radius:0 0 12px 12px;border-top:1px dashed var(--paper-edge);padding-block:7px}
+  .prep-ticket .wallet{padding-inline:0;border-top:1px dashed var(--paper-edge);border-radius:0}
+  .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:8px 0;border-radius:12px;background:var(--paper);color:var(--wine);text-align:left}
+  .wallet b,.wallet span{display:block;font-size:15px;line-height:1.45}
+  .wallet span{font-size:13px;font-weight:500;margin-top:2px}
+  .wallet button{font:inherit;font-size:14px;font-weight:bold;min-height:44px;flex:none;padding:0 10px;border:1px solid currentColor;border-radius:12px;color:inherit;background:none}
+  .wallet button:active{background:var(--wine);color:var(--paper)}
+  .wallet div{min-width:0}
+  @media(max-width:360px){.wallet span{font-size:13px}.wallet button{padding-inline:6px}}
+  #ticketReceipt{border-top:1px dashed var(--paper-edge);padding-top:8px;margin:10px 0;font-size:14px;line-height:1.55;color:var(--wine)}
+  .ownerdata{white-space:pre-line;line-height:1.7;font-size:15px}
   #recordTools > summary,#setModal .ownerbox > summary{padding:12px 0;min-height:46px;cursor:pointer;font-size:15px}
   #setModal .ownerbox{border-top:1px solid var(--edge);margin-top:12px}
   #recordTools .mr-prev{overflow-wrap:anywhere}
@@ -1899,6 +1911,7 @@
         </div>
         <button type="button" id="takeMore" aria-label="参加券を1枚増やす">＋</button>
       </div>
+      <div class="wallet" id="wallet"><div aria-live="polite"><b></b><span></span></div><button type="button" hidden></button></div>
       <p class="ticket-note" id="takeNote"></p>
       <p id="deviceLine"></p>
       <p class="ticket-guide" id="textPolicy" hidden>入力した文字は「送る」かEnterで送った分だけ届きます。</p>
@@ -2025,6 +2038,7 @@
             <div aria-live="polite" aria-atomic="true"><b id="prepCount"></b><span id="prepSec"></span></div>
             <button type="button" id="prepMore" aria-label="参加券を1枚増やす">＋</button>
           </div>
+          <div class="wallet" id="prepWallet"><div aria-live="polite"><b></b><span></span></div><button type="button" hidden></button></div>
           <div class="day-ticket" id="prepDayTicket" hidden><span></span><button type="button" id="prepOne">1枚にする</button></div>
           <label for="prepNick">呼ばれたい名前 <span>任意</span></label>
           <input id="prepNick" maxlength="28" placeholder="例）そら（誕生日）" autocomplete="off" enterkeyhint="done">
@@ -2148,6 +2162,7 @@
       </div>
       <div id="encoreBadge" role="status" hidden></div>
       <div class="idolfb" id="idolFb"></div>
+      <p id="ticketReceipt" hidden></p>
       <p id="promiseHint" hidden></p>
       <p id="recordStatus" role="status" hidden></p>
       <p id="rehearsalRecap" hidden></p>
@@ -2945,6 +2960,11 @@ function refreshRecords(){
 }
 function syncOtherTab(){
   const changed=refreshRecords();
+  if(document.getElementById("practiceModes").open && state.ticket) updateTicketPreview();
+  if(screenNow==="prep" && prepDraft){
+    paintWallet(prepDraft.ticket.count,true);
+    prepEl("checkReply").textContent=replyLabel(prepDraft.ticket.count);
+  }
   if(!changed && PLAY.today?.d===ymd()) return;
   if(screenNow==="home"){
     updateMemRow(); updateNameReuse(); syncWays();
@@ -2961,39 +2981,112 @@ window.addEventListener("storage",syncOtherTab);
 window.addEventListener("pageshow",syncOtherTab);
 window.addEventListener("focus",syncOtherTab);
 
-// ===== AI利用の制限（通話は1日N回・端末内）。呼び出しの回数は、サーバー側（lib/limit.js）でも1人分と全員分を数える =====
-const RL_KEY="meegri_rl_v1";
-const AI_DAILY_LIMIT=5;
-// オーナーコードはサーバー側(.env / Vercel環境変数 OWNER_CODE)で照合する＝クライアント(公開JS)には持たせない
-// 合えば合い札（64文字）が返り、AIを呼ぶ時に送ると、サーバー側も回数を数えない
-function ownerPass(){ try{ var p=localStorage.getItem("meegri_owner")||""; return /^[0-9a-f]{64}$/.test(p)?p:""; }catch(e){ return ""; } }
+// 参加券はブラウザごと。日本時間の0時に30枚。会話の保存設定から独立。
+const RL_KEY="meegri_tickets_v2", DAILY_TICKETS=30;
+let ownerAdmin="", volatileWallet=null;
+function ownerPass(){ try{ const p=localStorage.getItem("meegri_owner")||""; return /^[0-9a-f]{64}$/.test(p)?p:""; }catch(e){ return ""; } }
 function isOwner(){ return !!ownerPass(); }
-function todayStr(){ try{ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }catch(e){ return "x"; } }
-function rlLoad(){ try{ var o=JSON.parse(localStorage.getItem(RL_KEY))||{}; if(o.date!==todayStr()) o={date:todayStr(),count:0}; return o; }catch(e){ return {date:todayStr(),count:0}; } }
-function rlSave(o){ try{ localStorage.setItem(RL_KEY, JSON.stringify(o)); }catch(e){} }
-function aiRemaining(){ if(isOwner()) return Infinity; var o=rlLoad(); return o.full ? 0 : Math.max(0, AI_DAILY_LIMIT - (o.count||0)); }
-function aiCanUse(){ return isOwner() || aiRemaining()>0; }
-function aiConsume(){ if(isOwner()) return; var o=rlLoad(); o.count=(o.count||0)+1; rlSave(o); }
-const AI_FULL_TEXT="今日のAI会話の上限になったので、台本モードで進みます";
-function aiStop(){ var o=rlLoad(); o.full=true; rlSave(o); state.aiAllowed=false; notice(AI_FULL_TEXT); }   // サーバーが上限（429）と答えたら、今日はもう呼ばない
-function aiQuotaText(){
-  if(isOwner()) return "AI会話の回数に上限はありません。通話時間は参加券で決まります。";
-  const left=aiRemaining();
-  if(!left) return "今日のAI会話は残り0回です。台本で遊べます。";
-  return "このブラウザでは今日あと"+left+"回（1日"+AI_DAILY_LIMIT+"回まで）。通話ごとに、最初にAIへ送ったときに1回使います。";
+function todayStr(){ return new Date(Date.now()+32400000).toISOString().slice(0,10); }
+function ticketId(){
+  const b=new Uint8Array(16);
+  if(typeof crypto!=="undefined" && crypto.getRandomValues) crypto.getRandomValues(b);
+  else for(let i=0;i<b.length;i++) b[i]=Math.floor(Math.random()*256);
+  return Array.from(b,n=>n.toString(16).padStart(2,"0")).join("");
 }
-// 接続だけなら数えない。返事・最後の表情・採点は、どれが最初でも同じ通話で1回。
-async function requestAi(options){
-  if(state.aiAllowed===false) return null;
-  // 接続後に別の画面で上限に達することもある。残り1回で始めた通話は最後まで続ける。
-  if(!isOwner() && (rlLoad().full || (!state.aiCounted && !aiCanUse()))){
-    state.aiAllowed=false; notice(AI_FULL_TEXT); return null;
+function rlSave(o){
+  volatileWallet=o;
+  try{ localStorage.setItem(RL_KEY,JSON.stringify(o)); }catch(e){}
+}
+function rlLoad(){
+  let o=volatileWallet;
+  try{ o=JSON.parse(localStorage.getItem(RL_KEY)) || o; }catch(e){}
+  if(!o || o.date!==todayStr() || !Number.isInteger(o.count) || o.count<0 || o.count>DAILY_TICKETS){
+    o={date:todayStr(),count:0};
   }
-  const call=state.callId, request=fetch("/api/reply",options);
-  if(!state.aiCounted){ state.aiCounted=true; aiConsume(); }
-  const res=await request;
-  if(res.status===429 && call===state.callId) aiStop();
-  return res;
+  return o;
+}
+function aiRemaining(){ return isOwner()?Infinity:DAILY_TICKETS-rlLoad().count; }
+function aiBlock(count=state.ticket?.count||1){
+  const o=rlLoad();
+  if(o.until>Date.now()) return o.reason||"busy";
+  if(o.full) return o.full;
+  if(aiRemaining()<count) return "tickets";
+  return "";
+}
+function aiCanUse(count){ return !aiBlock(count); }
+function scriptReason(reason){
+  if(reason==="reserved") return "今日の残り枠は利用の少ない回線を優先しています。台本で続けます。";
+  if(reason==="limit-month") return "今月のAI受付は終了しました。台本で何度でも遊べます。";
+  if(reason==="tickets") return aiRemaining()?"参加券が足りません。枚数を減らすか、台本で遊べます。":"今日の参加券は使い切りました。台本で何度でも遊べます。";
+  if(reason==="paused") return "AIの受付は休止中です。台本で続けます。";
+  if(reason==="limit-person") return "この回線の本日の受付は終了しました。台本で続けます。";
+  if(reason==="limit-total") return "今日のAI受付は終了しました。台本で何度でも遊べます。";
+  if(reason==="call-full") return "ここからは台本で続けます。追加の券は使いません。";
+  if(reason==="offline") return "AIにつながりませんでした。台本で続けます。";
+  return "ただいまミーグリ受付が混み合っています。台本で続けます。";
+}
+function aiQuotaText(){
+  if(isOwner()) return "オーナーは参加券を消費しません。全体と回線の利用上限、受付停止は共通です。";
+  return "今日の参加券はあと"+aiRemaining()+"枚。毎日0時（日本時間）に30枚に戻ります。最初のAIの返事で、選んだ枚数を一度だけ使います。台本は何度でも遊べます。";
+}
+function ticketInfo(){
+  if(!state.aiTicket){
+    const o=rlLoad();
+    if(!/^[0-9a-f]{32}$/.test(o.wallet)){ o.wallet=ticketId(); rlSave(o); }
+    state.aiTicket={wallet:o.wallet,call:ticketId(),count:state.ticket?.count||1};
+    state.aiDate=o.date;
+  }
+  return state.aiTicket;
+}
+function aiStop(reason,used){
+  const o=rlLoad();
+  if(Number.isInteger(used) && used>=0 && used<=30) o.count=Math.max(o.count,used);
+  if(["limit-person","limit-total","limit-month","reserved"].includes(reason)) o.full=reason;
+  else if(reason!=="call-full" && reason!=="tickets"){
+    o.reason=reason; o.until=Date.now()+(reason==="busy"?60000:30000);
+  }
+  rlSave(o);
+  state.aiAllowed=false;
+  state.aiEnd=reason;
+  if(reason!=="local-score") notice(scriptReason(reason));
+}
+async function requestAi(options){
+  if(state.aiAllowed===false || SETTINGS.aiConsent!==true) return null;
+  const call=state.callId;
+  const reason=aiBlock(state.aiCounted?0:state.ticket?.count||1);
+  if(reason){ aiStop(reason); return null; }
+  const body=JSON.parse(options.body), ticket=ticketInfo();
+  if(state.aiDate!==todayStr()){ state.aiAllowed=false; notice("日付が変わりました。新しい参加券は次の通話から使えます。"); return null; }
+  if(body.mode==="evaluate" && state.saving) return null;
+  options.body=JSON.stringify({...body,ticket});
+  let res, j;
+  try{ res=await fetch("/api/reply",options); j=await res.json(); }catch(e){}
+  if(call!==state.callId || state.profileRemoved || SETTINGS.aiConsent!==true || ticket!==state.aiTicket) return null;
+  if(!res?.ok || !j){
+    if(body.mode!=="evaluate" && body.mode!=="closing"){
+      const err=j?.error;
+      const reason=["limit-person","limit-total","limit-month","paused","tickets","reserved","call-full","busy"].includes(err)
+        ?err:(res?.status===429 || err==="ai-busy"?"busy":"offline");
+      aiStop(reason,j?.used);
+    }
+    return null;
+  }
+  if(!body.mode && typeof j.reply==="string" && j.reply.trim()){
+    const o=rlLoad(), q=j.quota;
+    if(o.date===state.aiDate && (!q || q.day===o.date)){
+      if(q && !q.owner && Number.isInteger(q.used) && q.used>=0 && q.used<=30) o.count=Math.max(o.count,q.used);
+      else if(!q && !state.aiCounted && !isOwner()) o.count=Math.min(30,o.count+ticket.count);
+      if(q?.level) o.saving=q.level;
+      rlSave(o);
+    }
+    if(q && !q.owner && isOwner()) {
+      ownerAdmin="";
+      try{ localStorage.removeItem("meegri_owner"); }catch(e){}
+    }
+    state.saving=q?.level||0;
+    state.aiCounted=true;
+  }
+  return j;
 }
 
 // ===== 季節・記念イベント（実日付＋推しの誕生日で判定）=====
@@ -4137,6 +4230,20 @@ function performanceImpact(text){
   if(/(?:つらい|辛い|しんど|悲し|苦し|寂し|落ち込|悩ん|怖|こわい|嫌|つまらな)/.test(text)) return "";
   return /鳥肌(?:が)?(?:立っ|たっ)|泣(?:いた|いちゃ|けた|きそう|きました)|涙(?:が|出|で|あふ|溢|止)|感動し|胸(?:が|に)(?:熱|あつ|いっぱい|響|刺さ|ぎゅ)|心に(?:響|刺さ|残)|震えた|グッときた|ぐっときた/.test(text) ? "moved" : "";
 }
+// 短い通話でも、一言の応援やその続きなら待たせずに返せる。
+function localCue(text,m,prompt){
+  const s=text.replace(/[\s、。!！?？…♪♡〜]/g,"");
+  const say=(lines,ask="",emotion="happy")=>({text:lines[MEMBERS.indexOf(m)],emotion,aff:6,mood:4,ask,localCue:true});
+  if(/^(?:今日|明日|あした|これから)?(?:面接|大会|バイト|仕事)(?:がある|ある|だから|なんだ|なので|なんだけど|で|が|を){0,2}(?:エールちょうだい|背中押して)(?:ください|ほしい|ね)?$/.test(s))
+    return say(["いくよ、せーのっ！ 大丈夫、味方だよ！","…ひとつ深呼吸。うん、いってらっしゃい。","両手でパワー送るね！ 受け取った？"],m.id==="koharu"?"power":"");
+  if((state.ask==="power" || /パワー.*受け取った/.test(prompt||"")) && /^(?:うん|はい|届いた|受け取った|ありがとう|もらった)(?:よ|ありがとう)?$/.test(s))
+    return say(["よし、いってらっしゃい！","…よかった。気をつけてね。","えへへ、それお守りにしてね！"],"","shy");
+  if(/^(?:今日|今回)?(?:が|は)?(?:初ミーグリ|初めてのミーグリ|ミーグリ初めて|初参加)(?:だよ|です|なんだ|で緊張してる|で緊張してます)?$/.test(s))
+    return say(["初めて？ じゃあ記念に、一緒にピース！","初めてなんだ。…来てくれてうれしいな。","初めてのミーグリ！ うれしくて手が止まらないよ〜！"],"","shy");
+  if(/^(?:今日|きょう)?(?:は|が)?(?:私|僕|わたし|ぼく)?(?:の)?(?:誕生日|たんじょうび)(?:なんだ|だよ|です|なの|を祝って|お祝いして)$/.test(s))
+    return say(["お誕生日おめでとう！ 最初のお願い、何にする？","お誕生日おめでとう。…一緒にお祝いできたね。","おめでとう！ せーのでろうそく消そっ！"],m.id==="yui"?"open":"");
+  return null;
+}
 function generateReply(text, m, a){
   text=spokenText(text);
   const previous=previousTopic(text,m);
@@ -4223,6 +4330,10 @@ function generateReply(text, m, a){
     const follow=promptReply(text,m,prompt);
     if(follow) return follow;
   }
+  if(!care){
+    const cue=localCue(text,m,prompt);
+    if(cue) return cue;
+  }
   if(!care && !state.ask) text=introTopic(text)||text;
   if(text==="ミーグリ"){
     const line={yui:"ミーグリ！今日は何から話そっか？",hinano:"ミーグリだね。…今日は何を話したかった？",koharu:"ミーグリだ〜！今日はどんなお話する？"};
@@ -4276,14 +4387,12 @@ async function aiReply(text, m){
   text=text.slice(0,AI_TEXT_MAX);
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, state.free?7000:4500), call=state.callId;
   try{
-    var res=await requestAi({ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
+    var j=await requestAi({ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ member:m.id,   // 名前や性格は、サーバー側（lib/ai.js）が番号から引く
         nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(state.free?-16:-8), lead:leadLine(), user:text, free:!!state.free,
         memory:liveMemory(),
         relation: state.jealousy ? {type:"jealousy", name:state.jealousy.name, intensity:state.jealousy.intensity} : (state.loyalty ? {type:"loyalty"} : null), pass:ownerPass() }) });
     clearTimeout(to);
-    if(!res?.ok) return null;
-    var j=await res.json();
     if(!j || !j.reply || call!==state.callId || state.profileRemoved || SETTINGS.aiConsent!==true) return null;       // {error:...} や、退出した通話の返事は捨てる
     HISTORY.push({role:"user",text:text}); HISTORY.push({role:"idol",text:String(j.reply)});
     if(HISTORY.length>16) HISTORY.splice(0,HISTORY.length-16);
@@ -4299,11 +4408,9 @@ async function closingFace(words){
   const call=state.callId, ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),1800);
   try{
-    const res=await requestAi({method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+    const result=await requestAi({method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
       body:JSON.stringify({mode:"closing",member:state.member.id,user:words,pass:ownerPass()})});
-    if(ctrl.signal.aborted || call!==state.callId || !res?.ok) return;
-    const result=await res.json();
-    if(ctrl.signal.aborted || call!==state.callId || state.running || screenNow!=="talk") return;
+    if(ctrl.signal.aborted || call!==state.callId || !result || state.running || screenNow!=="talk") return;
     if(EMOS.includes(result?.emotion)) setFace(result.emotion);
   }catch(e){ /* 間に合わなければ、通話が切れたときの表情を保つ。 */ }
   finally{ clearTimeout(timer); }
@@ -4348,11 +4455,9 @@ async function aiEvaluate(history=HISTORY.slice(-16)){
   var m=state.member;
   var ctrl=new AbortController(); var to=setTimeout(function(){ ctrl.abort(); }, 9000);
   try{
-    var res=await requestAi({ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
+    var j=await requestAi({ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ mode:"evaluate", member:m.id, history, pass:ownerPass() }) });
     clearTimeout(to);
-    if(!res?.ok) return null;
-    var j=await res.json();
     if(!j || typeof j.score!=="number") return null;   // ランクは点から決める（AIのランクは使わない）
     return j;
   }catch(e){ clearTimeout(to); return null; }
@@ -4652,14 +4757,56 @@ function openAiAsk(next,returnTo="参加券"){
   document.getElementById("aiNo").onclick=function(){ choose(false); };
   showModal("aiModal");
 }
-function aiAllowedNow(){ return SETTINGS.aiConsent===true && aiCanUse(); }
-function needsAiChoice(){ return SETTINGS.aiConsent===undefined && aiCanUse(); }
-function replyLabel(){
+function aiAllowedNow(count){ return SETTINGS.aiConsent===true && !state.scriptOnce && aiCanUse(count); }
+function needsAiChoice(){ return SETTINGS.aiConsent===undefined && aiCanUse(1); }
+function replyLabel(count){
   if(needsAiChoice()) return "AIは選択制";
-  if(SETTINGS.aiConsent!==true) return "台本";
-  if(isOwner()) return "AI会話";
-  const left=aiRemaining();
-  return left ? "AI 今日あと"+left+"回" : "台本（AI残り0回）";
+  if(!aiAllowedNow(count)) return "台本";
+  return isOwner()?"AI会話":"AI あと"+aiRemaining()+"枚";
+}
+let walletRefresh;
+function refreshWalletLater(){
+  if(!window.setTimeout) return;
+  window.clearTimeout(walletRefresh);
+  const now=Date.now(), nextDay=86400000-((now+32400000)%86400000), wait=rlLoad().until-now;
+  walletRefresh=window.setTimeout(()=>{
+    if(screenNow==="prep" && prepDraft) {
+      paintWallet(prepDraft.ticket.count,true);
+      prepEl("checkReply").textContent=replyLabel(prepDraft.ticket.count);
+      if(prepI===2 && prepDraft.mic) prepEl("prepHint").textContent="通話後に採点します。"+voiceDeadlineNote()+"。";
+    } else if(document.getElementById("practiceModes").open) updateTicketPreview();
+  },Math.min(nextDay,wait>0?wait:nextDay)+100);
+}
+function paintWallet(count,prep=false){
+  refreshWalletLater();
+  const el=document.getElementById(prep?"prepWallet":"wallet");
+  const toggle=el.querySelector("button"), info=el.querySelector("span");
+  const blocked=aiBlock(count), consent=SETTINGS.aiConsent===true;
+  const left=aiRemaining(), active=aiAllowedNow(count);
+  if(prep) state.prepAi=active;
+  else if(!state.running && screenNow==="home") state.previewAi=active;
+  el.querySelector("b").textContent=isOwner()?"オーナー":"参加券　"+left+"枚";
+  info.textContent=blocked?scriptReason(blocked):!consent
+    ?(needsAiChoice()?"AI会話で使用。台本は何度でも遊べます。":"台本で練習。券は使いません。")
+    :state.scriptOnce?"今回は台本。券は使いません。"
+    :isOwner()?"全体の受付枠は共通です。"
+    :rlLoad().saving?"AI枠が残り少ないため、会話の途中から台本になることがあります。"
+    :"最初のAIの返事で"+count+"枚使用。毎日0時に30枚。";
+  toggle.hidden=!!blocked || !consent;
+  toggle.textContent=active?"台本で練習":"AIに戻す";
+  toggle.onclick=()=>{
+    state.scriptOnce=!state.scriptOnce;
+    if(prep){ paintWallet(count,true); prepEl("checkReply").textContent=replyLabel(count); }
+    else{ updateTicketPreview(); syncWays(); }
+  };
+}
+function showReceipt(){
+  const p=document.getElementById("ticketReceipt");
+  p.hidden=SETTINGS.aiConsent!==true || isOwner();
+  if(p.hidden) return;
+  const spent=state.aiCounted?state.aiTicket?.count||0:0;
+  const prefix=state.aiEnd?({paused:"AI受付は休止中です。",busy:"混雑のため台本で続けました。",offline:"接続できず台本で続けました。",tickets:"今回は台本で練習しました。"}[state.aiEnd]||(spent?"途中から台本で続けました。":"今回は台本で練習しました。"))+" ":"";
+  p.textContent=prefix+(spent?"参加券を"+spent+"枚使いました。":"参加券は使っていません。")+" 残り"+aiRemaining()+"枚";
 }
 function startQueue(){
   if(!refreshEntry()) return;
@@ -5674,6 +5821,7 @@ function prepTicket(delta){
   const t=prepDraft.ticket=makeTicket(prepDraft.ticket.count+delta);
   const sec="約"+talkSec(t,state.diff)+"秒";
   showDayTicket(t.count,true);
+  paintWallet(t.count,true);
   prepEl("prepCount").textContent=t.label;
   prepEl("prepSec").textContent=sec;
   prepEl("prepLess").disabled=t.count===TK_MIN;
@@ -5776,7 +5924,7 @@ function renderPrep(step){
     mem.onclick=()=>{ prepDraft.memory=!prepDraft.memory; setSwitch(mem,prepDraft.memory); previewGoal("rehearsal"); };
     prepEl("checkVoice").textContent=prepDraft.mic?(SETTINGS.autoSend?"声・自動送信":"声・送る前に確認"):"文字";
     prepEl("checkCamera").textContent=prepDraft.cam?"オン（端末内のみ）":"オフ";
-    prepEl("checkReply").textContent=replyLabel();
+    prepEl("checkReply").textContent=replyLabel(prepDraft.ticket.count);
   }
   previewGoal("rehearsal");
   prepEl("prepHint").innerHTML=[
@@ -5829,7 +5977,7 @@ function startRehearsal(){
 /* ============================================================
    8.5 すぐ話す練習：選んだ枚数の時間だけ話す。受付を省き、通話後に任意で採点
    ============================================================ */
-const FREE_TURNS=30;                  // この往復を過ぎたら、推しから「そろそろかな」と言う（AIの1日の上限＝5回の通話×約30往復に収める）
+const FREE_TURNS=30;                  // この往復を過ぎたら、推しから「そろそろかな」と言う
 const FREE_WAIT_MS=[20000,60000];     // 黙っている時に声をかけるまで。2回言ったら、話し始めるまで静かに待つ
 // 第一声はあいさつだけ。{n}＝「そら、」（名前が無ければ空）
 const FREE_OPEN={
@@ -5851,6 +5999,8 @@ function updateTicketPreview(){
   const quick=document.getElementById("goQueue").hidden;
   const t=state.ticket, seconds=practiceSeconds(quick);
   showDayTicket(t.count);
+  paintWallet(t.count);
+  syncSending();
   document.getElementById("quickTime").textContent=t.label+"・"+t.sec+"秒";
   document.getElementById("takeLess").disabled=t.count<=TK_MIN;
   document.getElementById("takeMore").disabled=t.count>=TK_MAX;
@@ -6027,8 +6177,10 @@ function startTalk(){
   state.challenge=state.activeGoal?.id || null;
   state.retryGoal=null;
   // AIの利用回数が上限に達したら台本へ切り替える。通話の持ち時間は共通。
-  state.aiAllowed = aiAllowedNow();
-  state.aiCounted=false;
+  state.aiAllowed=aiAllowedNow() && (state.rehearsal?state.prepAi:state.previewAi)!==false;
+  state.aiEnd=SETTINGS.aiConsent===true && !state.scriptOnce?aiBlock():"";
+  state.scriptOnce=false;
+  state.aiCounted=false; state.aiTicket=null; state.saving=0;
   state.timeUp=false; state.hadDraft=false; state.endedByBye=false; state.lastVoice=null; state.sentAtZero=false;
   document.getElementById("screen-talk").classList.remove("listening-end");
   state.autoSend=SETTINGS.autoSend===true;
@@ -6085,7 +6237,7 @@ function startTalk(){
   if(state.purpose) sysMsg("今回だけのひと言　"+state.purpose);
   if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
   if(!state.aiAllowed){
-    if(SETTINGS.aiConsent===true) notice(rlLoad().full ? AI_FULL_TEXT : "今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
+    if(SETTINGS.aiConsent===true) notice(state.aiEnd?scriptReason(state.aiEnd):"今回は台本で練習します。参加券は使いません。");
     else if(state.free) sysMsg("台本での練習です。返事が話題と合わないことがあります。");
     else sysMsg("台本モードで進みます（AI会話は設定でオンにできます）");
   }
@@ -6665,7 +6817,8 @@ async function respond(text, a, chip, beat){
   else if(!abuse && state.loyalty && !r.romance) r=loyaltyReply(m);
   if(qa) r=qa;
   const t0=performance.now();
-  if(!abuse && !qa && !r.secret && !r.storyPage && state.aiAllowed){
+  const simple=r.localCue || /^(?:こんにちは|こんばんは|はじめまして|初めまして|やっほ[ー〜]*|おはよう(?:ございます)?|やあ|来たよ|よろしく(?:お願いします)?|もしもし|聞こえるよ|またね|バイバイ)[！!。、〜ー]*$/.test(spokenText(text));
+  if(!abuse && !qa && !r.secret && !r.storyPage && !simple && state.aiAllowed){
     state.aiThinking=true;
     const lead=leadLine();
     let ai=null;
@@ -6691,7 +6844,7 @@ async function respond(text, a, chip, beat){
   if(r.romance) state.jokedRomance=true;
   // 実際に表示する返事だけを今回の発言と組にする。待ち時間の声かけ・終了時の表情は含めない。
   // 固定の台詞も、画面に届いたあとだけ次の返事の文脈に含める。
-  if((r.secret || r.storyPage) && state.aiAllowed){
+  if((r.secret || r.storyPage || simple) && state.aiAllowed && !abuse){
     HISTORY.push({role:"user",text},{role:"idol",text:r.text});
     if(HISTORY.length>16) HISTORY.splice(0,HISTORY.length-16);
   }
@@ -7818,6 +7971,7 @@ function showDone(){
   }
   showRecordStatus(failed);
   document.getElementById("noteLine").innerHTML=html;
+  showReceipt();
   showScreen("result");
 }
 function showResult(){
@@ -7827,11 +7981,12 @@ function showResult(){
   checkMissions(true);
   state.result=null; renderRepo();
   beginMemoryResult();
+  showReceipt();
   showScreen("result");
   const result=decideResult(null);
   drawResult(result);
   const lines=evaluationLines(state.beats);
-  if(!lines.length || !state.exchanges || !canCoach(result.grade)) return;
+  if(!lines.length || !state.exchanges || !canCoach(result.grade) || !state.aiCounted || state.saving || !state.aiAllowed) return;
   const mine=state.judging={};
   const waiting=document.getElementById("gradeWait");
   waiting.hidden=false;
@@ -8061,6 +8216,46 @@ function setPreference(key,value){
   SETTINGS[key]=value;
   if(!saveSettings()) toast("設定を保存できませんでした。この画面を閉じると元に戻ります。",4500);
 }
+function bindDesk(){
+  const stats=document.getElementById("usageStats"), refresh=document.getElementById("usageRefresh");
+  const stop=document.getElementById("usageStop"), cancel=document.getElementById("usageCancel");
+  let current=null, pending=false;
+  function show(data){
+    current=data; pending=false; cancel.hidden=true;
+    const tier=data.level===2?"初めての人を優先":data.level===1?"節約中":"通常";
+    const all=data.day>=data.cap.total || data.month>=data.cap.month;
+    const status=data.stopped?"停止中":all?"受付枠終了":data.wait>0 || data.minute>=data.cap.minute?"混雑中":tier;
+    stats.textContent="AI受付　"+status+"\n今日　"+data.day+" / "+data.cap.total+"回\n今月　"+data.month+" / "+data.cap.month+"回\nこの1分　"+data.minute+" / "+data.cap.minute+"回\n"+(data.disabled?"公開設定で停止中です。":"日本時間。生成に失敗した分も含む受付数です。料金はGoogle側で確認してください。");
+    stop.hidden=data.disabled;
+    stop.textContent=data.stopped?"AI受付を再開する":"全員のAI受付を止める";
+  }
+  async function run(action){
+    refresh.disabled=true; stop.disabled=true; cancel.hidden=true;
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),6000);
+    stats.textContent="受付状況を確認中…";
+    try{
+      const res=await fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({mode:"control",action,admin:ownerAdmin}),signal:controller.signal});
+      if(res.status===403){ ownerAdmin=""; openSettings(); toast("管理するにはもう一度コードを入力してください"); return; }
+      if(!res.ok) throw Error();
+      const data=await res.json();
+      if(action==="resume"){ const o=rlLoad(); o.until=0; rlSave(o); }
+      show(data);
+    }catch(e){
+      pending=false; stop.hidden=true;
+      stats.textContent="現在の状態を確認できません。利用状況を更新してください。";
+    }finally{ clearTimeout(timer); refresh.disabled=false; stop.disabled=false; }
+  }
+  refresh.onclick=()=>run("status");
+  cancel.onclick=()=>show(current);
+  stop.onclick=()=>{
+    if(!current) return;
+    if(pending){ pending=false; return run(current.stopped?"resume":"pause"); }
+    pending=true; cancel.hidden=false;
+    stats.textContent=current.stopped?"全員のAI利用を再開します。利用料が発生する場合があります。":"自分を含む全員の新しいAI受付を止めます。処理中の返事は届くことがあります。台本は引き続き遊べます。";
+    stop.textContent=current.stopped?"再開を確定":"停止を確定";
+  };
+}
 function openSettings(){
   refreshRecords();
   const rc=document.getElementById("setRate"); rc.innerHTML="";
@@ -8089,18 +8284,23 @@ function openSettings(){
   var oa=document.getElementById("ownerArea");
   if(oa){
     if(isOwner()){
-      oa.innerHTML='<div class="owneron">オーナーモード ON</div><button class="btn ghost" id="ownerOff" style="margin-top:8px;">解除する</button>';
-      var off=document.getElementById("ownerOff"); if(off) off.onclick=function(){ try{ localStorage.removeItem("meegri_owner"); }catch(e){} toast("オーナーモードOFF"); openSettings(); };
-    } else {
-      oa.innerHTML='<div class="ownerrow"><input type="password" id="ownerCode" aria-label="オーナーコード" placeholder="オーナーコード" autocomplete="off"><button class="btn" id="ownerIn">確認</button></div><p class="camnote"></p>';
+      oa.innerHTML='<div class="owneron">オーナーモード ON</div>'
+        +(ownerAdmin?'<p class="ownerdata" id="usageStats" role="status"></p><button class="btn ghost" id="usageRefresh">利用状況を更新</button><button class="btn" id="usageStop" hidden></button><button class="btn ghost" id="usageCancel" hidden>やめる</button>':'<p class="camnote">利用状況と緊急停止を開くには、管理用にもう一度コードを入力してください。</p>')
+        +'<button class="btn ghost" id="ownerOff" style="margin-top:8px;">解除する</button>';
+      if(ownerAdmin) bindDesk();
+    } else { ownerAdmin=""; oa.innerHTML=""; }
+    if(!ownerAdmin){
+      oa.innerHTML+='<div class="ownerrow"><input type="password" id="ownerCode" aria-label="オーナーコード" placeholder="オーナーコード" autocomplete="off"><button class="btn" id="ownerIn">確認</button></div><p class="camnote"></p>';
       var oi=document.getElementById("ownerIn"); if(oi) oi.onclick=function(){
         var v=(document.getElementById("ownerCode").value||"").trim(); if(!v){ toast("コードを入力してね"); return; }
-        fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"owner",code:v})})
+        return fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"owner",code:v})})
           .then(function(r){ if(r.status===403) return null; if(!r.ok) throw r.status; return r.json(); })   // 403＝コード違い。ほかの失敗は下の catch へ
-          .then(function(j){ if(j&&j.owner){ try{localStorage.setItem("meegri_owner",j.pass);}catch(e){} toast("オーナーモードON"); } else { toast("コードが違います"); } openSettings(); })
+          .then(function(j){ if(j&&j.owner){ ownerAdmin=j.admin||""; try{localStorage.setItem("meegri_owner",j.pass);}catch(e){} toast("オーナーモードON"); } else { toast("コードが違います"); } openSettings(); })
           .catch(function(e){ toast(e===429 ? "今日はもう試せません。明日またどうぞ" : "確認に失敗しました（接続が必要です）"); });
       };
     }
+    const off=document.getElementById("ownerOff");
+    if(off) off.onclick=()=>{ ownerAdmin=""; try{localStorage.removeItem("meegri_owner");}catch(e){} toast("オーナーモードOFF"); openSettings(); };
   }
   // 記録を残す（練習モード）トグル
   var sr=document.getElementById("saveRecToggle");
@@ -8151,6 +8351,8 @@ function closeSettings(){
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
   {t:"どの練習を選ぶ？", b:"「すぐ話す」は待たずに始まり、終わったら「採点を見る」で点を確認できます。「本番の流れ」は受付と順番待ちがあり、最後に点数とレポが出ます。途中で退出すると採点はありません。"},
+  {t:"参加券はいつ減る？", b:"毎日0時（日本時間）に、このブラウザで30枚に戻ります。3枚出しなら最初のAIの返事で3枚。挨拶や最後の表情だけなら減りません。券を残したいときは枚数の下の「台本で練習」を選べます。"},
+  {t:"混んでいたら？", b:"AIの受付が混み合うと、途中から台本で返事をします。話せる時間や採点の基準は同じです。追加の参加券は使いません。AIの講評がお休みでも、点数や推し度は確認できます。"},
   {t:"通話中に迷ったら？", b:"入力中の「例」は下書きを残したままヒントを表示します。「すぐ話す」では「…」のメニューを開いている間、秒数が止まります。本番はその間も時間が進みます。リハーサルではヒントを出しません。"},
   {t:"点数とランクはどう決まる？", b:"好きなところを一つ伝えてみよう。質問に合う短い返事も高評価。点数は端末で決まり、AIの講評を待たずに確認できます。「すぐ話す」は練習点です。自己ベストや点数の目標は、本番の流れかリハーサルで挑戦できます。"},
   {t:"名前に話題を添えられる？", b:"「そら（今日誕生日）」なら、呼び名は「そら」。括弧の中は今回だけの話題です。「自分から話します」と書けば、先に話すのを待ってくれます。台本でも誕生日・初参加・「釣ってください」に反応します。"},
@@ -8360,7 +8562,7 @@ function readyMedia(next){
   });
 }
 function voiceDeadlineNote(){
-  return aiAllowedNow()?"時間切れは確認中の声もAIへ自動送信":"時間切れは確認中の声も自動送信";
+  return aiAllowedNow(screenNow==="prep"?prepDraft?.ticket.count:state.ticket?.count)?"時間切れは確認中の声もAIへ自動送信":"時間切れは確認中の声も自動送信";
 }
 function setSwitch(b,on){
   b.classList.toggle("on",!!on); b.setAttribute("aria-checked",String(!!on));
@@ -8376,6 +8578,11 @@ function showClockNote(quick){
   document.getElementById("takeNote").textContent=quick ? clock+"採点はあとから。"
     : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　待ち時間は別です。";
 }
+function syncSending(){
+  const sending=(SETTINGS.autoSend?"声が重なれば確認。":"通常は確認。")+voiceDeadlineNote();
+  document.getElementById("sendPolicy").textContent=sending;
+  document.getElementById("sendSettingNote").textContent=sending;
+}
 function syncWays(){
   document.getElementById("deviceLine").textContent=deviceText()+(state.useMemory && memoryEnabled()?"・前回の続き":"　変更は詳細設定");
   const voice=!!(SETTINGS.mic && speechAPI());
@@ -8385,9 +8592,7 @@ function syncWays(){
   showClockNote(quick);
   previewGoal(quick?"quick":"queue");
   document.getElementById("quickHelpNote").hidden=!quick || (!!SETTINGS.quickHelpSeen && !odaiOn());
-  const sending=(SETTINGS.autoSend?"声が重なれば確認。":"通常は確認。")+voiceDeadlineNote();
-  document.getElementById("sendPolicy").textContent=sending;
-  document.getElementById("sendSettingNote").textContent=sending;
+  syncSending();
   document.getElementById("sendSetting").hidden=!speechAPI();
   document.getElementById("micUnavailable").hidden=!!speechAPI();
   [["idolFirstToggle","idolFirst"],["sendSetting","autoSend"],["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){

@@ -144,7 +144,9 @@ test("時間切れはマイクを切り、直前の声だけをAIへ。返すの
     assert.ok(a.el("screen-talk").classList.contains("listening-end"));
     late(heard("締め切り後につけた言葉",true)); a.endTalk();
     assert.equal(calls.length,1); assert.equal(calls[0].url,"/api/reply");
-    assert.deepEqual(calls[0].body,{mode:"closing",member:a.state.member.id,user:"衣装がすごく似合ってて",pass:""});
+    const {ticket,...closing}=calls[0].body;
+    assert.equal(ticket.count,1); assert.match(ticket.wallet,/^[0-9a-f]{32}$/);
+    assert.deepEqual(closing,{mode:"closing",member:a.state.member.id,user:"衣装がすごく似合ってて",pass:""});
     assert.deepEqual([...a.state.userTexts], ["衣装がすごく似合ってて"]);
     assert.equal(a.state.log.length,1); assert.equal(a.state.log[0].who,"me");
     await flush();

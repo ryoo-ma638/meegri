@@ -21,7 +21,7 @@ function setup(call = {}, ai = null) {
   let send; const later = new Promise((r) => { send = r; });
   const fetch = async () => { const v = ai === "wait" ? await later : ai; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => ({}) }; };
   const a = loadApp(NAMES, { fetch, setTimeout: (f, ms) => setTimeout(f, ms).unref() });   // 演出の残りを待たずにテストを終える
-  Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4) }, FINE_CALL, call);
+  Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4), aiCounted:true, aiAllowed:true }, FINE_CALL, call);
   // 各発言に対応する推しの返事を用意する。回数や好感度だけで評価は作れない。
   const sent=a.state.exchanges-Number(!!a.state.sentAtZero);
   a.state.beats=Array.from({length:sent},(_,i)=>({

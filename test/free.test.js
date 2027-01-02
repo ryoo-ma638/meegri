@@ -48,12 +48,12 @@ test("初めてAIか台本を選んだら、同じ枚数・練習方法の参加
     start.click(); a.go(8000);
     assert.equal(a.el("aiModal").style.display, "flex");
     assert.match(a.el("aiNext").textContent, /参加券に戻/);
-    assert.match(a.el("aiQuota").textContent, /今日あと5回/);
+    assert.match(a.el("aiQuota").textContent, /あと30枚/);
     a.el(useAI ? "aiYes" : "aiNo").click(); a.go(30000);
     assert.equal(a.screen(), "home"); assert.ok(a.el("practiceModes").open && !a.state.running);
     assert.equal(a.el("goQueue").hidden, quick);
     assert.equal(a.el("takeSeconds").textContent, "約10秒");
-    assert.match(a.el("practiceReply").textContent, useAI ? /今日あと5回/ : /台本/);
+    assert.match(a.el("practiceReply").textContent, useAI ? /あと30枚/ : /台本/);
     assert.match(label.textContent, quick ? /通話を始める.*10秒/ : /順番待ち/);
     start.click(); a.waitForCall();
     assert.equal(a.state.free, quick); assert.equal(a.state.aiAllowed, useAI);
@@ -74,7 +74,7 @@ test("設定から選ぶと設定に、リハーサルから選ぶと最終確�
   assert.match(b.el("aiNext").textContent, /参加内容の確認に戻/);
   b.el("aiYes").click(); b.go(30000);
   assert.equal(b.screen(), "prep"); assert.ok(!b.el("prepCheck").hidden && !b.state.running);
-  assert.match(b.el("checkReply").textContent, /今日あと5回/);
+  assert.match(b.el("checkReply").textContent, /あと30枚/);
   b.el("prepNext").click(); b.waitForCall();
   assert.ok(b.state.rehearsal && b.state.aiAllowed);
 });

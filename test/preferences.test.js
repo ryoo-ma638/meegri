@@ -44,7 +44,7 @@ test("すぐ話すは開いたときだけ採点。記録、推し度、通信�
     assert.equal((grade.innerHTML.match(/aria-current="true"/g)||[]).length,1);
     assert.ok(+grade.innerHTML.match(/(\d+) \/ 100点/)[1]<=75);
     assert.equal(JSON.stringify([...a.records]),snapshot);
-    assert.equal(a.sent.length,1); assert.equal(a.state.result,null);
+    assert.equal(a.sent.length,0); assert.equal(a.state.result,null);
   }
   a.el("toHome").click(); a.el(".mode-opener").click(); a.choose(1); a.el("goQueue").click();
   a.waitForCall(); await a.say("また会えたね"); a.go(14000); await tick();
@@ -137,7 +137,7 @@ test("閉じ忘れや末尾の記号があっても、参加券、仮の送信�
     a.nameAs(raw); a.el("goTalk").click();
     assert.match(a.el("purposeLine").textContent,/呼び名　そら\n今回だけ　誕生日/);
     assert.equal(a.el("purposeLine").textContent.includes("閉じ括弧"),raw.endsWith("誕生日"));
-    a.el("goQuick").click(); await a.say("こんにちは"); await a.end();
+    a.el("goQuick").click(); await a.say("今日の衣装すごく好き"); await a.end();
     assert.equal(a.sent[0].nickname,"そら"); assert.equal(a.sent[0].purpose,"誕生日");
     assert.equal(a.SETTINGS.lastName,"そら");
     assert.equal(a.getRel("yui","そら").sessions,1); assert.equal(a.getRel("yui",raw).sessions,0);
@@ -308,7 +308,7 @@ test("自分で名前を消したら図鑑から戻っても空欄で、前の�
   const a=open({aiConsent:true},await savedTalk());
   a.nameAs(""); a.el("homeDex").click(); a.el("dexBackTop").click();
   assert.equal(a.el("nickname").value,"");
-  a.quick(1); await a.say("こんにちは");
+  a.quick(1); await a.say("新曲を聴いたよ");
   assert.equal(a.sent[0].nickname,""); assert.equal(a.sent[0].memory,null);
 });
 
