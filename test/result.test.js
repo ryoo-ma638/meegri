@@ -138,8 +138,8 @@ test("暴言・無言・時間切れなどの結末は、点に関係なく起�
 // ---- 結果画面の並びと、出す文 ----
 const html = require("fs").readFileSync(require("path").join(__dirname, "..", "app", "index.html"), "utf8");
 
-test("見せる順：点→推しの一言→お題→採点→次のヒント→記憶→ノート→結末と保存・共有→進んだ物→話したこと", () => {
-  const at = ["totalScore", "idolFb", "missionCount", "repoMissions", "quickScore", "scoreGuide", "items", "nextTip", "memoryChoice", "rememberToggle", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
+test("見せる順：点→推しの一言→完走と約束→記憶→お題→採点→次のヒント→ノート→結末と保存・共有→進んだ物→話したこと", () => {
+  const at = ["totalScore", "idolFb", "promiseHint", "memoryChoice", "rememberToggle", "missionCount", "repoMissions", "quickScore", "scoreGuide", "items", "nextTip", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
   assert.ok(at.every((x) => x > 0)); assert.deepStrictEqual(at, [...at].sort((x, y) => x - y));
 });
 
@@ -214,7 +214,10 @@ test("記録後、講評が届くまでに日付が変わっても、目標の�
 });
 
 test("おかえりエンドは最初の1回だけ。2回目からは、点に合った結末になる", () => {
-  const a = setup({ useMemory: true });
+  const unrelated = setup({useMemory:true});
+  assert.notStrictEqual(unrelated.decideResult(ev(70)).eid, "okaeri");
+  const a = setup({useMemory:true});
+  a.state.beats[0].response.reunion=true;
   assert.strictEqual(a.decideResult(ev(70)).eid, "okaeri");
   a.state.result = null; assert.notStrictEqual(a.decideResult(ev(70)).eid, "okaeri");
 });
@@ -283,7 +286,12 @@ test("保存用の画像は幅1080pxで、作り始めたレポのランクと�
   Object.assign(a.state,{member:a.MEMBERS[0],ticket:a.makeTicket(3),repoScore:86,log:[{who:"me",text:"またね"}]});
   a.el("rank").textContent="A";
   a.sandbox.document.createElement=()=>canvas;
-  a.saveRepoImage();
+  a.state.missions=[{text:"特定のお題",done:true}];
+  a.saveRepoImage(false,()=>{}); img.onload();
+  assert.ok(drawn.includes("86 / 100点"));
+  assert.ok(!drawn.includes("またね") && !drawn.some(t=>String(t).includes("特定のお題")));
+  drawn.length=0;
+  a.saveRepoImage(true,()=>{});
   a.state.repoScore=0; a.el("rank").textContent="D"; img.onload();
   assert.equal(canvas.width,1080); assert.ok(canvas.height>700);
   assert.ok(drawn.includes("86 / 100点") && drawn.includes("A") && drawn.includes("またね"));

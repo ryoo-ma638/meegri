@@ -21,7 +21,7 @@ function fakeElement() {
     },
     appendChild(c) { this.children.push(c); return c; },
     remove() {}, focus() {}, blur() {},
-    setAttribute(k, v) { attrs.set(k, String(v)); }, getAttribute(k) { return attrs.get(k) ?? null; },
+    setAttribute(k, v) { attrs.set(k, String(v)); }, getAttribute(k) { return attrs.get(k) ?? null; }, removeAttribute(k) { attrs.delete(k); },
     showModal() { this.open = true; }, close() { this.open = false; },
     click() { if (!this.disabled) this.onclick({ target: this }); },
     addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, []); listeners.get(type).push(fn); },
