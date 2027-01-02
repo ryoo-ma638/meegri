@@ -255,6 +255,9 @@ test("練習方法を返答に反映し、AI待ちの間は時計を止め、本
       assert.match(grading, /短い「うん」も問いに合えば評価/);
       assert.match(grading, /相手の反応20点/);
       assert.match(grading, /暴言は44点以下/);
+      assert.match(grading, /点数とランクは端末で決定済み/);
+      assert.match(grading, /話題名だけなら自分の言葉5点/);
+      assert.match(grading, /締めの挨拶は減点しない/);
     }
   }
 });
