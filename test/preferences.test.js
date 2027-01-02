@@ -50,6 +50,8 @@ test("すぐ話すは開いたときだけ採点。記録、推し度、通信�
   a.waitForCall(); await a.say("また会えたね"); a.go(14000); await tick();
   assert.equal(box.hidden,true); assert.equal(grade.innerHTML,"");
   assert.equal(a.state.result.total,a.state.result.grade.total);
+  assert.equal(a.state.result.ev,null);
+  a.el("askCoach").click(); await tick();
   assert.equal(a.state.result.ev.score,81);
 });
 

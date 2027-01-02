@@ -6,6 +6,8 @@
  * ===================================================================== */
 const answer = require("../lib/ai.js");
 const crypto = require("crypto");
+const {reviewed}=require("../lib/release.js");
+let restUntil=0, restReason="";
 
 // 同じ実行環境に連打が集中したら、外部の集計先まで届く前に断る。
 // 最終的な回線別・全体の枠は全サーバーで共有する。
@@ -31,6 +33,23 @@ module.exports = async function (req, res) {
     res.setHeader?.("Retry-After","10");
     return res.status(429).json({error:"busy"});
   }
-  const out = await answer(req.method, body, { who: who, mustCount: true });
+  if (req.method==="POST" && !reviewed(process.env))
+    return res.status(503).json({error:"paused"});
+  // 満員中の初回アクセスだけを短くまとめる。既存通話の精算と管理は止めない。
+  const now=Date.now();
+  const fresh=body?.ticket && !body.mode && !body.ticket.continuing;
+  if(fresh && restUntil>now) {
+    const retry=Math.ceil((restUntil-now)/1000);
+    res.setHeader?.("Retry-After",String(retry));
+    return res.status(429).json({error:restReason,retry});
+  }
+  const out=await answer(req.method,body,{who,mustCount:true});
+  if(out.body.retry) res.setHeader?.("Retry-After",String(out.body.retry));
+  if(["limit-total","limit-month","later","ai-busy","paused"].includes(out.body.error)){
+    restReason=out.body.error;
+    const midnight=86400000-(now+32400000)%86400000;
+    restUntil=now+Math.min(midnight,out.body.error==="paused"?3000:12000);
+  }
+  if(body?.mode==="control" && out.status===200 && body.action==="resume") restUntil=0;
   res.status(out.status).json(out.body);
 };

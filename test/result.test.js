@@ -99,6 +99,8 @@ test("AIが使えない時は、ルールの点で決まる", async () => {
 test("講評が遅くても点と結末をすぐ表示し、講評到着で保存も表示もやり直さない", async () => {
   const a=setup({},"wait");
   a.showResult(); await tick();
+  assert.equal(a.el("gradeWait").hidden,true);
+  assert.equal(a.el("askCoach").hidden,false); a.el("askCoach").click(); await tick();
   assert.equal(a.el("gradeWait").hidden,false);
   assert.equal(a.el("rank").textContent,a.rankOf(a.ruleScore()));
   assert.ok(a.el("endingCard").innerHTML.replace(/<wbr>/g,"").includes(a.ENDING_MAP[a.state.result.eid].name));
@@ -116,7 +118,7 @@ test("講評が遅くても点と結末をすぐ表示し、講評到着で保�
 
 test("採点を待つ間に画面を離れたら、ルールの点で1回だけ記録し、後から届いた採点は使わない", async () => {
   const a = setup({}, "wait"), rule = a.ruleScore();
-  a.showResult(); await tick(); a.leaveResult();
+  a.showResult(); a.el("askCoach").click(); await tick(); a.leaveResult();
   assert.strictEqual(a.BEST.yui.score, rule);
   const after = a.saved(); a.state.member = a.MEMBERS[1];
   await a.answer(ev(12));
@@ -157,7 +159,7 @@ test("結果の一言は、3人の話し方で、起きた事ごとに全部あ�
   }
 });
 
-function show(call, ev) { const a = setup(call, ev); a.showResult(); return tick().then(() => a); }
+function show(call, ev) { const a = setup(call, ev); a.showResult(); if(!a.el("askCoach").hidden) a.el("askCoach").click(); return tick().then(() => a); }
 test("次の目標は1つ。詳しい採点の中でAIの講評も読める", async () => {
   const tip = async (call, e) => (await show(call, e)).el("nextTip").innerHTML.replace(/<wbr>/g, "");
   const ai = (await show({},ev(80))).el("items").innerHTML.replace(/<wbr>/g,"");
@@ -202,7 +204,7 @@ test("初回と図鑑で付け替えた後の称号は画像と同じで、図�
 test("記録後、講評が届くまでに日付が変わっても、目標の数は記録した日と同じ", async () => {
   const a = setup({}, "wait");
   a.today().goals = ["talk", "score", "own"].map(id => ({ id, n: 0 }));
-  a.showResult(); await tick();
+  a.showResult(); a.el("askCoach").click(); await tick();
   a.decideResult(null);   // 採点を待つ間に裏へ回った
   a.getPlay().today = null;   // 次の日の目標は未達成
   a.today();
