@@ -92,7 +92,7 @@ module.exports.practice = function practice(names, overrides = {}, settings = {}
   };
   app.quick = (count = 2) => { app.el("goTalk").click(); app.choose(count); app.el("goQuick").click(); };
   app.takeGoal = () => {
-    const panel=app.el(app.state.free?"quickGrade":"nextTip");
+    const panel=app.el("nextTip");
     if(!app.state.nextGoal || !panel.innerHTML.includes('class="try-start"')) throw Error("挑戦できる目標がありません");
     const button=panel.querySelector(".try-start");
     button.classList.add("try-start");

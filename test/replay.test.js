@@ -6,7 +6,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
 const song="新曲の歌詞に励まされたよ", morning="毎朝、学校に行く前に聴いてるよ！", bye="ありがとう、またね！";
 function open(settings={},index=0){
   const a=load.practice(["selectMember","submitText","quickAssessment","conversationGrade","checkIdle","getRel","getMem",
-    "decideEnding","callMode","saidBye","today","TRY_GOALS","chooseMemory","screen:()=>screenNow","BEST","REL","nextSay","BACKSTAGE","albumOf","relAddSession","renderNotes","fixedReplies:()=>Math.random=()=>0.1"],
+    "decideEnding","callMode","saidBye","today","TRY_GOALS","chooseMemory","screen:()=>screenNow","BEST","REL","nextSay","BACKSTAGE","DUETS","middleReplies:()=>Math.random=()=>0.5","albumOf","relAddSession","renderNotes","fixedReplies:()=>Math.random=()=>0.1"],
     {},{mic:false,cam:false,rememberChats:false,...settings});
   a.selectMember(a.MEMBERS[index],false);
   return a;
@@ -139,7 +139,7 @@ test("記憶に残した場面を使って次の一言に反応する。オフ�
     assert.equal(!!a.state.beats[0].response.reunion,rememberChats);
     if(rememberChats){
       assert.equal(next.met.returnTalk,true);
-      assert.match(a.el("quickGrade").innerHTML,/達成/);
+      assert.match(a.el("nextTip").innerHTML,/達成/);
       assert.match(a.state.beats[0].response.text,/イヤホン/);
     }
   }
@@ -188,7 +188,7 @@ test("今回だけ記憶を取り消せば、再挑戦で前の登校の話が�
 test("目標を一周してから今回の記憶を取り消しても、続きの目標は復活しない",async()=>{
   for(const mode of ["quick","queue","rehearsal"]){
     const {a}=await play([song,morning,bye],{mode,settings:{rememberChats:true}});
-    const panel=a.el(mode==="quick"?"quickGrade":"nextTip");
+    const panel=a.el("nextTip");
     const button=panel.querySelector(".try-other");
     button.closest=()=>panel.querySelector(".try-next");
     const change=()=>panel.dispatchEvent({type:"click",target:{closest:()=>button}});
@@ -225,7 +225,7 @@ test("目標を達成したあと、時間切れの助言に同じ課題を並�
   a.el("talkInput").value="途中";
   const g=await finish(a,false);
   assert.equal(g.met.bye,true);
-  assert.match(a.el("quickGrade").innerHTML,/達成　お別れ/);
+  assert.match(a.el("nextTip").innerHTML,/達成　お別れ/);
   assert.equal(g.next,"pace");
 });
 
@@ -245,7 +245,7 @@ test("同じ感想を7回。採点を開いても、目標を見ても、挑戦�
         const g=await finish(a);
         assert.equal(g.total,92);
         if(path==="change"){
-          const panel=a.el("quickGrade"),button=panel.querySelector(".try-other");
+          const panel=a.el("nextTip"),button=panel.querySelector(".try-other");
           button.closest=()=>panel.querySelector(".try-next");
           panel.dispatchEvent({type:"click",target:{closest:()=>button}});
           assert.notEqual(a.state.nextGoal,g.next);
@@ -271,7 +271,9 @@ test("練習点を保存せず、同じ条件で一往復深まったときだ�
   const el=a.el("further");
   assert.equal(el.hidden,false);
   assert.match(el.querySelector("span").textContent,/いつ聴いているか/);
-  assert.match(a.el("quickGrade").innerHTML,/どんなときに聴いて.*朝.*歌ってよかった.*達成/);
+  assert.match(el.querySelector("blockquote").textContent,/朝[\s\S]*歌ってよかった/);
+  assert.doesNotMatch(a.el("quickGrade").innerHTML,/歌ってよかった/);
+  assert.match(a.el("nextTip").innerHTML,/達成/);
   assert.doesNotMatch(JSON.stringify(a.REL),/歌詞|聴いて|朝|score|recent/);
   assert.equal(a.getMem("yui",""),null);
   a.el("toHome").click();
@@ -353,7 +355,7 @@ test("全達成なら次は自由に話せる。最初のひと言の目標に�
     const {a,g}=await play([song,morning,"休みの日は何してる？","明日テストだから応援して！","週末に旅行に行ってきたよ！","次のライブ楽しみ！",bye],{mode,count:7});
     assert.equal(g.next,null);
     assert.equal(a.state.nextGoal,null);
-    assert.match(a.el(mode==="quick"?"quickGrade":"nextTip").innerHTML,/全部達成/);
+    assert.match(a.el("nextTip").innerHTML,/全部達成/);
     a.el("retry").click();
     assert.equal(a.el(mode==="rehearsal"?"prepGoal":"retryNote").hidden,true);
   }
@@ -419,7 +421,7 @@ test("お手本は話題と答えの順。達成を逃して同じ目標を選�
     if(!a.state.running) a.waitForCall();
     await speak(a,["学校に行く前、いつも聴いてるよ"]);
     assert.equal((await finish(a)).met.catch,false);
-    const panel=a.el(mode==="quick"?"quickGrade":"nextTip");
+    const panel=a.el("nextTip");
     assert.match(panel.innerHTML.replace(/<[^>]+>/g,""),/お手本は質問のあと/);
     const again=panel.querySelector(".try-again"); again.classList.add("try-again");
     panel.dispatchEvent({type:"click",target:{closest:()=>again}});
@@ -584,7 +586,7 @@ test("同じ枚数・2通で比較し、目標を変えて達成した遊び方�
       const words=options[path==="goals"?(a.state.nextGoal||"bye"):path];
       const {g}=await play(words,{app:a,count:1,retry:i>0});
       if(i && path==="goals") assert.ok(g.met[a.state.challenge]);
-      if(path==="bye" && g.next==="request") assert.match(a.el("quickGrade").innerHTML.replace(/<[^>]+>/g,""),/明日の朝/);
+      if(path==="bye" && g.next==="request") assert.match(a.el("nextTip").innerHTML.replace(/<[^>]+>/g,""),/明日の朝/);
     }
     const points=a.getRel("yui","").oshido;
     assert.ok(path==="goals"?points>52:points===52,path+points);
@@ -598,12 +600,12 @@ test("Lv.6の舞台裏は3人別々。聞いた話から次の話が開き、全
     a.relAddSession(m.id,"",150);
     for(let k=0;k<6;k+=2){
       const {g}=await play(a.BACKSTAGE.slice(k,k+2).map(p=>p.ask.replace("？","")),{app:a,count:2,retry:k>0});
-      const html=a.el("noteLine").innerHTML;
+      const html=a.el("stageLine").innerHTML;
       assert.ok(g.met.ask && g.met.catch);
       assert.equal(a.albumOf(m.id,"").pages,(1<<(k+2))-1);
       for(const b of a.state.beats) { unique.add(b.response.text); assert.ok(html.includes(b.response.text)); }
     }
-    assert.match(a.el("noteLine").innerHTML,/アンコールの合図/);
+    assert.match(a.el("stageLine").innerHTML,/アンコールの合図/);
     for(const reply of ["ピース！","ハート！","手を振るね！"]){
       const {g}=await play(["アンコールの合図は？",reply],{app:a,count:2,retry:true});
       assert.ok(g.met.catch);
@@ -611,7 +613,7 @@ test("Lv.6の舞台裏は3人別々。聞いた話から次の話が開き、全
     assert.equal(a.albumOf(m.id,"").signs,7);
     a.renderNotes();
     assert.ok(a.el("dexGrid").innerHTML.includes(a.BACKSTAGE[0].lines[i]));
-    assert.doesNotMatch(a.el("dexGrid").innerHTML,/encore-next/);
+    assert.match(a.el("dexGrid").innerHTML,/data-stage=/);
     assert.equal(a.albumOf(m.id,"そら").pages,0);
     assert.doesNotMatch(JSON.stringify(a.REL),/ステージ|合図|ピース|ハート|ルーティン/);
   }
@@ -628,7 +630,7 @@ test("自分から話しても再会のあいさつがある。記録オフと�
   a.SETTINGS.saveRecords=false;
   await play(["開演前のルーティンは？"],{app:a,retry:true});
   assert.equal(a.albumOf("yui","").pages,0);
-  assert.doesNotMatch(a.el("noteLine").innerHTML,/舞台裏ノート/);
+  assert.doesNotMatch(a.el("stageLine").innerHTML,/舞台裏ノート/);
 });
 
 test("日替わりのお願いを受付から1枚にでき、達成後には選び直せる時期が分かる",async()=>{
@@ -642,4 +644,323 @@ test("日替わりのお願いを受付から1枚にでき、達成後には選�
   a.el("goQuick").click();await speak(a,["手を振って！"]); await finish(a);
   a.el("toHome").click(); a.el("homeDay").click();
   assert.equal(a.el("dayLocked").hidden,false);
+});
+
+const spoken=a=>a.state.beats.map(b=>b.response?.text);
+function home(a){ a.el("toHome").click(); return a; }
+function atMax(index=0,rememberChats=false,pages=0,signs=0){
+  const a=open({rememberChats},index), m=a.state.member;
+  a.fixedReplies(); a.relAddSession(m.id,"",150);
+  Object.assign(a.REL[m.id+"\x01"],{pages,signs});
+  return a;
+}
+function pickStage(a,target,source="stageLine"){
+  const btn={dataset:{stage:String(target),member:a.state.member.id}};
+  a.el(source).dispatchEvent({type:"click",target:{closest:()=>btn}});
+}
+
+test("本番のクイズとお別れを分け、否定は正解にしない。知識の誤りで気づかいは下げない",async()=>{
+  for(const word of [bye,"赤だね","ピンクじゃないよ","ピンクではありません","ピンクじゃなくて青","ピンク"]){
+    const a=open();a.fixedReplies();
+    await play(["好きな色は？"],{app:a});
+    const {g}=await play(["好きな色は？","青だよ",word],{app:home(a),mode:"queue",count:3});
+    assert.match(spoken(a)[1],/覚えてる/);
+    assert.equal(g.rows[3].score,15);
+    assert.equal(a.state.quizOk,word==="ピンク"?1:0);
+    if(word===bye){
+      assert.equal(g.total,97);assert.equal(g.met.bye,true);
+      assert.doesNotMatch(spoken(a).at(-1),/ぶっぶ|覚えてる/);
+    }else if(word!=="ピンク"){
+      assert.ok(a.state.beats.at(-1).response.quizMiss);
+      assert.notEqual(g.next,"kind");
+    }
+  }
+  for(const words of [[song,bye],["休みの日は何してる？","映画を観てるよ","好きな色は？"]]){
+    const a=open();a.fixedReplies();await play(["好きな色は？"],{app:a});
+    await play(words,{app:home(a),mode:"queue",count:3});
+    assert.doesNotMatch(spoken(a).join(""),/好きな色、覚えてる/);
+  }
+});
+
+test("話し始めのあいさつを一回だけ分ける。反復や漠然としたひと言に満点をつけない",async()=>{
+  for(const mode of ["quick","queue","rehearsal"]){
+    const {g}=await play(["こんにちは",song],{mode,count:3});
+    assert.equal(g.total,92); assert.equal(g.rank,"S");
+  }
+  for(const w of ["何が？","何もないよ","好きだよ！大好き！"]){
+    const {g}=await play([w]);
+    assert.ok(g.rows[0].score<=18 && g.total<90,w);
+  }
+  assert.equal((await play(["髪型かわいい"])).g.rows[0].score,25);
+});
+
+test("休日と体調の質問を区別する。語尾だけで点や一往復の数を変えない",async()=>{
+  for(let index=0;index<3;index++){
+    for(const word of ["旅行","カフェ巡り","サッカー","大好き！","元気"]){
+      const {g}=await play(["休みの日は何してる？",word],{index});
+      assert.equal(g.depth.answers,["元気","大好き！"].includes(word)?0:1,word);
+    }
+    const scores=[];
+    for(const word of ["元気","元気です","元気だよ！"]){
+      const {a,g}=await play(["元気？",word],{index});
+      scores.push(g.total);assert.equal(g.depth.answers,1);assert.ok(a.getRel(a.state.member.id,"").oshido>=3);
+    }
+    assert.equal(new Set(scores).size,1);
+  }
+});
+
+test("聴く場面は語順、句読点、お礼に左右されない。別の行動だけなら一往復にしない",async()=>{
+  for(const word of ["毎朝の通学中に聴いてるよ","通学中に毎朝聴いてるよ","朝起きたら","朝だよ、またね！","朝だよまたね","朝だよ、ありがとう","毎朝パンを食べる"]){
+    const {g}=await play([song,word]);
+    assert.equal(g.depth.answers,word.includes("パン")?0:1,word);
+    if(!word.includes("パン")) assert.equal(g.total,100);
+    if(word.includes("またね")) assert.ok(g.met.bye);
+  }
+});
+
+test("手を振ってくれたあとの返事と、振り返した動作が届く",async()=>{
+  for(const word of ["見えました！","見えてる見えてる","見えないよ、もう一回！","振り返したよ！","こっちも手を振るね！","振ってるよ"]){
+    const a=open();a.fixedReplies();
+    if(word.includes("振")) a.middleReplies();
+    const {g}=await play(["手を振って！",word],{app:a});
+    assert.equal(g.depth.answers,1,word);assert.equal(g.rank,"S");
+    if(word.includes("振")) assert.match(spoken(a)[1],/そろった/);
+    if(word.includes("ない")) assert.match(spoken(a)[1],/もう一回/);
+  }
+});
+
+test("試験の合否は報告どおりに受ける。未確定、否定、仮定、質問でお祝いしない",async()=>{
+  for(const [word,expected] of [["試験に受かったよ、明日から学校！",/おめでとう/],["試験に合格できませんでした",/がんばった/],
+    ["試験に受かったか分からない",/待って/],["試験に受かったわけじゃない",/待って/],["試験に受かったら",/待って/],["試験に落ちなかったよ",/ほっと/],["試験に受かった？",null]]){
+    const a=open({rememberChats:true});a.fixedReplies();
+    await play(["明日試験だから応援して！"],{app:a});
+    const {g}=await play([word],{app:home(a)});
+    if(expected) assert.match(spoken(a)[0],expected,word);
+    if(!word.includes("明日")) assert.doesNotMatch(spoken(a)[0],/おめでと/);
+    assert.equal(g.met.returnTalk,/明日|ませんでした|落ちなかった/.test(word),word);
+  }
+});
+
+test("ファンの色と推しの色を区別。記憶オフなら色を約束も保存もしない",async()=>{
+  for(let i=0;i<3;i++) for(const rememberChats of [true,false]){
+    const a=open({rememberChats},i);a.fixedReplies();
+    await play(["好きな色は？","青だよ"],{app:a});
+    if(!rememberChats) assert.doesNotMatch(spoken(a)[1],/覚え/);
+    const {g}=await play(["私の好きな色、覚えてる？"],{app:home(a)});
+    assert.equal(spoken(a)[0].includes("青"),rememberChats);
+    assert.equal(g.met.returnTalk,rememberChats);
+    assert.doesNotMatch(JSON.stringify(a.REL),/青|好きな色/);
+    if(!rememberChats) assert.equal(a.getMem(a.state.member.id,""),null);
+  }
+});
+
+test("話題の順番を変えても、増えた映画の話を引用。記憶オフでは前回の言葉を推測しない",async()=>{
+  const color=["好きな色は？","青だよ"],movie=["休みの日は何してる？","映画を観てるよ"];
+  for(const order of [color.concat(movie),movie.concat(color)]){
+    const a=open({rememberChats:true});a.fixedReplies();
+    await play(color,{app:a,count:3});
+    await play(order,{app:home(a),count:3});
+    assert.match(a.el("further").querySelector("blockquote").textContent,/映画を観てるよ/);
+    assert.doesNotMatch(a.el("quickGrade").innerHTML,/映画を観てるよ/);
+  }
+  const a=open();
+  await play(["元気？","元気だよ！"],{app:a});
+  await play(color,{app:home(a)});
+  assert.doesNotMatch(a.el("further").querySelector("span").textContent,/返事を聞くところまで/);
+  assert.equal(a.state.priorDepth.answers,1);
+  assert.doesNotMatch(JSON.stringify(a.REL),/青|元気/);
+});
+
+test("映画の感想とサビの続きは3人全員が聞き取る。枚数を変えたときも再会を表示",async()=>{
+  for(let i=0;i<3;i++){
+    const a=open({rememberChats:true},i);a.fixedReplies();
+    await play(["休みの日は何してる？","映画を観てるよ"],{app:a});
+    const {g}=await play(["この前の映画、面白かったよ！","最後に主人公が仲間を助けたところ！"],{app:a,retry:true});
+    assert.ok(g.met.returnTalk);assert.equal(g.depth.answers,2);assert.match(spoken(a)[1],/仲間/);
+    await play([song],{app:home(a)});
+    for(const words of [["この前の曲、サビが好き！"],["この前の曲、サビの前の息つぎが好き！","うん、聴こえたよ！"]]){
+      await play(words,{app:home(a),count:2});
+      assert.equal(a.el("further").hidden,false);
+      assert.match(a.el("further").querySelector("b").textContent,/つながった/);
+    }
+    assert.match(spoken(a)[1],/息|一瞬/);
+  }
+});
+
+test("同じ報告だけでは毎回満点にせず、別の問いに答えたときだけもう一往復になる",async()=>{
+  for(let i=0;i<3;i++){
+    const a=open({rememberChats:true},i);a.fixedReplies();
+    await play([song],{app:a});
+    const w="この前の曲、今朝も聴いたよ！",replies=new Set();
+    for(let k=0;k<3;k++){
+      const {g}=await play([w],{app:home(a)});
+      replies.add(spoken(a)[0]);
+      assert.ok(g.met.returnTalk);
+      assert.ok(k?g.total<100 && g.total>=90:g.total===100);
+    }
+    assert.equal(replies.size,3);
+    for(let j=0;j<2;j++){
+      start(home(a));await speak(a,[w]);
+      await speak(a,[a.nextSay()[0]]);
+      const g=await finish(a);assert.equal(g.depth.answers,2);
+      assert.doesNotMatch(spoken(a)[1],/覚えとく|へぇ|もっと聞かせて/);
+    }
+  }
+});
+
+test("6つの話題を順に遊んでSを取る人は、同じ感想と返事を繰り返した人より遅れない",async()=>{
+  const list=[["好きな色は？","青だよ"],["休みの日は何してる？","映画を観てるよ"],["今日の髪型、似合ってるね！","まっすぐだよ！"],
+    ["手を振って！","見えてるよ！"],["明日テストだから応援して！","勉強だよ"],[song,"朝"]];
+  for(const variety of [true,false,"other"]){
+    const a=open();
+    if(variety==="other") a.middleReplies(); else a.fixedReplies();
+    for(let k=0;k<38;k++){
+      const before=a.getRel("yui","").oshido;
+      const [question,answer]=list[variety?k%6:5];
+      start(k?home(a):a);await speak(a,[question]);
+      const reply=spoken(a)[0];
+      const follow=reply.includes("振り返して")?"私も手を振るね！":reply.includes("保証する")?"その言葉で元気が出たよ！":answer;
+      await speak(a,[follow]);
+      const g=await finish(a);
+      assert.equal(g.rank,"S");
+      assert.ok(a.getRel("yui","").oshido-before<=5);
+    }
+    assert.ok(a.getRel("yui","").oshido>=150);
+  }
+});
+
+test("舞台裏の選択を受付と通話に引き継ぎ、別の質問では達成しない",async()=>{
+  for(const correct of [false,true]){
+    const a=atMax();await play(["ライブ前って何してる？"],{app:a});
+    assert.equal(a.el("stageJump").hidden,false);
+    pickStage(a,2);
+    assert.match(a.el("retryNote").textContent,/ステージから何が見える/);
+    assert.match(a.el("goQuick").textContent,/客席/);
+    a.el("goQuick").click();
+    assert.equal(a.state.challenge,"stage");
+    assert.match(a.el("stageReminder").textContent,/ステージから何が見える/);
+    await speak(a,[correct?"ステージから何が見える？":"好きな色は？"]);
+    const g=await finish(a);
+    assert.equal(g.met.stage,correct);
+    assert.equal(a.albumOf("yui","").pages,correct?5:1);
+    assert.equal(a.el("nextTip").innerHTML.includes("達成　客席"),correct);
+    assert.equal(a.el("goalJump").hidden,false);
+  }
+});
+
+test("通話をまたいだ舞台裏は続きとして紹介し、一通話の往復数は増やさない",async()=>{
+  for(let index=0;index<3;index++){
+    const a=atMax(index);
+    for(const [question,answer] of [["ライブ前って何してる？","どうやって緊張をほぐしてるの？"],["ステージから何が見える？","目が合ったらどうする？"]]){
+      if(a.screen()==="result") home(a);
+      await play([question],{app:a});
+      const {g}=await play([answer],{app:home(a)});
+      assert.equal(g.depth.answers,0);assert.ok(g.newPage);
+      assert.match(a.el("further").querySelector("b").textContent,/舞台裏の続き/);
+      assert.ok(a.el("further").querySelector("blockquote").textContent.includes(answer));
+    }
+    assert.equal(a.albumOf(a.state.member.id,"").pages,15);
+  }
+});
+
+const signalAsk="アンコールの合図は？";
+test("断り、別のポーズ、複数のポーズでは合図が付かない。短い承諾なら待ち、話題変更で区切る",async()=>{
+  for(const w of ["ピースできません","ピースは無理","ピースではなくてハート","今日はピースしないよ","ピース！ハート！手を振るね！"]){
+    const a=atMax(0,false,63);
+    const {g}=await play([signalAsk,w],{app:a,count:2});
+    assert.equal(g.depth.answers,0,w);assert.equal(a.albumOf("yui","").signs,0,w);
+    assert.match(spoken(a)[1],/ハート/);
+  }
+  for(const [words,signs] of [[["ピース！"],1],[["うん！","ピース！"],1],[["もう一回！","ピース！"],1],[["無理","ハート！"],2],[["好きな色は？","ピース！"],0]]){
+    const a=atMax(0,false,63);
+    await play([signalAsk,...words],{app:a,count:3});
+    assert.equal(a.albumOf("yui","").signs,signs,words.join("/"));
+  }
+});
+
+test("合図の順番は普通の通話を挟んでも固定されない。次の目標も変わる",async()=>{
+  const a=atMax(0,false,63,7),goals=new Set();
+  for(let i=0;i<6;i++){
+    if(i) for(let j=0;j<2;j++) await play([song],{app:home(a)});
+    const {g}=await play([signalAsk,["ピース！","ハート！","手を振るね！"][i%3]],{app:i?home(a):a,count:2});
+    assert.equal(a.state.beats[1].response.sign,i%3);
+    goals.add(g.next);
+  }
+  assert.equal(goals.size,3);
+  for(const [word,id] of [["最後に一緒にピースして！","request"],["今度のライブでハートを作りたい！","future"],["最近、ダンスを練習してるんだ","share"]]){
+    assert.ok((await play([word],{app:home(a)})).g.met[id]);
+  }
+});
+
+test("推しごとに3つの思い出と4つの合図。前の合図に触れ、12通りそろうと役割が変わる",async()=>{
+  const openings=new Set();
+  for(let i=0;i<3;i++){
+    const a=atMax(i,true,63,7),id=a.state.member.id;
+    for(const p of a.DUETS[i]){
+      for(const w of ["ピース！","ハート！","手を振るね！","せーの！"]){
+        if(a.screen()==="result") home(a);
+        const {g}=await play([p[1],w],{app:a,count:2});
+        assert.equal(a.state.beats[1].response.performed,a.DUETS[i].indexOf(p));
+        assert.ok(g.met.catch);
+        if(w==="ハート！"){
+          assert.match(spoken(a)[0],/前は「ピース」/);
+          assert.equal(g.met.returnTalk,true);
+        }
+      }
+    }
+    assert.equal(a.REL[id+"\x01"].pairs,4095);
+    assert.match(a.el("stageLine").innerHTML,/12通り達成/);
+    assert.doesNotMatch(JSON.stringify(a.REL),/ハート|ピース|せーの|リズム|拍手|うさぎ/);
+    for(const p of a.DUETS[i]){
+      await play([p[1],"ハート！"],{app:home(a),count:2});
+      assert.ok(!spoken(a)[0].includes(p[3]));
+      openings.add(spoken(a)[0]);
+    }
+  }
+  assert.equal(openings.size,9);
+});
+
+test("約束したときだけ次の「せーの」で応じる。記憶オフや約束を果たした後は持ち越さない",async()=>{
+  for(let i=0;i<3;i++) for(const enabled of [true,false]){
+    const a=atMax(i,enabled,63,7),p=a.DUETS[i][0];
+    await play([p[1],"次も一緒にやろう！"],{app:a,count:2});
+    assert.equal(spoken(a)[1].includes("約束"),enabled);
+    const {g}=await play(["せーの！"],{app:home(a)});
+    assert.equal(spoken(a)[0]===p[4],enabled);
+    assert.equal(g.met.returnTalk,enabled);
+    await play(["せーの！"],{app:home(a)});
+    assert.notEqual(spoken(a)[0],p[4]);
+  }
+});
+
+test("本番の流れとリハーサルでは選んだ舞台裏で再受付し、リハーサルの通話中だけ質問を隠す",async()=>{
+  for(const mode of ["queue","rehearsal"]){
+    const a=atMax();
+    await play(["開演前のルーティンは？"],{app:a,mode,count:2});
+    pickStage(a,2);
+    assert.match(a.el(mode==="queue"?"retryNote":"prepGoal").textContent,/ステージから何が見える/);
+    if(mode==="rehearsal") for(let i=0;i<3;i++) a.el("prepNext").click();
+    else a.el("goQueue").click();
+    if(!a.state.running) a.waitForCall();
+    assert.equal(a.state.challenge,"stage");
+    assert.equal(a.el("stageReminder").hidden,mode==="rehearsal");
+    await speak(a,["ステージから何が見える？"]);
+    const g=await finish(a);
+    assert.ok(g.met.stage);
+  }
+});
+
+test("選んだ思い出で遊んだときにだけ達成し、記憶を切ったら以前の合図を言わない",async()=>{
+  for(const branch of [0,1]){
+    const a=atMax(0,true,63,7);
+    await play([a.DUETS[0][0][1],"ハート！"],{app:a,count:3});
+    a.SETTINGS.rememberChats=false;
+    pickStage(a,7);
+    a.el("goQuick").click();
+    await speak(a,[a.DUETS[0][branch][1],"ピース！"]);
+    assert.doesNotMatch(spoken(a)[0],/前は|ハート/);
+    const g=await finish(a);
+    assert.equal(g.met.stage,branch===0);
+    assert.equal(g.met.returnTalk,false);
+  }
 });
