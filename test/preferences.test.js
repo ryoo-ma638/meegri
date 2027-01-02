@@ -49,7 +49,8 @@ test("すぐ話すは開いたときだけ採点。記録、推し度、通信�
   a.el("toHome").click(); a.el(".mode-opener").click(); a.choose(1); a.el("goQueue").click();
   a.waitForCall(); await a.say("また会えたね"); a.go(14000); await tick();
   assert.equal(box.hidden,true); assert.equal(grade.innerHTML,"");
-  assert.equal(a.state.result.total,81);
+  assert.equal(a.state.result.total,a.state.result.grade.total);
+  assert.equal(a.state.result.ev.score,81);
 });
 
 test("表示済みの会話だけで採点する。最後に声が届いた場合は自動加点しない",async()=>{

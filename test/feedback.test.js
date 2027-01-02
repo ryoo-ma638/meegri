@@ -83,7 +83,7 @@ test("きつい言葉の後に謝ると立て直しを認める。練習でもAI
   const b=play(); b.el(".mode-opener").click(); b.choose(1); b.el("goQueue").click(); b.waitForCall();
   await b.say("ばか"); await b.say("うん");
   const scored=b.decideResult({score:100,comment:"最高"});
-  assert.equal(scored.rank,"D"); assert.equal(scored.source,"both");
+  assert.equal(scored.rank,"D"); assert.equal(scored.source,"device");
   assert.equal(scored.eid,"creep");
 });
 

@@ -1,4 +1,4 @@
-// 結果：AIの採点が決まってから、点・ランク・結末・推し度・目標・もらった物を1回で決める。AIは偽物。
+// 点と記録は通話の終了時に確定し、後から届く講評とは切り離す。通信はすべて模擬。
 const test = require("node:test");
 const assert = require("node:assert");
 const loadApp = require("./load-app");
@@ -40,16 +40,21 @@ function setup(call = {}, ai = null) {
 const tick = () => new Promise((r) => setTimeout(r, 5));
 const ev = (score, rank = "S") => ({ score, rank, good: "よい", advice: "次", comment: "またね" });
 
-test("AIの点が低い時は、どんな通話でも良い結末にならない", () => {
-  for (const [name, call] of Object.entries(CALLS)) for (const score of [0, 20, 42, 44, 45, 61]) {
-    const a = setup(call), r = a.decideResult(ev(score));
-    assert.ok(!GOOD.includes(r.eid), name + " " + score + "点で " + r.eid);
-    assert.strictEqual(r.total, score); assert.strictEqual(r.rank, a.rankOf(score));
-    assert.strictEqual(JSON.stringify(a.DEX), JSON.stringify({ [r.eid]: 1 }));
+test("台本と同じ採点で、講評の数値やランクを変えても結末・記録は一致する", () => {
+  for (const [name, call] of Object.entries(CALLS)){
+    const ref=setup(call), original=ref.decideResult(null);
+    for(const score of [0,42,61,98,100]){
+      const a=setup(call), r=a.decideResult(ev(score,"D"));
+      assert.equal(r.eid,original.eid,name);
+      assert.equal(r.total,original.total);
+      assert.equal(r.rank,original.rank);
+      assert.equal(a.saved(),ref.saved());
+    }
+    for(const n of [0,44,45,61]) assert.ok(!GOOD.includes(setup(call).decideEnding(n,ref.rankOf(n))));
   }
 });
 
-test("AIの点が高く会話が成り立てば、好感度だけで良い結末を取り消さない", () => {
+test("会話の内容が良ければ、好感度だけで良い結末を取り消さない", () => {
   for (const [name, call] of Object.entries(CALLS)) {
     const a = setup({ affection: 50, ...call }), r = a.decideResult(ev(92));
     if(call.boundary){ assert.ok(r.total<=61); assert.ok(!GOOD.includes(r.eid)); }
@@ -60,20 +65,19 @@ test("AIの点が高く会話が成り立てば、好感度だけで良い結末
 test("暴言があった回は、AIが高い点を付けても、ルールの点より上にしない", () => {
   const a = setup({ inappropriate: 1, affection: 60 }), r = a.decideResult(ev(92));
   assert.strictEqual(r.total, a.ruleScore()); assert.strictEqual(r.rank, a.rankOf(r.total)); assert.ok(r.total < 62); assert.strictEqual(a.BEST.yui.score, r.total);
-  assert.strictEqual(setup({ inappropriate: 1, affection: 90 }).decideResult(ev(10)).total, 10);   // AIのほうが低ければ、AIの点
+  assert.strictEqual(setup({ inappropriate: 1, affection: 90 }).decideResult(ev(10)).total, r.total);
 });
 
-test("AIの点とAIのランクが食い違ったら、点のほうからランクを決める", () => {
-  const r = setup().decideResult(ev(42, "S"));
-  assert.strictEqual(r.rank, "D"); assert.strictEqual(r.eid, "good");
-});
-
-test("推し度・自己ベスト・目標・称号も、AIの点で決まる", () => {
-  const run = (score) => { const a = setup(); a.today().goals = [{ id: "score", v: 0, n: 0 }]; const r = a.decideResult(ev(score)); return { a, r }; };
-  const low = run(42), high = run(92);
-  assert.strictEqual(high.a.oshi() - low.a.oshi(), 4);   // Sは+4、Dは+0
-  assert.deepStrictEqual([low.a.BEST.yui.score, low.a.BEST.yui.rank, high.a.BEST.yui.rank], [42, "D", "S"]);
-  assert.deepStrictEqual([low.a.today().goals[0].n, high.a.today().goals[0].n], [0, 1]);
+test("推し度・自己ベスト・目標・称号には同じ会話の本体の点を使う", () => {
+  const run = (call,score) => {
+    const a = setup(call); a.today().goals = [{ id: "score", v: 0, n: 0 }];
+    const r = a.decideResult(ev(score)); return { a, r };
+  };
+  const low=run({replies:0},100), high=run({},0);
+  assert.equal(low.a.oshi(),0);
+  assert.equal(high.a.oshi(),4);
+  assert.deepStrictEqual([low.a.BEST.yui.rank,high.a.BEST.yui.rank],["D","S"]);
+  assert.deepStrictEqual([low.a.today().goals[0].n,high.a.today().goals[0].n],[0,1]);
   assert.ok(!low.a.getPlay().titles.rankA && high.a.getPlay().titles.rankS);
   assert.ok(!low.r.gift.join().includes("推しの特別") && high.r.gift.join().includes("推しの特別"));
 });
@@ -92,16 +96,22 @@ test("AIが使えない時は、ルールの点で決まる", async () => {
   }
 });
 
-test("採点を待つ間は何も保存せず、結末も出さない。決まったら1回だけ保存する", async () => {
-  const a = setup({}, "wait"), before = a.saved();
+test("講評が遅くても点と結末をすぐ表示し、講評到着で保存も表示もやり直さない", async () => {
+  const a=setup({},"wait");
   a.showResult(); await tick();
-  assert.strictEqual(a.saved(), before); assert.strictEqual(a.el("endingCard").innerHTML, "");
-  assert.ok(a.el("screen-result").classList.contains("judging"));
+  assert.equal(a.el("gradeWait").hidden,false);
+  assert.equal(a.el("rank").textContent,a.rankOf(a.ruleScore()));
+  assert.ok(a.el("endingCard").innerHTML.replace(/<wbr>/g,"").includes(a.ENDING_MAP[a.state.result.eid].name));
+  const after=a.saved();
+  a.el("screen-result").scrollTop=220;
   await a.answer(ev(42));
-  assert.ok(!a.el("screen-result").classList.contains("judging"));
-  assert.strictEqual(a.el("rank").textContent, "D"); assert.ok(a.el("endingCard").innerHTML.replace(/<wbr>/g, "").includes(a.ENDING_MAP.good.name));
-  const after = a.saved(); a.decideResult(ev(95)); assert.strictEqual(a.saved(), after);
-  assert.strictEqual(a.getPlay().calls, 1);
+  assert.equal(a.el("gradeWait").hidden,true);
+  assert.equal(a.el("screen-result").scrollTop,220);
+  assert.ok(a.el("items").innerHTML.includes("AIの講評"));
+  assert.equal(a.state.result.total,a.ruleScore());
+  a.decideResult(ev(95));
+  assert.equal(a.saved(),after);
+  assert.equal(a.getPlay().calls,1);
 });
 
 test("採点を待つ間に画面を離れたら、ルールの点で1回だけ記録し、後から届いた採点は使わない", async () => {
@@ -116,7 +126,7 @@ test("採点を待つ間に画面を離れたら、ルールの点で1回だけ�
 test("「記録を残す」を切っている時は、結果は出すが保存しない", async () => {
   const a = setup({}, ev(80)); a.SETTINGS.saveRecords = false; const before = a.saved();
   a.showResult(); await tick();
-  assert.strictEqual(a.state.result.rank, "A"); assert.strictEqual(a.saved(), before);
+  assert.strictEqual(a.state.result.rank, a.rankOf(a.ruleScore())); assert.strictEqual(a.saved(), before);
   assert.ok(a.el("bestLine").innerHTML.includes("設定で記録をオフ中"));
 });
 
@@ -234,14 +244,16 @@ test("自己ベスト更新は、前の記録を超えた時だけ出す", async
 
 test("本番の採点元とランクの境界は、確定した点と一致する",async()=>{
   for(const [score,rank] of [[0,"D"],[44,"D"],[45,"C"],[61,"C"],[62,"B"],[75,"B"],[76,"A"],[89,"A"],[90,"S"],[100,"S"]]){
-    const a=await show({},ev(score));
-    assert.equal(a.el("scoreSource").textContent,"AI採点");
+    assert.equal(setup().rankOf(score),rank);
+  }
+  for(const opts of [{},{chipCount:6},{inappropriate:1},{boundary:1}]){
+    const a=await show(opts,ev(98));
+    assert.equal(a.el("scoreSource").textContent,"端末で採点");
+    const rank=a.rankOf(a.ruleScore());
     assert.equal(a.el("rank").textContent,rank);
     assert.ok(a.el("scoreGuide").innerHTML.includes('aria-current="true"><b>'+rank+'</b>'));
+    assert.doesNotMatch(a.el("scoreGuide").innerHTML,/低い方/);
   }
-  const b=await show({inappropriate:1},ev(98));
-  assert.match(b.el("scoreGuide").innerHTML,/低い方/);
-  assert.equal(b.el("scoreSource").textContent,"AIと端末");
   const c=await show({exchanges:3, replies:1, sentAtZero:true});
   assert.match(c.el("items").innerHTML.replace(/<wbr>/g,""),/送信2回・返事1回/);
   assert.match(c.el("scoreGuide").innerHTML.replace(/<[^>]*>/g,""),/最後の声は点数に含めません/);

@@ -265,7 +265,7 @@ test("本番の流れは待機列の後から数え、難易度に応じた持�
   }
 });
 
-test("すぐ話すでは部やクイズのお題を出さず、終了時のお題と「またね」ボタンも目標に反映する", () => {
+test("すぐ話すでは部やクイズのお題を出さず、終了のみの「またね」ボタンは発言や日課に数えない", () => {
   const a = open(); a.NOTE.yui = { [a.NOTES.yui[0].id]: 0 };
   a.el("goTalk").click(); a.el("odaiToggle").click(); a.el("goQuick").click();
   assert.strictEqual(a.state.missions.length, 3);
@@ -277,8 +277,8 @@ test("すぐ話すでは部やクイズのお題を出さず、終了時のお�
   a.today().goals = ["missions", "bye"].map((id) => ({ id, n: 0, v: 0 }));
   a.go(2000); a.submitText("話せてうれしい"); a.state.mood = 85;
   a.el("byeBtn").click(); a.go(3100);
-  assert.strictEqual(a.el("missionCount").textContent, "2/2");
-  assert.deepStrictEqual(a.today().goals.map((g) => g.n), [2, 1]);
+  assert.strictEqual(a.el("missionCount").textContent, "1/2");
+  assert.deepStrictEqual(a.today().goals.map((g) => g.n), [1, 0]);
   assert.strictEqual(a.state.exchanges, 1, "終了ボタンは発言回数に加えない");
 });
 
