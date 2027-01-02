@@ -15,6 +15,7 @@ function start(m, { date = "2026-05-10", sessions = 0, memory = false, rehearsal
   app.sandbox.getMem = () => (memory ? { lines: [{ role: "user", text: "またね" }] } : null);
   app.sandbox.touchMem = () => {};
   Object.assign(app.state, { member, ticket: app.makeTicket(3), diff: app.DIFFS[1], nickname: "そら", bu: 2, rehearsal, useMemory: memory, missions: [] });
+  app.SETTINGS.rememberChats = memory;
   app.SETTINGS.idolFirst = true; // 詳細設定で推しから話しかけてもらう場合
   app.startTalk();
   return app;
