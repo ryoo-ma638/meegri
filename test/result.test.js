@@ -185,7 +185,7 @@ test("もらった物は窓で見せているので、結果画面では畳ん�
 });
 
 test("初回と図鑑で付け替えた後の称号は画像と同じで、図鑑からだけ読んでいた位置に戻る", async () => {
-  const a = await show({}, ev(92)), report = a.el("screen-result");
+  const a = await show({}, ev(92)), report = a.el("reportBody");
   assert.ok(a.el("repoMeta").innerHTML.includes("はじめての通話") && a.repoMeta().includes("はじめての通話"));
   report.scrollTop = 318;
   a.showScreen("dex");

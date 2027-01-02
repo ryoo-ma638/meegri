@@ -96,7 +96,7 @@ test("再挑戦だけに目標を引き継ぐ。前の会話や点を次の採�
   assert.equal(a.state.beats.length,0); assert.equal(a.state.challenge,"detail");
   const graded=await a.grade(song);
   assert.equal(graded.met.detail,true);
-  assert.match(a.el("quickGrade").innerHTML,/達成/);
+  assert.match(a.el("nextTip").innerHTML,/達成/);
   assert.doesNotMatch(a.el("quickGrade").innerHTML,/こんにちは/);
   assert.equal(a.BEST.yui,undefined);
   a.el("toHome").click(); a.quick(1);

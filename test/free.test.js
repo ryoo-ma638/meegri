@@ -182,7 +182,7 @@ test("初回のすぐ話すは、お題なしでも「困ったら」から例�
   a.el("leaveBtn").click(); a.el("leaveBtn").click();
   a.quick();
   assert.equal(a.el("quickHelpNote").hidden, true);
-  assert.strictEqual(chips().length, 0);
+  assert.deepStrictEqual(chips().map((b) => b.textContent), ["困ったら"]);
   a.el("leaveBtn").click(); a.el("leaveBtn").click();
   a.el("goTalk").click(); a.el("odaiToggle").click();
   assert.equal(a.el("quickHelpNote").hidden, false);

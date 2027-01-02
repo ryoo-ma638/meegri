@@ -752,7 +752,7 @@
   .rank.S{ color:#9a6200; } .rank.A{ color:#b41552; } .rank.B{ color:#1c6a9c; } .rank.C{ color:#6b6168; } .rank.D{ color:#8f4a26; }
   @keyframes stamp{ 0%{ opacity:0; transform:scale(1.13) rotate(6deg); } 100%{ opacity:1; transform:scale(1) rotate(-10deg); } }
   /* すぐ話した後は専用の任意採点だけを表示。結末や自己ベストは本番のみ。 */
-  #screen-result.free :is(#nextTip,#earned,.ending,.grow,.repo-detail),
+  #screen-result.free :is(#earned,.ending,.grow,.repo-detail),
   #screen-result.free:not(.scored) :is(.total,#bestLine,.rank),
   #screen-result:not(.free) :is(#replyStamp,#callStats),
   #screen-result.scored :is(#replyStamp,#callStats){ display:none; }
@@ -1698,6 +1698,70 @@
   #memoryStatus{margin:var(--space) 0 0}
   #prepMemory{padding:8px 12px;text-align:left;font-size:15px}
   @media (max-height:670px){.modes #deviceLine,.modes #takeNote{padding-block:2px;margin-top:1px}.modes .practice-tabs{margin:5px 0}}
+  /* レポの本文だけをスクロール。下の操作で紙面を覆わない。 */
+  #reportBody,.composer{display:contents}
+  #stageLine:empty,#nextTip:empty,#roundPlan:not(:has(.encore,.try-next,.tipcard)){display:none}
+  #roundPlan{min-width:0;scroll-margin:12px}
+  #roundPlan:has(.encore) #nextTip:not(:empty){margin:16px 0}
+  .report-links{display:flex;gap:6px}
+  .report-links:has(> #stageJump[hidden]):has(> #goalJump[hidden]){display:none}
+  #goalJump:not([hidden]),#stageJump:not([hidden]){flex:1 1 auto;display:flex;gap:6px;justify-content:space-between;align-items:center;min-height:46px;padding:8px 12px;
+    text-align:left;background:#a013500b;color:var(--wine);border:1px solid #a0135030;border-radius:9px;cursor:pointer;font-size:14px;margin:8px 0}
+  #goalJump:not([hidden]){flex:0 0 auto;justify-content:center}
+  #stageJump b{flex:1;text-align:right}
+  #stageJump:has(+ #goalJump:not([hidden])){flex-wrap:wrap;gap:0 5px}
+  #stageJump:has(+ #goalJump:not([hidden])) b{text-align:left;flex:auto}
+  #stageJump:has(+ #goalJump:not([hidden])) span{font-size:12px;width:100%}
+  #goalJump::after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);flex:none}
+  #stageJump[hidden]+#goalJump:not([hidden]){flex:1;justify-content:space-between}
+  #stageLine .encore summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+  #stageLine .encore summary::before{display:none}
+  #stageLine .encore summary:after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 4px 3px 10px}
+  #stageLine .encore details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
+  .encore .encore-next{position:relative;padding-right:32px}
+  .encore .encore-next:after{content:"";position:absolute;top:calc(50% - 5px);right:16px;border:solid currentColor;border-width:0 2px 2px 0;width:8px;height:8px;transform:rotate(-45deg)}
+  #stageLine .encore ol,#stageLine .encore ul{padding-left:0;list-style:none}
+  #stageLine .encore li b{color:var(--wine)}
+  .encore .encore-next span{opacity:.95}
+  #stageJump::after,.stage-pick::after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);flex:none}
+  #homeStageLink{font-weight:700;color:var(--mc);border:1px solid currentColor;border-radius:15px;cursor:pointer;font-size:14px;min-height:44px;margin-left:12px;padding:3px 11px;background:#210f27b3}
+  #stageLine .encore{margin:4px 0;padding:16px;background:linear-gradient(120deg,#ffedf0,transparent 66%),var(--paper);
+    border:1px solid var(--paper-edge);box-shadow:0 3px #6a435a;border-radius:14px}
+  .encore h3{padding-bottom:8px;border-bottom:1px dashed var(--paper-edge)}
+  .encore h3 small{white-space:nowrap;color:var(--wine)}
+  .encore .encore-next,.encore .stage-pick{font-size:14px;line-height:1.5;min-height:48px;margin:8px 0;padding:10px 13px;border-radius:10px;width:100%;text-align:left;cursor:pointer}
+  .encore .encore-next b,.encore .stage-pick b{display:block;font-size:16px;font-weight:700}
+  .encore .encore-next span,.encore .stage-pick span{font-size:13px;font-weight:600}
+  .encore .encore-next{background:linear-gradient(115deg,#851147,#a92255);border:0;color:white;box-shadow:inset 0 -2px #35082555}
+  .encore .stage-pick{background:#fffaf6;color:var(--wine);border:1px solid #c99ca4}
+  .encore .stage-pick::after{display:none}
+  .encore details{border-top:1px dashed var(--paper-edge);margin-top:8px}
+  .encore summary{min-height:46px;font-size:15px}
+  .encore ul{padding:0;list-style:none;margin:5px 0}
+  .encore .pose-row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+  .pose-row span{font:600 13px/1.35 var(--body,sans-serif);color:var(--muted);padding:4px 7px;border:1px dashed var(--paper-edge);border-radius:6px}
+  .pose-row .done{border:1px solid #ad5267;background:#fce0df;color:#861440}
+  #stageLine button:focus-visible,.encore button:focus-visible{outline:3px solid #126b71;outline-offset:2px}
+  .moresheet:has(#stageReminder:not([hidden])){width:min(292px,calc(100% - 28px));max-height:calc(100% - 112px);overflow-y:auto}
+  #stageReminder{margin:2px 2px 6px;padding:10px 12px;color:var(--ink);background:#fff0f1;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-line}
+  #stageReminder::first-line{font-weight:700;color:var(--wine);font-size:16px}
+  #screen-talk .call-prompt{font-size:14px;line-height:1.4}
+  @media(max-width:759px){
+    #screen-result.screen{padding:0;overflow:hidden;scroll-padding:0}
+    #screen-result #reportBody{display:flex;flex-direction:column;min-height:0;flex:1 1 0;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;padding:calc(var(--space) + env(safe-area-inset-top)) 16px 16px}
+    #reportBody>*{flex-shrink:0}
+    #screen-result .resultfoot{position:static;flex:0 0 auto;margin:0;padding:10px 16px var(--base)}
+    #screen-result .resultfoot:has(#memoryJump:not([hidden])){padding-top:0}
+    #screen-talk.text-first:not(.kb,.reviewing) .composer{display:flex;align-items:center;gap:7px}
+    #screen-talk.text-first:not(.kb,.reviewing) .inputrow{display:flex;gap:6px;flex:1;min-width:0}
+    #screen-talk.text-first:not(.kb,.reviewing) :is(#kbBtn,#toMic){display:none}
+    #screen-talk.text-first:not(.kb,.reviewing) .controls{flex:none;gap:5px}
+    #screen-talk.text-first:not(.kb,.reviewing) :is(#micBtn,#moreBtn){width:44px;height:46px;margin:0}
+    #screen-talk.text-first:not(.kb,.reviewing) #talkInput{width:0;padding-inline:13px;font-size:16px;height:48px}
+    #screen-talk.text-first:not(.kb,.reviewing) .sendbtn{min-width:49px;padding:0 9px;font-size:15px;height:46px}
+    #screen-talk.text-first .talkside:has(.recovery:not([hidden])) .composer{display:none}
+    #screen-talk.text-first.kb #toMic{display:inline-flex}
+  }
 </style>
 </head>
 <body>
@@ -1966,6 +2030,7 @@
         <button type="button" id="sayAgain">言い直す</button>
       </div>
       <button type="button" class="textbtn" id="voiceCorrection" hidden></button>
+      <div class="composer">
       <div class="inputrow">
         <button class="rbtn" id="toMic" aria-label="入力をやめて、話すボタンに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <input type="text" id="talkInput" maxlength="60" placeholder="話しかける" autocomplete="off" enterkeyhint="send" aria-label="話しかける言葉" />
@@ -1977,7 +2042,9 @@
         <button class="rbtn" id="moreBtn" aria-label="声・カメラ・退出" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/></svg></button>
       </div>
     </div>
+    </div>
     <div class="moresheet" id="moreSheet" hidden>
+      <p id="stageReminder" hidden></p>
       <button id="soundTrouble">音が聞こえない</button>
       <button id="muteBtn">推しの声を消す</button>
       <button id="camBtn">自分のカメラを映す</button>
@@ -1988,6 +2055,7 @@
   <!-- ============ RESULT ============ -->
   <!-- 参加券の裏面をレポに。点数の近くで内訳を開ける。 -->
   <section id="screen-result" class="screen">
+    <div id="reportBody">
     <div class="repo" id="repo" aria-labelledby="repoH" role="group">
       <div class="repo-top"><svg class="ticket-mark" viewBox="0 0 28 22" aria-hidden="true"><path d="M2 3h24v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 4v14" stroke="currentColor" stroke-dasharray="3 2"/><path d="m10 6 1.5 3.5L15 11l-3.5 1.5L10 16l-1.5-3.5L5 11l3.5-1.5z" fill="currentColor"/></svg><h1 id="repoH">ミーグリレポ</h1><span id="repoMeta"></span></div>
       <div class="repo-head">
@@ -2005,6 +2073,10 @@
       <p id="recordStatus" role="status" hidden></p>
       <p id="rehearsalRecap" hidden></p>
       <div id="further" hidden><b></b><span></span><blockquote hidden></blockquote></div>
+      <div class="report-links">
+        <button type="button" id="stageJump" aria-controls="stageLine" hidden></button>
+        <button type="button" id="goalJump" aria-controls="nextTip" hidden>次の目標へ</button>
+      </div>
       <p id="gradeWait" role="status" hidden>今回の点数は確定しました。講評を準備中です。</p>
       <div class="repo-tasks">
         <h2>今回のお題<span id="missionCount"></span></h2>
@@ -2021,7 +2093,10 @@
       </details>
     </div>
     <div class="scorecard">
-      <div id="nextTip"></div>
+      <div id="roundPlan">
+        <div id="stageLine"></div>
+        <div id="nextTip"></div>
+      </div>
       <button id="earned" type="button" aria-haspopup="dialog" aria-controls="giftModal" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 4 2 7.5 3Q10 3 12 8Q14 3 16.5 3C20 2 21 8 12 8Z"/></svg>
         今回もらったもの<span id="earnedCount"></span>
@@ -2050,6 +2125,7 @@
     <div class="repo talklog">
       <h2>話したこと<span id="logMeta"></span></h2>
       <div class="repo-log" id="repoLog"></div>
+    </div>
     </div>
     <div class="resultfoot">
       <button type="button" id="memoryJump" aria-controls="memoryChoice" hidden>今回は会話を残しません<b>変更</b></button>
@@ -2438,11 +2514,14 @@ function oshidoTier(pts){
 function showProgress(grade,prev,now){
   const el=document.getElementById("further");
   el.hidden=true;
-  if(!prev) return;
+  if(!prev && !now.link && !grade.newPage) return;
   let title="", line="";
-  if(now.link && !prev.link){
+  if(now.link){
     title="前の話がつながった";
     line="前にふたりで話したことに、"+firstName(state.member)+"が答えてくれました。";
+  }else if(grade.newPage){
+    title="舞台裏の続きが聞けた";
+    line="前に聞いた「"+BACKSTAGE[grade.newPage.r.page-1].title+"」から、今回は「"+BACKSTAGE[grade.newPage.r.page].title+"」へ。";
   }else if(now.answers>prev.answers){
     const first=prev.answers===0;
     title=first ? "今回は、返事にもうひと言" : "前回より会話が続いた";
@@ -2452,7 +2531,7 @@ function showProgress(grade,prev,now){
       kind==="seat"?"どこで見ていたかまで伝えられました。":
       kind==="ribbon"?"リボンのこと、ちゃんと答えられました。":
       "今度は"+firstName(state.member)+"の言葉を拾って、そこからもう一往復。";
-    line=first ? "前回は返事を聞くところまで。"+what :
+    line=first ? what :
       "推しの言葉に返事をして、会話が続いた回数が"+prev.answers+"回から"+now.answers+"回に。";
   }else if(now.detail && !prev.detail){
     title="今回は、具体的な話まで";
@@ -2463,13 +2542,14 @@ function showProgress(grade,prev,now){
   }
   if(!title) return;
   el.querySelector("b").textContent=title;
-  const newReply=now.link && !prev.link || now.answers>prev.answers;
+  const newReply=now.link || grade.newPage || now.answers>prev.answers;
   const quote=el.querySelector("blockquote");
   quote.hidden=true; quote.textContent="";
   if(newReply && grade.moment?.r?.text){
     const clip=(s,n)=>Array.from(s).length>n?Array.from(s).slice(0,n-1).join("")+"…":s;
     quote.textContent="あなた「"+clip(grade.moment.text,24)+"」\n"+firstName(state.member)+"「"+clip(grade.moment.r.text,42)+"」";
     quote.hidden=false;
+    state.progressQuote=grade.moment.text;
   }
   el.querySelector("span").textContent=line;
   el.hidden=false;
@@ -2641,7 +2721,8 @@ function syncMemoryChallenge(){
     const grade=conversationGrade(state);
     if(grade && grade.next!==state.nextGoal){
       state.nextGoal=grade.next;
-      const area=document.getElementById(state.free?"quickGrade":"nextTip");
+      document.getElementById("goalJump").hidden=!grade.next;
+      const area=document.getElementById("nextTip");
       const box=area.querySelector(".try-next");
       if(box) box.outerHTML=challengeHtml(state,grade);
     }
@@ -2870,14 +2951,15 @@ function clamp(v){ return Math.max(0, Math.min(100, v)); }
 /* ============================================================
    2. 画面ルーター
    ============================================================ */
+function reportScroller(){ return document.getElementById(isWide()?"screen-result":"reportBody"); }
 function showScreen(name){
   const backToReport=name==="result" && screenNow==="dex" && dexFrom==="result";
-  if(name==="dex" && screenNow==="result") resultScrollTop=document.getElementById("screen-result").scrollTop;
+  if(name==="dex" && screenNow==="result") resultScrollTop=reportScroller().scrollTop;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   const scr=document.getElementById("screen-"+name); scr.classList.add("active");
   if(name==="dex" && screenNow!=="dex"){ dexFrom=screenNow; document.getElementById("dexBack").textContent=screenNow==="result"?"レポへ戻る":"ホームへ"; }
   if(backToReport) drawMeta();   // 図鑑で付け替えた称号を反映してから、読んでいた位置へ
-  if(screenNow!==name) scr.scrollTop=backToReport?resultScrollTop:0;
+  if(screenNow!==name) (name==="result"?reportScroller():scr).scrollTop=backToReport?resultScrollTop:0;
   if(name!=="queue") setTint("#150a20");   // 順番待ちの色は queueView が決める
   if(name==="home" && screenNow!=="result") state.retryGoal=null;
   screenNow=name; syncNav();
@@ -3777,7 +3859,7 @@ function sharedScenes(lines){
     if(a.role!=="user" || b.role!=="idol") continue;
     const t=a.text, r=b.text;
     if(/曲|歌詞|聴|歌声/.test(t)) song=true;
-    if(song && /朝|学校|通学|登校/.test(t) && /イヤホン|一緒に出かけ|登校|朝も|学校|かばん/.test(r)) add("morning");
+    if(song && /朝|学校|通学|登校/.test(t) && /イヤホン(?!派)|一緒に出かけ|登校|朝も|学校|かばん/.test(r)) add("morning");
     else if(song && (performanceImpact(t)==="encouraged" || REUNION.song.match.test(t)) &&
        /届いた|励まされた|目の前で歌|歌ってよかった|また聴|どこが|どのあたり|歌詞|歌声|曲/.test(r)) add("song");
     if(song && /サビ|さび/.test(t) && /サビ|歌って|聴いてほしい/.test(r) && !/息つぎ|直前の|直前で/.test(r)) add("chorus");
@@ -3789,15 +3871,15 @@ function sharedScenes(lines){
 }
 function sharedScene(lines){ return sharedScenes(lines)[0]||""; }
 const REUNION={
-  movie:{say:"この前の映画、冒険の話だったよ！",match:/(?:この前|こないだ|あの|前に話した).{0,8}映画.*(?:話|物語|だった|観た|見た|シーン|場面|好き|泣いた)/,
+  movie:{say:"この前の映画、冒険の話だったよ！",match:/(?:この前|こないだ|あの|前に話した).{0,8}映画.*(?:話|物語|だった|観た|見た|シーン|場面|好き|泣いた|面白|おもしろ|良かった|よかった|最高|笑った|感動|楽しかった|怖かった|ドキドキ)/,
     reply:["あの映画の続きだ！どの場面がいちばん好き？","あの映画の話、聞きたかった。どの場面が残ってる？","この前の映画だ！いちばん好きなシーンは？"]},
   chorus:{say:"あの曲、サビの前も好きになったよ！",match:/(?:この前の曲|あの曲|前に話した曲|この前のサビ).{0,18}(?:聴|聞|きい|サビ|好き)/,
     reply:["前にサビって言ってたね！その前の息つぎも聴こえた？","サビの話、覚えてるよ。直前の静かなところ、聴こえた？","あのサビだね！直前で一瞬声が止まるの、聴こえた？"]},
-  song:{say:"この前の曲、今朝も聴いたよ！",match:/(?:この前の曲|前に話した曲|あの曲).{0,12}(?:聴|聞|き)い(?:た|てる|てます|ている)/,
+  song:{say:"この前の曲、今朝も聴いたよ！",match:/(?:この前の曲|前に話した曲|あの曲).{0,12}(?:(?:聴|聞|き)い(?:た|てる|てます|ている)|サビ.{0,5}(?:好き|すき|最高))/,
     reply:["あの曲、また聴いてくれたの！どこがいちばん好き？","あの曲がまたそばにいられたんだね。どのあたりが好き？","また聴いてくれたんだ！あの曲、どこが好き？"]},
   morning:{say:"今日も一緒に登校したよ！",match:/今日も一緒|登校|通学|イヤホン|朝も聴|朝も聞/,
     reply:["イヤホンの中で待ってたよ！今日はどの曲にした？","朝のお供に選んでくれたんだね。どの曲だった？","今日も一緒に行けたね！何を聴いてたの？"]},
-  cheer:{say:"この前、応援してくれてありがとう！",match:/この前.*応援|応援.*(?:ありがと|おかげ)|(?:試験|テスト|受験|面接|あれから|この前の結果).{0,12}(?:終わ|受か|合格|通った|落ち|不合格|だめだった|ダメだった|結果が出)|^(?:合格した|受かった)(?:よ|んだ)?[!！。]*$/,
+  cheer:{say:"この前、応援してくれてありがとう！",match:/この前.*応援|応援.*(?:ありがと|おかげ)|(?:試験|テスト|受験|面接|あれから|この前の結果).{0,12}(?:終わ|受か|合格|通った|落ち|不合格|だめだった|ダメだった|結果が出|受けてきた|受けた)|^(?:合格した|受かった|合格できた|受からなかった)(?:よ|んだ)?[!！。]*$/,
     reply:["気になってたの！あれからどうだった？","あのときの応援、届いたんだね。どうだった？","おかえり！応援してたよ、どうだった？"]},
   color:{say:"この前の好きな色、覚えてるよ！",match:/この前.*色|前に.*色|好きな色.*覚え/,
     reply:["好きな色の話、覚えててくれたんだ！きみは何色が好き？","色の話、覚えててくれたんだね。きみは何色が好き？","この前の色の話だ！きみは何色が好き？"]}
@@ -3805,24 +3887,52 @@ const REUNION={
 function liveMemory(){
   return state.memory && memoryEnabled() && state.useMemory && getMem(state.member.id,state.callName) ? state.memory : null;
 }
-function reunionContext(text,beat){
-  if(asksMe(text) || state.beats?.some(b=>b!==beat && b.response?.reunion)) return null;
-  const key=sharedScenes(liveMemory()).find(k=>REUNION[k].match.test(text));
-  if(!key) return null;
-  if(key==="cheer"){
-    if(/終わ(?:って|ら)(?:い?な|ません)|まだ|これから|受かりたい|受かったら|合格したら|明日/.test(text)) return {key,phase:"pending"};
-    if(/不合格|落ち|受からな|だめだった|ダメだった|合格できな/.test(text)) return {key,phase:"sad"};
-    if(/受かった|受かりました|合格した|合格できた|合格しました|通った/.test(text)) return {key,phase:"passed"};
+function examPhase(text){
+  const t=norm(text);
+  if(/(?:落ちなかった|落ちてい?ない|不合格(?:じゃ|では)ない)(?:よ|んだ|です)?$/.test(t)) return "relieved";
+  if(/結果(?:が|は)?(?:まだ|待ち|出てい?な|分から|わから)|(?:受かった|合格した|通った|落ちた)(?:か|わけ|ら|としたら|かも|っぽい|みたい)|(?:受か|合格|落ち|通っ).{0,8}(?:わから|分から|不明|未定|知らない)|落ち(?:てい?|ては|てはいます|てはおり)?(?:ない|なかった|ません)|落ちなかった|不合格(?:じゃ|では)ない|合格してい?ない/.test(t)) return "waiting";
+  if(/不合格|落ち(?:た|ました|ちゃ|て)|受からな|受かりません|だめだった|ダメだった|合格(?:でき|し)(?:な|ません)|合格(?:じゃ|では)な/.test(t)) return "sad";
+  if(/受かった|受かりました|合格した|合格できた|合格しました|通った/.test(t)) return "passed";
+  if(/終わ(?:って|ら)(?:い?な|ません)|まだ|これから|受かりたい|明日|受験前/.test(t)) return "pending";
+  return "continued";
+}
+function fanColor(lines){
+  for(let j=(lines?.length||0)-2;j>=0;j--){
+    if(lines[j].role!=="user" || lines[j+1]?.role!=="idol") continue;
+    const word=lines[j].text;
+    if(!/^(?:私|僕|わたし|ぼく|俺|自分)?(?:の)?好きな色は/.test(word) && (!j || lines[j-1].role!=="idol" || promptKind(lines[j-1].text)!=="color")) continue;
+    if(/じゃ|ない|違う|では|[？?]|以外/.test(word)) continue;
+    const color=answerColor(firstAnswer(word));
+    if(color) return color;
   }
+  return "";
+}
+function asksFanColor(text){
+  return /(?:私|わたし|僕|ぼく|俺|自分)(?:の|が|は).{0,12}(?:何色|色|いろ)/.test(text) && /覚え|おぼえ|何色|なに色|言った|なんだ/.test(text);
+}
+function reunionContext(text,beat){
+  if(state.beats?.some(b=>b!==beat && b.response?.reunion)) return null;
+  const memory=liveMemory();
+  if(asksFanColor(text) && fanColor(memory)) return {key:"fanColor",phase:"continued"};
+  const key=sharedScenes(memory).find(k=>REUNION[k].match.test(text));
+  if(!key || asksMe(text) && (key!=="cheer" || /[？?]$/.test(text.trim()))) return null;
+  if(key==="cheer") return {key,phase:examPhase(text)};
   if(/壊れ|故障|なくし|失くし|休ん|学校休み|学校が休み|行けな|てない|ていない|てません|できな|なかった|聴けず|聞けず|じゃない|苦手|嫌い/.test(text)) return {key,phase:"changed"};
   if(key==="morning" && !/一緒|登校し|通学し|聴い|聞い|きい|流し|行った/.test(text)) return null;
   return {key,phase:"continued"};
 }
 function reunionReply(text,m){
+  if(asksFanColor(text)){
+    const color=fanColor(liveMemory());
+    return color?{text:[color+"って教えてくれたよね！今も好き？",color+"だよね。前に聞いたの、覚えてるよ。",color+"！合ってる？"][MEMBERS.indexOf(m)],emotion:"happy",aff:7,mood:5}:
+      {text:"もう一度教えてもらってもいい？何色が好き？",emotion:"normal",aff:3,mood:1,ask:"color"};
+  }
   const context=reunionContext(text,state.beats?.at(-1));
   if(!context) return null;
   const {key,phase}=context;
   const reactions={
+    relieved:["そっか、ほっとしたよ。よくがんばったね！","…少し安心したよ。おつかれさま。","ほっとしたの！がんばったね！"],
+    waiting:["結果が出るまで、そわそわするよね。一緒に待ってる！","…結果、落ち着いて待とうね。","そっか、まだわかんないね。いっしょに待つもん！"],
     pending:["これからなんだね。最後まで応援してるよ！","まだ途中なんだね。焦らず、ひとつずつね。","まだまだ応援するもん！がんばれ〜！"],
     sad:["そっか。がんばったね。話してくれてありがとう。","…そっか。今日はゆっくり休んでね。","がんばったの知ってるよ。今日は休も？"],
     passed:["やった！合格おめでとう！一緒に喜べてうれしい！","合格したんだね。おめでとう。…ほっとした。","受かったの！？おめでとう！ぎゅーってしたい！"],
@@ -3833,8 +3943,20 @@ function reunionReply(text,m){
       ["イヤホン、大変だったね。直ったらまた一緒に聴こう！","イヤホン、困ったね。次の朝までに使えるといいね。","イヤホン使えないの？また聴ける日まで待ってるね！"]:
       ["今日はお休みかな？ゆっくり過ごしてね。","そっか。今日はどんな朝だった？","じゃあ今日はのんびりしよっか！"];
   }
+  const prior=liveMemory();
+  const same=prior?.some(b=>b.role==="user" && norm(b.text)===norm(text));
+  if(same && key==="song" && phase==="continued"){
+    const second=prior.some(b=>b.role==="idol" && /イヤホン派|静かな朝|音量/.test(b.text));
+    const lines=second?["あの曲、最初の一音と最後の音、どっちが好き？","あの曲を誰かに聴かせるなら、誰かな？","あの曲を一緒に踊るなら、どの振りがいい？"]:
+      ["また聴いてくれたんだね！イヤホン派？ スピーカー派？","あの曲、静かな朝と夜なら、いつが好き？","あの曲で音量を上げちゃうの、どのあたり？"];
+    return {text:lines[MEMBERS.indexOf(m)],emotion:"happy",aff:6,mood:4,ask:"open"};
+  }
+  if(key==="song" && phase==="continued" && /サビ/.test(text)){
+    const lines=["あの曲のサビ、最初に声が重なるところ、私も好き！","あの曲のサビね。歌い出し、いつも少し緊張するの。","あの曲のサビ！こはる、そこで客席を見るんだ！"];
+    return {text:lines[MEMBERS.indexOf(m)],emotion:"happy",aff:8,mood:6};
+  }
   const line=(reactions[phase]||REUNION[key].reply)[MEMBERS.indexOf(m)];
-  const done=phase!=="pending" && phase!=="changed";
+  const done=["continued","passed","sad","relieved"].includes(phase);
   return line ? {text:line,emotion:phase==="sad"?"sad":done?"happy":"normal",aff:done?8:3,mood:done?6:2,
     ask:promptKind(line),sg:sayAfter(line)} : null;
 }
@@ -3842,7 +3964,9 @@ function reunionReply(text,m){
 function acknowledgedStory(text,reply,beat){
   const c=reunionContext(text,beat);
   if(!c || !reply || /何の話|どんな曲|覚えていない|覚えてない|わからない|分からない|初めて聞/.test(reply)) return false;
+  if(c.key==="fanColor") return reply.includes(fanColor(liveMemory()));
   if(c.phase==="passed") return /おめでとう|おめでと|合格|受かった/.test(reply);
+  if(c.phase==="relieved") return /安心|ほっと/.test(reply);
   if(c.phase==="sad") return !/おめでと/.test(reply) && /そっか|頑張|がんば|悔し|休|残念/.test(reply);
   if(c.phase!=="continued") return false;
   return {
@@ -3862,6 +3986,7 @@ function previousTopic(text,m){
     const match=line.text.match(/誕生日|ライブ|ダンス|新曲|衣装|髪型|映画|アニメ|部活|試験|旅行|お菓子|お仕事|学校|握手会|ミーグリ/);
     if(match){ topic=match[0]; break; }
   }
+  if(!topic && fanColor(liveMemory())) topic="好きな色";
   const reply=topic ? {yui:topic+"の話をしたよね！",hinano:topic+"の話だったね。",koharu:topic+"のお話したよね！"}[m.id]
     : "もう一度、どんな話だったか教えて？";
   return {text:reply,emotion:topic?"happy":"normal",aff:3,mood:2,sg:sayAfter(reply)};
@@ -4124,6 +4249,12 @@ function updateHomeInfo(){
   document.getElementById("homeRel").innerHTML=
     (t ? "推し度 "+hearts(t.hearts)+" Lv."+t.lv+" "+esc(t.title) : first)
     +(best ? (t||first?"　":"")+'<span class="nw">自己ベスト '+best.rank+" "+best.score+"点</span>" : "")+(knownNotes(m.id).length?'　<span class="nw">ノート '+knownNotes(m.id).length+"/"+NOTES[m.id].length+"</span>":"");
+  if(t?.lv===6 && SETTINGS.saveRecords!==false){
+    const book=albumOf(m.id,nick);
+    const count=book.pages<63?"舞台裏 "+countBits(book.pages)+"/6":book.signs<7?"合図 "+countBits(book.signs)+"/3":
+      "アンコール "+countBits((REL[pkey(m.id,nick)]?.pairs||0)&4095)+"/12";
+    document.getElementById("homeRel").innerHTML='<b>Lv.6 '+esc(t.title)+'</b><button id="homeStageLink" type="button">'+count+' ›</button>';
+  }
   document.getElementById("quickLabel").textContent=firstName(m)+(state.useMemory?"と続きを話す":"と話す");
   document.getElementById("homeDexCount").textContent=dexCount()+"/"+ENDINGS.length;
   updateDayCount();
@@ -4519,19 +4650,20 @@ function takeNote(text, m, asked, said){   // asked＝AIの返事の時だけ、
   return n;
 }
 // 前の通話までに知ったことから1つ聞く（1回の通話で1問。残りが7秒を切ったら出さない）
-function quizFor(m){
+function quizFor(m,reply=""){
   if(state.quizDone || !buOn() || state.exchanges<2 || state.almostShown || state.endAt-performance.now()<7000) return null;
-  const list=knownNotes(m.id).filter(function(n){ return !(state.newNotes||[]).some(function(x){ return x.id===n.id; }); });
+  const list=knownNotes(m.id).filter(function(n){ return !reply.includes(n.ans) && !(n.ok && n.ok.test(reply)) && !(state.newNotes||[]).some(function(x){ return x.id===n.id; }); });
   if(!list.length) return null;
   const low=Math.min.apply(null, list.map(function(n){ return noteOf(m.id)[n.id]; }));   // 当てた回数が少ない物から
   return pick(list.filter(function(n){ return noteOf(m.id)[n.id]===low; }));
 }
 // 返事のあとに「覚えてる？」を続ける。返事が質問で終わっていたら、質問は1つにする
 function withQuiz(r, m){
-  const n=(r.aff>=0) ? quizFor(m) : null; if(!n) return r;
-  let head=String(r.text);
-  if(/[？?]\s*$/.test(head)){ if(state.exchanges<3) return r; head=head.replace(/[^。！!？?…〜♪♡]*[？?]\s*$/,""); }
-  if(head.length>34) return r;
+  const head=String(r.text);
+  if(r.aff<0 || head.length>34 || /[？?]\s*$/.test(head) || r.ask && r.ask!=="fav" ||
+     farewell(state.userTexts?.at(-1)||"",state) || closingWords(head)) return r;
+  const n=quizFor(m,head);
+  if(!n) return r;
   const opts=[n.ans].concat(n.ng).map(function(v){ return [Math.random(),v]; }).sort(function(a,b){ return a[0]-b[0]; }).map(function(v){ return v[1]; });
   state.quizDone=true; state.quiz={ note:n, opts:opts };
   return Object.assign({}, r, { text:head+fill(QUIZ[m.id].ask,m,n.label), sg:opts, ask:"quiz" });
@@ -4539,14 +4671,16 @@ function withQuiz(r, m){
 // 「覚えてる？」への答え。答えではない長い話が来たら null（ふつうの返事へ）
 function answerQuiz(text, m){
   const q=state.quiz; if(!q) return null; state.quiz=null;
+  if(closingWords(text) || farewell(text,state) || /^(?:パス|また今度|次にする)/.test(norm(text))) return null;
   const n=q.note, t=norm(text), hit=function(w){ return t.indexOf(norm(w))>=0; }, bad=n.ng.some(hit);
-  if(!bad && (hit(n.ans) || (n.ok && n.ok.test(text)))){
+  const denied=/(?:じゃ|では|で)な(?:い|く|かった)|(?:じゃ|では)ありません|ちがう|違う|以外|わからな|分からな/.test(t);
+  if(!bad && !denied && (hit(n.ans) || (n.ok && n.ok.test(text)))){
     state.quizOk=(state.quizOk||0)+1;
     if(saveCurrentCall() && noteOf(m.id)[n.id]!=null){ NOTE[m.id][n.id]++; saveNote(); }
     return { text:fill(QUIZ[m.id].ok,m), emotion:"happy", aff:14, mood:8, sg:ASK_SG, fixed:true, win:true };
   }
   if(!bad && (text.length>14 || RX_ASK.test(text))) return null;
-  return { text:fill(QUIZ[m.id].ng,m,n.ans), emotion:"think", aff:-1, mood:-2, sg:[], fixed:true };
+  return { text:fill(QUIZ[m.id].ng,m,n.ans), emotion:"think", aff:0, mood:0, sg:[], fixed:true, quizMiss:n.label };
 }
 
 // ===== 部ごとの様子。効く話と、第一声が替わる =====
@@ -4572,17 +4706,17 @@ const BU_OPEN={
 };
 // 推しノートの別ページ。台詞は作品内の固定文で、保存するのは聞いた項目の番号と合図の印だけ。
 const BACKSTAGE=[
-  {title:"開演前",ask:"開演前のルーティンは？",test:/(?:開演前|開演の前|本番前).*(?:ルー?ティ[ンー]|ルー?チン|してる|する|過ご|習慣)/,
+  {title:"開演前",ask:"開演前のルーティンは？",test:/(?:開演前|かいえんまえ|開演の前|本番前|ライブの?前).*(?:ルー?ティ[ンー]|るーてぃん|ルー?チン|してる|してい|する|過ご|習慣|やる)/,
     lines:["靴ひもを左から結ぶの。右足がちょっと震えるから！","袖で目を閉じて、客席の音を一つずつ数えるの。","ポケットの中の小さなお守りに、行ってきますって言うの！"]},
-  {title:"最初の一歩",ask:"緊張をほどくコツは？",test:/緊張.*(?:ほどく|ほぐす|乗り越|コツ|こつ|どうして)/,
+  {title:"最初の一歩",ask:"緊張をほどくコツは？",test:/緊張.*(?:ほど|ほぐ|解く|乗り越|しない方法|コツ|こつ|どうし|どうする|対策)/,
     lines:["右足で床をトンって鳴らすの。そこからもうダンス！","拍手が波みたいに聞こえたら、同じ速さで息をするんだ。","お守り、実はうさぎのボタンなの。耳をなでると平気！"]},
   {title:"客席から",ask:"ステージから何が見える？",test:/ステ[ー]?ジから.*(?:見え|みえ|景色)/,
     lines:["うしろの席で大きく振ってくれる両手！私も両手で返すよ！","紫の光がね、夜の電車の窓みたいに並んでるの。","ぴょこぴょこ跳ねるミント色の光！うさぎみたい！"]},
-  {title:"目が合ったら",ask:"見つけた合図は？",test:/(?:見つけた|目が合った).{0,6}合図/,
+  {title:"目が合ったら",ask:"見つけた合図は？",test:/(?:見つけた|目が合った).{0,6}(?:合図|どうする|何する|ポーズ)/,
     lines:["両手を振って、最後にちっちゃくピース！見逃さないでね！","紫の光の方を向いて、胸の前でそっとハートを作るよ。","ミントの光に向かって、片手でうさ耳のピース！"]},
-  {title:"終演後",ask:"終演後に最初にすることは？",test:/終演後.*(?:最初|何|なに|一番|すること)/,
+  {title:"終演後",ask:"終演後に最初にすることは？",test:/(?:終演後|ライブ(?:が|の)?終わったら|ライブ(?:の)?後).*(?:最初|何|なに|一番|すること)/,
     lines:["一回だけ、誰もいないステージに戻るんだ。","ノートに日付と、ひと言だけ書くの。","おなかぺこぺこ！楽屋の冷蔵庫を開けちゃう！"]},
-  {title:"帰り道",ask:"ライブの日のごほうびは？",test:/ライブ.*(?:ごほうび|ご褒美|御褒美)/,
+  {title:"帰り道",ask:"ライブの日のごほうびは？",test:/ライブ.*(?:ごほうび|ご褒美|御褒美|後の楽しみ)/,
     lines:["静かになった客席で、頭の中でもう一回アンコール！","帰りの電車でノートを開く時間。今日は「また会えた」かな。","冷蔵庫で待ってるプリン！スプーンも冷やしておくの！"]}
 ];
 const SIGNALS=[
@@ -4599,51 +4733,229 @@ function albumWithReplies(mid,name,beats){
   const album=albumOf(mid,name);
   for(const {response:r} of beats||[]){
     if(BACKSTAGE[r?.page]) album.pages|=1<<r.page;
-    if(SIGNALS[r?.sign]) album.signs|=1<<r.sign;
+    if(SIGNALS[r?.sign]){
+      album.signs|=1<<r.sign;
+      album.lastSign=r.sign;
+    }
+    if(r?.performed!=null){
+      const old=REL[pkey(mid,name)];
+      const mask=album.pairs??old?.pairs??0;
+      album.lastDuet=r.performed;
+      album.pairs=mask | 1<<(4*r.performed+(r.paired??3));
+    }
   }
   return album;
 }
-function backstageReply(text,m){
-  if(state.lv!==6 || state.profileRemoved) return null;
-  const {pages,signs}=albumWithReplies(m.id,state.callName,state.beats);
-  const i=MEMBERS.indexOf(m), before=state.beats?.at(-2)?.response;
-  if(before?.cue!=null){
-    const sign=before.cue, [hand,,match,lines]=SIGNALS[sign];
-    if(match.test(text) && !/ない|嫌|やめ|苦手|ちがう|じゃなく/.test(text) && !asksMe(text))
-      return {text:lines[i],emotion:"shy",aff:9,mood:6,hand,sign,storyPage:true};
+// 各メンバーの、開演前・客席・終演後の話。ペアを聞くと、自分から続きを提案できる。
+const DUETS=[
+  [
+    ["右足のリズム","今日は右足、トンってできた？",/右足|靴ひも|足でトン/,"右足でトン！今日は客席からも音が返ってきたの。","トン！今日はそろったね！","右足でリズムを取って"],
+    ["客席のサイン","後ろの席まで手を振れた？",/後ろの席|うしろの席|両手で返/,"両手で振ったら、後ろの列まで波みたいに広がったよ。","今度はふたりから、いちばん後ろまで届いた！","最後列に向かって"],
+    ["もう一度、開演","誰もいないステージに戻れた？",/誰もいない|ひとりのステージ/,"戻ったよ。もう一回だけ、アンコールしてくれる？","聞こえた！ふたりだけのアンコール、始めよ！","幕が下りる直前に"]
+  ],[
+    ["拍手の波","今日は拍手の波が聞こえた？",/拍手の波|袖で目を閉じ/,"袖で目を閉じたら、拍手がゆっくり近づいてきたの。","すうっ、はあっ。…同じ速さになったね。","拍手の波に合わせて"],
+    ["夜の車窓","今日も紫の光が見えた？",/紫の光|夜の電車/,"うん。今夜は窓に星まで映ってるみたいだった。","…今の光、見つけたよ。","ひときわ明るい紫の光へ"],
+    ["今日のひと言","ノートに今日は何を書いた？",/ノートに|帰りの電車/,"まだ日付だけ。今日の最後に、ふたりの印を入れたいな。","…今日のひと言は「息ぴったり」にするね。","ノートを胸に抱いて"]
+  ],[
+    ["うさぎのお守り","うさぎのボタン、持ってきた？",/うさぎのボタン|ポケットのお守り/,"いたよ！今日はポケットから片耳だけ出てたの！","うさぎもいっしょに、ぴょん！","お守りの耳をなでて"],
+    ["ミントのうさ耳","ミントの光、見つけた？",/ミントの光|うさ耳のピース/,"見つけた！光がふたつずつ並んで、みんなうさぎみたい！","わあ、うさ耳までそろっちゃった！","ミントの光にぴょんと跳ねて"],
+    ["楽屋のおやつ","プリンのスプーンも冷やした？",/スプーン|楽屋の冷蔵庫/,"もちろん！今日はふたり分、冷やしてあるもん。","いただきまーす！最初のひと口、いっしょだね！","プリンをひと口食べて"]
+  ]
+];
+function duetOpen(pages,k){ return k>=0 && k<3 && (pages & (3<<(k*2)))===(3<<(k*2)); }
+function duetPromise(m,lines){
+  if(!lines) return -1;
+  const parts=DUETS[MEMBERS.indexOf(m)];
+  for(let i=lines.length-1;i>0;i--){
+    const line=lines[i];
+    if(line.role!=="idol") continue;
+    if(parts.some(p=>line.text===p[4] || line.text.startsWith(p[5]+"、"))) return -1;
+    if(lines[i-1].role==="user" && wantsNext(lines[i-1].text)){
+      const k=parts.findIndex(p=>line.text===promiseLine(p));
+      if(k>=0) return k;
+    }
   }
-  if(!asksMe(text) && !/教えて|聞かせて|[?？]|は[。！!]*$/.test(text)) return null;
+  return -1;
+}
+// 前の通話で実際にそろった合図だけを参照。印の有無から会話を推測しない。
+function lastDuetChoice(m,lines){
+  const index=MEMBERS.indexOf(m), parts=DUETS[index];
+  for(let j=(lines?.length||0)-1;j>0;j--){
+    if(lines[j].role!=="idol" || lines[j-1].role!=="user") continue;
+    const last=lines[j].text;
+    for(const p of parts){
+      if(last===p[4]) return "せーの";
+      const match=SIGNALS.find(s=>last===p[5]+"、"+s[3][index]);
+      if(match) return match[1];
+    }
+  }
+  return "";
+}
+function wantsNext(t){ return /次|今度|また今度/.test(t) && /いっしょ|一緒|私も|僕も|せーの|せえの|合わせ|約束|鳴ら/.test(t) && !/ない|無理|ません/.test(t); }
+function promiseLine(p){ return "次は「せーの」で合わせようね。"+p[0]+"、約束だよ。"; }
+function signalChoice(t){
+  const hits=SIGNALS.map(([, ,re],i)=>re.test(t)?i:-1).filter(i=>i>=0);
+  if(hits.length!==1 || asksMe(t) || /ない|無理|むり|できず|できな|ません|やめ|嫌|いや|苦手|違う|ちがう|じゃなく|ではなく|以外|より|今度|次回|しな|したくな|やらな|あとで|パス/.test(t)) return -1;
+  return hits[0];
+}
+// 短い承諾・聞き返しの間だけ合図を保つ。他の話題、断り、通話終了で区切る。
+function activeCue(beats){
+  for(let i=beats.length-2;i>=0;i--){
+    const r=beats[i].response;
+    if(r?.cue!=null) return r.cue;
+    if(!r?.holdCue) break;
+  }
+  return null;
+}
+function backstageReply(text,m){
+  if(state.lv!==6 || state.profileRemoved || !saveCurrentCall()) return null;
+  const book=albumWithReplies(m.id,state.callName,state.beats);
+  const {pages,signs}=book;
+  const i=MEMBERS.indexOf(m), parts=DUETS[i], before=state.beats?.at(-2)?.response;
+  const role=REL[pkey(m.id,state.callName)]||{};
+  const signal=signalChoice(text), last=activeCue(state.beats||[]);
+  const pose=signal>=0?SIGNALS[signal]:null;
+  const happy=(line,more={})=>({text:line,emotion:"happy",aff:7,mood:5,storyPage:true,...more});
+  const countdown=/せ[ーえぇ]?の|せいの/.test(text) && !/無理|じゃな|ない|ません|嫌|やめ|パス/.test(text) && !SIGNALS.some(s=>s[2].test(text));
+  const now=before?.duet;
+  const promised=duetPromise(m,liveMemory());
+  if(now!=null && wantsNext(text)){
+    if(memoryEnabled()) return happy(promiseLine(parts[now]),{duet:now});
+    return happy("今ここで一緒にやろう！「せーの」って言ってみて。",{duet:now});
+  }
+  const scene=now ?? (countdown?promised:-1);
+  if(duetOpen(pages,scene) && (countdown || pose)){
+    const p=parts[scene];
+    const line=pose?p[5]+"、"+pose[3][i]:p[4];
+    return happy(line,{performed:scene,remembered:now==null,paired:pose?signal:null,hand:pose?.[0]||"wave",emotion:"shy",aff:9});
+  }
+  if(last!=null){
+    const [hand,name,re,lines]=SIGNALS[last];
+    if(signal===last) return happy(lines[i],{emotion:"shy",aff:9,hand,sign:last});
+    if(/^(?:うん|はい|やろう|もちろん|いいよ|やる|やるよ|オッケー|おっけー|一緒にやろう)$/.test(norm(text)) || isRepeatRequest(norm(text)) || asksMe(text)&&re.test(text))
+      return happy("うん、"+name+"！せーのっ！",{holdCue:true,sg:[name+"！"],aff:3});
+    if(!closingWords(text) && (/無理|できな|嫌|苦手|できません|今度ね|やめ|しない|パス/.test(text) || SIGNALS.some(s=>s[2].test(text)))){
+      const cue=signal>=0?signal:(last+1)%3;
+      return {text:"じゃあ、"+SIGNALS[cue][1]+"はどう？無理しなくていいよ。",emotion:"normal",aff:3,mood:1,storyPage:true,cue,redirect:true};
+    }
+  }
+  if(!asksMe(text) && !/教えて|聞かせて|[?？]|は[。！!]*$|アンコールの合図|ルーティ|ご褒美/.test(text)) return null;
+  const branch=parts.findIndex((p,k)=>duetOpen(pages,k) && p[2].test(text));
+  if(branch>=0){
+    const p=parts[branch];
+    const previous=lastDuetChoice(m,liveMemory());
+    const complete=(book.pairs??role.pairs)===4095;
+    const lead=complete?[
+      ["トン、トン。次の音は任せた！","今日は私が後ろの席！こっちに合図して！","今日はそっちが主役！幕が開くよ！"],
+      ["今日はきみの音を待ってる。…聴こえるかな。","窓に映ったの、きみの手かな。","今日のひと言、きみが決めてみる？"],
+      ["うさぎがそっちのまねをするよ！","今度はこはるが客席！見つけて！","今日はそっちが先にひと口どうぞ！"]
+    ][i][branch]:p[3];
+    const invite=previous?"前は「"+previous+"」だったね。今日はどうする？":
+      complete?"好きな合図を出してみて！":"「せーの」か、好きなポーズで合わせよう！";
+    return happy(lead+" "+invite,{duet:branch,remembered:!!previous,sg:["せーの！","ピース！","ハート！"]});
+  }
   if(pages===63 && /アンコール.*合図/.test(text)){
     const next=SIGNALS.findIndex((_,j)=>!(signs & 1<<j));
-    const cue=next<0?getRel(m.id,state.callName).sessions%3:next;
+    const cue=next<0 ? ((book.lastSign??role.lastSign??2)+1)%3 : next;
     const name=SIGNALS[cue][1];
-    return {text:["今日は"+name+"！一緒にやってくれる？","今日は"+(cue===2?"手を振るの":name)+"がいいな。一緒にどう？","せーので"+name+"！一緒にやる？"][i],
-      emotion:"happy",aff:7,mood:5,cue,storyPage:true,ask:"cue"};
+    return happy(["今日は"+name+"！一緒にやってくれる？","今日は"+(cue===2?"手を振るの":name)+"がいいな。一緒にどう？","せーので"+name+"！一緒にやる？"][i],{cue,ask:"cue"});
   }
   const page=BACKSTAGE.findIndex(x=>x.test.test(text));
   if(page<0 || page%2 && !(pages & 1<<(page-1))) return null;
   const line=BACKSTAGE[page].lines[i];
-  return {text:line,page,storyPage:true,emotion:"happy",aff:8,mood:6,
-    sg:page%2?[]:[BACKSTAGE[page+1].ask]};
+  return happy(line,{page,aff:8,mood:6,sg:page%2?[]:[BACKSTAGE[page+1].ask]});
 }
-function encoreHtml(m,book,old,library=false){
+const CUE_ASK="アンコールの合図は？";
+function stageHit(target,r){
+  if(!r) return false;
+  if(target<6) return r.page===target;
+  if(target===6) return r.sign!=null;
+  return r.performed===target-7;
+}
+function stageName(target,m){
+  if(target<6) return BACKSTAGE[target].title;
+  return target===6?"ふたりの合図":DUETS[MEMBERS.indexOf(m)][target-7][0];
+}
+function stageQuestion(target,m){
+  return target<6?BACKSTAGE[target].ask:target===6?CUE_ASK:DUETS[MEMBERS.indexOf(m)][target-7][1];
+}
+function stageGoal(target,m,name,mode){
+  const ask=stageQuestion(target,m);
+  const extra=target===6?"同じポーズを声か文字で返そう。":target>6?"返事のあと「せーの！」か好きなポーズを伝えよう。":"";
+  return {id:"stage",member:m.id,name,mode,target,tip:"「"+ask+"」"+extra,encore:true,tried:[]};
+}
+function stageAvailable(target,pages){
+  return Number.isInteger(target) && target>=0 && target<10 && (target<6 ? !(target%2) || !!(pages & 1<<(target-1)):
+    target===6?pages===63:duetOpen(pages,target-7));
+}
+function stageNext(book,old,m,name){
+  const {pages,signs}=book;
+  for(let k=0;k<6;k+=2) if((pages & 1<<k) && !(old.pages & 1<<k) && !(pages & 1<<(k+1))) return k+1;
+  if(pages!==63) return BACKSTAGE.findIndex((_,k)=>!(pages & 1<<k));
+  if(signs!==7) return 6;
+  const record=REL[pkey(m.id,name)]||{};
+  const pairs=record.pairs||0;
+  const order=[0,1,2].map(i=>(i+1+(record.lastDuet??2))%3);
+  return 7+(order.find(k=>(pairs>>(4*k)&15)!==15)??order[0]);
+}
+function encoreHtml(m,book,old,library=false,name=state.callName||""){
   const {pages,signs}=book, n=countBits(pages), count=countBits(signs);
-  const fresh=BACKSTAGE.filter((_,i)=>(pages & 1<<i) && !(old.pages & 1<<i));
-  const focus=fresh.at(-1);
-  const nextPart=BACKSTAGE.indexOf(focus)+1;
-  const step=BACKSTAGE.findIndex((_,i)=>!(pages & 1<<i));
-  const index=nextPart%2 && !(pages & 1<<nextPart)?nextPart:step;
-  const ask=index<0?"アンコールの合図は？":BACKSTAGE[index].ask;
-  const heading=library?"Lv.6　舞台裏ノート":index<0?"ふたりの合図":"舞台裏ノート";
-  const desc=index<0?(count===3?"合図が全部そろった！次はどの合図が来るかな。":"合図を聞いたら、同じポーズを声か文字で返してみよう。"):
-    focus?"「"+focus.title+"」を聞けた！次は"+BACKSTAGE[index].title+"の話。":"気になる話を聞くと、その続きが開きます。";
-  const lines=BACKSTAGE.map((p,i)=>'<li>'+((pages & 1<<i)?'<b>'+p.title+'</b>'+p.lines[MEMBERS.indexOf(m)]:
-    i%2 && !(pages & 1<<(i-1))?'「'+BACKSTAGE[i-1].title+'」の続き':'聞いてみよう　'+p.ask)+'</li>').join("");
-  const signsLine=pages===63?'<p>'+SIGNALS.map((s,i)=>s[1]+(signs&1<<i?" 済":"")).join("　")+'</p>':"";
-  const invite=library?'<p>次の話題　「'+ask+'」</p>':
-    '<p>'+desc+'</p><button type="button" class="encore-next" data-question="'+ask+'">次はこれを聞く<span>「'+ask+'」</span></button>';
-  return '<section class="encore"><h3>'+heading+'<small>'+(library?"":n===6?count+" / 3":n+" / 6")+'</small></h3>'+invite+signsLine+
-    '<details><summary>'+firstName(m)+'の舞台裏を読む　'+n+' / 6</summary><ol>'+lines+'</ol></details></section>';
+  const record=REL[pkey(m.id,name)]||{}, pairs=(record.pairs||0)&4095;
+  const target=stageNext(book,old,m,name), parts=DUETS[MEMBERS.indexOf(m)];
+  const title=n<6?"舞台裏ノート":count<3?"ふたりの合図":"ふたりのアンコール";
+  const total=n<6?n+" / 6":count<3?count+" / 3":countBits(pairs)+" / 12";
+  const pick=(k,label,primary=false)=>'<button type="button" class="'+(primary?"encore-next":"stage-pick")+'" data-stage="'+k+'" data-member="'+m.id+'">'+
+    '<span>'+esc(label)+'</span><b>'+esc(stageQuestion(k,m))+'</b></button>';
+  const recent=BACKSTAGE.filter((_,i)=>(pages & 1<<i) && !(old.pages & 1<<i));
+  const intro=recent.length?"「"+recent.at(-1).title+"」を聞けた！":n===0?"開演前、客席、終演後。どこから聞いてみる？":"";
+  const choice=target<6?(target%2?"前の話の続きを聞く":"次に聞く"):target===6?"同じポーズを言葉で返そう":"今度はあなたから合図を";
+  const pagesHtml=BACKSTAGE.map((p,i)=>{
+    const ready=stageAvailable(i,pages), heard=!!(pages & 1<<i);
+    return '<li><b>'+p.title+'</b>'+(heard?esc(p.lines[MEMBERS.indexOf(m)]):ready?"":"「"+BACKSTAGE[i-1].title+"」を聞くと開きます。")+
+      (ready?pick(i,heard?"もう一度聞く":"この話で受付へ"):"")+'</li>';
+  }).join("");
+  const signsHtml=n===6?'<div class="pose-row">'+SIGNALS.map((s,i)=>'<span'+(signs & 1<<i?' class="done"':'')+'>'+s[1]+(signs & 1<<i?" 済":"")+'</span>').join("")+'</div>'+(target!==6?pick(6,"ふたりの合図で遊ぶ"):""):"";
+  const extras=parts.map((p,k)=>{
+    if(!duetOpen(pages,k)) return "";
+    const mask=pairs>>(4*k)&15;
+    const stamps=["ピース","ハート","手を振る","せーの"].map((s,j)=>'<span'+(mask & 1<<j?' class="done"':'')+'>'+s+(mask & 1<<j?" 済":"")+'</span>').join("");
+    return '<li>'+pick(k+7,p[0])+'<div class="pose-row">'+stamps+'</div></li>';
+  }).join("");
+  const extraTip=target>=7 && pairs!==4095?"返事が来たら「せーの！」か、ポーズの名前を伝えてね。":"";
+  const complete=countBits(pairs)===12;
+  return '<section class="encore" data-book="'+m.id+'"><h3>'+(library?"Lv.6　":"")+title+'<small>'+total+'</small></h3>'+
+    (intro?'<p>'+intro+'</p>':"")+pick(target,choice,true)+
+    (extraTip?'<p>'+extraTip+'</p>':"")+
+    (complete?'<p>12通り達成！ ここからは、あなたが主役。次の舞台を選んで合図を出そう。</p>':"")+
+    '<details><summary>話を選ぶ・読み返す　'+n+' / 6</summary><ol>'+pagesHtml+'</ol>'+signsHtml+'</details>'+
+    (extras?'<details'+(library && count===3?" open":"")+'><summary>思い出で遊ぶ　'+countBits(pairs)+' / 12</summary><p>ひとつの思い出に、合図は4通り。'+
+      (memoryEnabled()?"「次も一緒に」と約束したら、次の通話は「せーの！」から始められます。":"今の通話で「せーの！」と声をかけてみよう。")+'</p><ul>'+extras+'</ul></details>':"")+'</section>';
+}
+function stageJump(m,name,book,old){
+  const line=document.getElementById("stageLine"), jump=document.getElementById("stageJump");
+  const target=stageNext(book,old,m,name);
+  line.innerHTML=encoreHtml(m,book,old,false,name);
+  jump.hidden=false;
+  if(state.free) document.getElementById("retry").textContent="自由に話す";
+  jump.innerHTML='<span>Lv.6　'+(target<6?"舞台裏":target===6?"ふたりの合図":"アンコール")+'</span><b>'+esc(stageName(target,m))+'へ</b>';
+}
+function openStage(event){
+  const btn=event.target.closest?.("button[data-stage]");
+  if(!btn || !["result","dex"].includes(screenNow) || SETTINGS.saveRecords===false) return;
+  const target=Number(btn.dataset.stage), m=MEMBERS.find(x=>x.id===btn.dataset.member);
+  const report=screenNow==="result";
+  const name=report?state.callName||"":parseName(state.nickname).name;
+  if(!m || report && (m!==state.member || !saveCurrentCall()) || oshidoTier(getRel(m.id,name).oshido).lv!==6 ||
+     !stageAvailable(target,albumOf(m.id,name).pages)) return;
+  if(report){
+    retryTalk(true,stageGoal(target,m,name,callMode()));
+  }else{
+    if(dexFrom==="result") leaveResult();
+    selectMember(m,false);
+    buildHome(); showScreen("home");
+    state.retryGoal=stageGoal(target,m,name,"quick");
+    showPractice(true);
+  }
 }
 // ===== 推し度の段ごとに開くもの（Lv.2から。段が下がることはない）=====
 const LV_GET=[ null, null, "台本で「こんにちは」に再会のあいさつ", "会った時の手ぶりがピースに", "「ひみつ、教えて？」で特別な話と、会った時のハート", "別れぎわの特別なあいさつ", "ステージに「ずっと一緒」の文字が流れる" ];
@@ -4998,7 +5310,7 @@ const MISSIONS=[
   { id:"bu", when:function(){ return buOn() && !!(BUS[state.bu]||{}).re; }, text:function(m){ return (state.bu===5?"さいごの部":BUS[state.bu].name+"の"+firstName(m))+"に合う話をする"; }, done:function(){ return state.buHits>0; } },
   { id:"own", when:function(m,t){ return t.n>=2; }, text:function(){ return "自分の言葉で3回話す"; }, done:function(){ return ownTurns().length>=3; } }
 ];
-// お題は初期オフ。「すぐ話す」の初回だけは、お題なしでも例文を開ける。
+// お題は初期オフ。「すぐ話す」はお題なしでも例文を開ける。
 function odaiOn(){ return SETTINGS.odai===true; }
 function pickMissions(){
   if(!odaiOn()) return [];
@@ -5302,13 +5614,16 @@ function updateTicketPreview(){
   document.getElementById("practiceTitle").textContent=firstName(state.member)+"とのミーグリ";
   document.getElementById("practiceReply").textContent=replyLabel();
   const choose=needsAiChoice();
-  document.getElementById("goQuick").textContent=choose?"AIか台本を選ぶ":"通話を始める・約"+seconds+"秒";
-  document.querySelector("#goQueue b").textContent=choose?"AIか台本を選ぶ":t.label+"で順番待ちを始める";
+  const stage=eligibleRetry(quick?"quick":"queue",name,null);
+  const lead=stage?.id==="stage"?"「"+stageName(stage.target,state.member)+"」で":"";
+  document.getElementById("goQuick").textContent=choose?"AIか台本を選ぶ":lead+"通話を始める・約"+seconds+"秒";
+  document.querySelector("#goQueue b").textContent=choose?"AIか台本を選ぶ":lead?lead+"順番待ちへ":t.label+"で順番待ちを始める";
 }
 function eligibleRetry(mode,name,lines){
   const goal=state.retryGoal;
   if(!goal?.id || goal.mode!==mode || goal.member!==state.member?.id) return null;
-  if(goal.encore && (goal.name!==name || oshidoTier(getRel(goal.member,name).oshido).lv<6)) return null;
+  if(goal.encore && (!saveCurrentCall() || goal.name!==name || oshidoTier(getRel(goal.member,name).oshido).lv<6 ||
+    goal.id==="stage" && !stageAvailable(goal.target,albumOf(goal.member,name).pages))) return null;
   if(goal.id==="returnTalk" && (goal.name!==name || !memoryEnabled() || !lines ||
       !goal.scene || goal.scene!==sharedScene(lines))) return null;
   return goal;
@@ -5335,6 +5650,10 @@ function previewGoal(mode){
       goal.tried=recentGoals(goal.tried.filter(id=>id!=="returnTalk"),"ask");
       previewGoal(mode);
     };
+    return;
+  }
+  if(goal.id==="stage"){
+    label.textContent="舞台裏　"+stageName(goal.target,state.member)+"\n"+goal.tip;
     return;
   }
   if(goal.id==="catch"){
@@ -5409,8 +5728,7 @@ function startTalk(){
     updateMemRow();
     state.useMemory=!!(memoryEnabled() && prepDraft.memory);
   }
-  state.firstQuickHelp=state.free && !SETTINGS.quickHelpSeen;
-  if(state.firstQuickHelp) SETTINGS.quickHelpSeen=true;
+  if(state.free) SETTINGS.quickHelpSeen=true;
   callProfile();
   state.memoryChanged=false; state.profileRemoved=false; state.noteSaveFailed=false;
   document.getElementById("voiceHelp").hidden=true;
@@ -5437,6 +5755,7 @@ function startTalk(){
   document.getElementById("nickname").value=state.nickname=state.callName;
   if(mem) touchMem(m.id, state.callName);
   state.lv=lvNow();
+  state.startPages=albumOf(m.id,state.callName).pages;
   state.priorDepth=saveCurrentCall()?REL[pkey(m.id,state.callName)]?.steps?.[callMode()+"/"+t.count]:null;
   state.memory = mem ? mem.lines : null;
   state.useMemory = !!state.memory;
@@ -5516,7 +5835,14 @@ function startTalk(){
   }
   const cue=document.getElementById("firstCue");
   cue.hidden=!selfFirst || state.voice;
-  cue.textContent=isWide()?"あなたからどうぞ":"「文字で話す」を押して、あなたからどうぞ";
+  const reminder=document.getElementById("stageReminder");
+  const hint=!state.rehearsal && state.activeGoal?.id==="stage"?state.activeGoal.tip:"";
+  reminder.hidden=!hint;
+  reminder.textContent=hint.replace("」","」\n").trim();
+  document.getElementById("moreBtn").setAttribute("aria-label",hint?"選んだ質問・声・カメラ・退出":"声・カメラ・退出");
+  cue.hidden=!selfFirst || state.voice && !hint;
+  cue.textContent=hint?hint.split("」")[0]+"」":"あなたからどうぞ";
+  cue.classList.toggle("call-prompt",!!hint);
   clearInterval(state.idleTimer);
   state.idleTimer = setInterval(checkIdle, 1000); // 無言の検知
   startFaceAnim();
@@ -5925,6 +6251,8 @@ function finishIdolReply(text, emotion, aff, mood, r){
 function openSay(){ return state.backHome ? SAY.back : state.met ? SAY.again : SAY.first; }
 // 返事の判定を通る候補を先に置き、話題替えはその後にする。
 function answerSuggestions(prompt){
+  const choice=songQuestion(prompt);
+  if(choice) return choice.examples;
   const kind=promptKind(prompt,!!state.ask);
   if(!kind || kind==="quiz") return [];
   const list={
@@ -5934,7 +6262,7 @@ function answerSuggestions(prompt){
     dress:["えりが好き","袖のところ！"],ribbon:["まっすぐだよ","少し曲がってるよ"],heard:["サビが好き！","歌詞だよ"],
     part:["最後の笑顔！","全部好き！"],number:["朝7時だよ","一回だよ"],mic:["聞こえるよ！"],music:["私も聴いてみる！"],
     time:["朝だよ"],place:["東京からだよ"],source:["動画で知ったよ"],more:["最後の笑顔が好き！"],
-    yesNo:["うん！","もちろん！"]
+    cheer:["元気が出たよ！","頑張ってくるね！"],wave:["私も手を振るね！","振り返したよ！"],yesNo:["うん！","もちろん！"]
   };
   const open=/食|からあげ|オムライス|プリン/.test(prompt)?["カレーが好き！"]:
     /曲|歌/.test(prompt)?["新曲が好き！"]:/映画|どんな話|お話/.test(prompt)?["冒険の話だよ"]:["最近、映画を観てるよ"];
@@ -5944,9 +6272,13 @@ function answerSuggestions(prompt){
 function nextSay(){
   const fresh=function(list){ return list.filter(function(x){ return !state.userTexts.some(function(u){ return norm(u)===norm(x); }); }); };
   if(state.quiz) return state.quiz.opts;
-  const last=state.beats?.at(-1)?.response;
-  const replies=answerSuggestions(last?.text || "");
-  if(last?.cue!=null) replies.unshift(["ピース！","ハート！","手を振るね！"][last.cue]);
+  const prev=state.beats?.at(-1)?.response;
+  if(prev?.cue!=null || prev?.holdCue){
+    const cue=prev.cue??activeCue([...state.beats,{}]);
+    if(cue!=null) return [cue===2?"手を振るね！":SIGNALS[cue][1]+"！","うん！","またね！"];
+  }
+  if(prev?.duet!=null) return ["せーの！","ピース！","ハート！"];
+  const replies=answerSuggestions(prev?.text || "");
   if(state.almostShown || state.wrapped) return [...new Set([...replies.slice(0,1),...fresh(SAY.last),...SAY.last])].slice(0,3);
   const heard=knownNotes(state.member.id).map(function(n){ return n.how; });   // もう聞いたことは、候補に出さない
   const own=fresh(state.say||[]).filter(function(x){ return heard.indexOf(x)<0; }), nx=(state.exchanges>0 && !state.rehearsal) ? unknownNotes(state.member.id).filter(function(n){ return !(state.newNotes||[]).some(function(x){ return x.id===n.id; }); }).slice(0,3).map(function(n){ return n.how; }) : [];
@@ -5956,7 +6288,7 @@ function nextSay(){
 }
 function renderChips(){
   const cc=document.getElementById("chips"); cc.innerHTML="";
-  if(state.rehearsal || !(odaiOn() || state.firstQuickHelp)){ fitChips(); return; }
+  if(state.rehearsal || !(odaiOn() || state.free)){ fitChips(); return; }
   if(state.free && !state.help){   // 自由に話す練習では、押した時だけ候補を出す
     const h=document.createElement("button"); h.className="chip help"; h.textContent="困ったら";
     const note=document.createElement("small"); note.textContent="例文は押すとすぐ送信"; h.appendChild(note);
@@ -6079,8 +6411,10 @@ async function respond(text, a, chip, beat){
   t.remove();
   if(call!==state.callId || !state.running) return;
   r.cheer=chip?10:22;
+  if(!memoryEnabled() && !beat?.fromAI && !r.storyPage)
+    r.text=r.text.replace(/(?:こはる、)?(?:ちゃんと)?(?:覚えとくね|覚えておくね?|覚えたよ|覚えたもん)[！。]/g,"教えてくれてありがとう！");
   if(beat && !qa && !abuse && !a.repeat && !a.contradiction && !r.clarify && r.aff>=0)
-    r.reunion=acknowledgedStory(spokenText(text),r.text,beat);
+    r.reunion=r.storyPage ? !!r.remembered && !!liveMemory() : acknowledgedStory(spokenText(text),r.text,beat);
   if(!abuse && !qa && !r.clarify && !r.romance && !r.repeatLine && !r.reunion && !r.storyPage) r=withQuiz(r, m);
   if(r.romance) state.jokedRomance=true;
   // 実際に表示する返事だけを今回の発言と組にする。待ち時間の声かけ・終了時の表情は含めない。
@@ -6090,7 +6424,7 @@ async function respond(text, a, chip, beat){
     if(HISTORY.length>16) HISTORY.splice(0,HISTORY.length-16);
   }
   if(beat) beat.response={text:r.text,reunion:!!r.reunion,emotion:r.emotion,aff:r.aff,mood:r.mood,
-    win:r.win,clarify:r.clarify,page:r.page,sign:r.sign,cue:r.cue};
+    win:r.win,quizMiss:r.quizMiss,clarify:r.clarify,page:r.page,sign:r.sign,cue:r.cue,holdCue:r.holdCue,redirect:r.redirect,duet:r.duet,performed:r.performed,paired:r.paired};
   state.replies=(state.replies||0)+1;
   (state.turns ||= []).push({role:"user",text},{role:"idol",text:r.text});
   if(state.turns.length>12) state.turns.splice(0,2);
@@ -6325,9 +6659,12 @@ function promptKind(prompt,asked=false){
   const q=prompt.split(/[。！？!?…\n]/).map(s=>s.trim()).filter(Boolean).pop()||"";
   if(/(?:^|、)(?:それから|それで(?:それで)?|続けて|つづけて)$|聞かせて|もっと聞きたい/.test(q)) return "more";
   if(/朝はダンスの曲|静かなピアノ|パンが焼けるまで/.test(prompt)) return "music";
+  if(/小さく振るね。きみに見えるくらい/.test(prompt)) return "visible";
+  if(/ならできる！わたしが保証する|うちが見てるから、いつも通り|こはるが花まるあげる/.test(prompt)) return "cheer";
   if(!asked && !/[?？]|教えて/.test(prompt) && !/どんな(?:とき|時).*(?:聴|聞|きい)|どの(?:へん|辺|あたり).*(?:見|み)て|(?:リボン|りぼん).*(?:曲|ま)がって/.test(q)) return "";
   // 推しノートの三択は answerQuiz の正解だけを使う。
   if(/(?:わたし|うち|こはる)の.+(?:覚えてる|なーんだ)/.test(q)) return "quiz";
+  if(/振り返して|振ってくれる|手を?振ってみて/.test(q)) return "wave";
   if(/見え(?:てる|た|る|ます|てます)|見つけた/.test(q)) return "visible";
   if(/(?:何|なに).*(?:がんば|頑張|取り組)/.test(q)) return "effort";
   if(/元気/.test(prompt) && /きみは$|あなたは$|元気/.test(q)) return "health";
@@ -6337,7 +6674,7 @@ function promptKind(prompt,asked=false){
   if(/いつ(?!も)|どんな(?:とき|時)|何曜日/.test(q)) return /聴|聞|きいて/.test(prompt)?"listenTime":"time";
   if(/(?:どの(?:へん|辺|あたり|席)|どこ)(?:で|から).*(?:見|観|み)て/.test(q)) return "seat";
   if(/(?:リボン|りぼん).*(?:曲|ま)がって/.test(q)) return "ribbon";
-  if(/どこが(?:いちばん|一番)?(?:好き|すき|よかった|良かった)|どの(?:へん|辺|あたり|場面|部分)|どんなところ|(?:残ってる|好き).*どこ/.test(q)){
+  if(/どこが(?:いちばん|一番)?(?:好き|すき|よかった|良かった)|どの(?:へん|辺|あたり|場面|部分)|好きなシーン|どんなところ|(?:残ってる|好き).*どこ/.test(q)){
     if(/衣装|えり|襟|袖|ドレス/.test(prompt)) return "dress";
     if(/聴|曲|歌|きいて/.test(prompt)) return "heard";
     return "part";
@@ -6364,7 +6701,9 @@ const SONG_PART=/サビ|さび(?!し)|メロ|イントロ|間奏|前奏|歌詞|�
 const SCENE_PART=/笑顔|表情|目線|髪|えがお|メイク|踊|手を振|笑った|最後|最初|ラスト|始ま|終わり|場面|シーン/;
 // 最初に答えてから質問を返す場合も、その答えを拾う。
 function firstAnswer(text){
-  return text.trim().replace(/^(?:うん|はい)[。！!、\s]+(?=.)/,"").split(/(?<=[。！？!?])/)[0];
+  const first=text.trim().replace(/^(?:うん|はい)[。！!、\s]+(?=.)/,"").split(/(?<=[。！？!?])/)[0];
+  // 音声の句読点が揺れても、答えの後ろに付いた挨拶だけを切り分ける。
+  return first.replace(/(.+?)[、, ]*(?:ありがと(?:う|ね)(?:ございます|ございました)?[、, ]*)?(?:またね|バイバイ|ばいばい|ありがとう(?:ございます|ございました)?)[。！!〜]*$/,"$1");
 }
 function seatAnswer(n){
   // 「前髪」や、配信の内容についての感想だけでは場所の答えにしない。
@@ -6389,7 +6728,8 @@ function listeningScene(n){
     .replace(/(?:なん)?(?:だ|です|かな)?(?:よ|ね|な)?$/,"");
   const scene=s.replace(/(?:よく|いつも|毎日|曲を|音楽を)?(?:聴|聞|き)(?:く|いた|いて(?:る|いる|ます|います|た|いた)|きます|きました)(?:んだ|んです)?$/,"");
   if(!scene) return /^(?:いつも|毎日|よく)(?:聴|聞|き)/.test(n);
-  const when=scene.replace(/(?:に|で|は|から|が多い|が多くて|とか|ごろ|頃)$/,"");
+  if(/^(?:朝)?(?:起き|目が覚め)たら$|(?:落ち込んだ|つらい|辛い|元気がない|疲れた)日に?$/.test(scene)) return true;
+  const when=scene.replace(/(通学|通勤|移動|勉強|仕事|作業)中に?(?:毎朝|毎日|毎晩|毎夜|いつも)$/,"$1中").replace(/(?:に|で|は|から|が多い|が多くて|とか|ごろ|頃)$/,"");
   if(/(?:とき|時|ながら|最中|途中|帰り(?:道)?|曜日|曜日の朝|てる間|ている間|寝る前|寝起き|起きた後|行く前|帰った後|終わった後|した後|する前|の前|の後)$/.test(when)) return true;
   return /^(?:(?:毎|平日の|休日の|学校の|仕事の|毎?朝の|毎?晩の|夜の|いつもの)?(?:朝|あさ|昼|ひる|夜|よる|晩|ばん|夕方|ゆうがた|早朝|深夜|朝方|通学|登校|出勤|通勤|電車|バス|移動|勉強|仕事|作業|休み|休憩|学校|お?風呂|お?ふろ|入浴|寝るまえ|散歩|運転|テスト前|部活|寝る時)(?:中|ちゅう|の中|のなか|前|後|休み)?|毎日|まいにち|毎週|毎月|週末|たまに|いつも|来週|来月|明日|今日|きのう|昨日|まいあさ|まいばん|まいよる|(?:週に?)?[0-9一二三四五六七八九十]+(?:月|日|回|時))$/.test(when);
 }
@@ -6403,16 +6743,21 @@ function answersPrompt(text,prompt,nod,asked){
   if(/こっちまで(?:嬉し|うれし)/.test(text) && /嬉し|うれし|ありがと/.test(prompt) && !/[?？]/.test(prompt)) return true;
   const kind=promptKind(prompt,asked);
   if(isRepeatRequest(norm(text)) || kind==="quiz" || kind!=="mic" && micGreeting(norm(text))) return false;
-  if(/一緒に/.test(prompt) && SIGNALS.some(([, ,match])=>match.test(prompt) && match.test(text)) && !asksMe(text)) return true;
+  if(/一緒に|せーの|いっしょに/.test(prompt) && SIGNALS.some(s=>s[2].test(prompt))) return !!SIGNALS[signalChoice(text)]?.[2].test(prompt);
   if(["activity","open","more",""].includes(kind) && relatedQuestion(text,prompt)) return true;
   if(!kind) return commonTopic(text,prompt) || /それ|そこ|わたしも|私も|僕も|俺も|ぼくも|こっちまで|もっと聞|じゃあ|どうして|たしかに|確かに/.test(text);
   const first=firstAnswer(text);
   if(asksMe(first.replace(/なんです/g,"です"))) return false;
   const n=norm(first);
-  if(kind==="visible") return /^(?:うん|はい|ううん|もちろん|ばっちり|よく|(?:ちゃんと|よく|ぜんぜん|全然|まだ|あまり|はっきり|バッチリ)?(?:見|み)え(?:る|てる|ている|ます|てます|ています|た|ない|ないです|なかった|ません|てない|てません))(?:よ|ね|です)?$/.test(n);
+  if(kind==="cheer") return /(?:元気(?:が?出た|になった)|勇気を?(?:もら|貰)え?た|励まされた|心強い|頑張れそう|がんばれそう|頑張ってくる|がんばってくる|緊張が?ほぐれた)/.test(n) && !/わけじゃ|わけでは|なかった|とは思わ/.test(n);
+  if(kind==="wave") return /^(?:うん|はい|もちろん|いいよ|任せて|(?:こっち|私|僕|わたし|ぼく)?(?:も|から)?(?:手を?)?(?:振|ふ)(?:り返|りかえ)?(?:る|す|った|ってる|してる|した|ります|りました)(?:よ|ね|よね)?)$/.test(n);
+  if(kind==="visible") return /^(?:うん|はい|ううん|もちろん|ばっちり|よく|(?:ちゃんと|よく|ぜんぜん|全然|まだ|あまり|はっきり|バッチリ)?(?:見|み)え(?:る|てる|ている|ます|ました|てます|ています|た|ない|ないです|なかった|ません|てない|てません))(?:よ|ね|です)?(?:もう(?:一回|1回|一度)(?:お願い|振って)?)?$/.test(n.replace(/^((?:見|み)え(?:た|てる|る|ない))\1$/,"$1"));
+  const choice=songQuestion(prompt);
+  if(choice) return choice.answer.test(first);
+  if(/息つぎ|直前の静か|直前で一瞬/.test(prompt)) return /聴こえ|聞こえ|きこえ|うん|はい/.test(text);
   if(kind==="health") return /元気|げんき|疲れ|つかれ|調子|体調|眠い|ねむい|風邪|大丈夫|しんど|ぼちぼち|まあまあ|絶好調/.test(n) || /^(私|わたし|僕|ぼく|俺)も$/.test(n);
   if(kind==="effort") return /勉強|べんきょう|テスト|てすと|試験|しけん|受験|じゅけん|就活|仕事|しごと|部活|ぶかつ|学校|がっこう|宿題|しゅくだい|資格|バイト|面接|練習|れんしゅう|ダンス|だんす|スポーツ|サッカ|野球|筋トレ|料理|家事|育児|英語|ピアノ|ギタ|ランニング|研究|リハビリ|運動|早起き|日課|作り|作って|毎日.{1,12}(?:てる|てます)|(?:を|の)(?:がんば|頑張)/.test(n);
-  if(kind==="activity") return /寝て|ねて|休ん|やすん|ごろごろ|ゴロゴロ|読書|映画|えいが|動画|ゲーム|ゲム|アニメ|漫画|読ん|よんで|見て|みて|観て|弾い|バドミントン|ダンス|踊|散歩|さんぽ|仕事|しごと|勉強|べんきょう|部活|バイト|学校|料理|買い物|家事|走っ|遊ん|あそん|してる|してた|してい|したよ|作っ|つくっ|食べ|行っ|聴い|聞い|練習|推し活|ハマっ|はまっ|元気|忙し|のんびり|何もしてない/.test(n);
+  if(kind==="activity") return /寝て|ねて|休ん|やすん|ごろごろ|ゴロゴロ|読書|映画|えいが|動画|ゲーム|ゲム|アニメ|漫画|読ん|よんで|見て|みて|観て|弾い|バドミントン|ダンス|踊|散歩|さんぽ|仕事|しごと|勉強|べんきょう|部活|バイト|学校|料理|買い物|家事|走っ|遊ん|あそん|してる|してた|してい|したよ|作っ|つくっ|食べ|行っ|聴い|聞い|練習|推し活|ハマっ|はまっ|旅行|りょこう|カフェ|喫茶|巡り|サッカ|野球|テニス|バスケ|釣り|ドライブ|キャンプ|温泉|買物|ショッピング|ヨガ|ジム|ランニング|サイクリング|カラオケ|ピアノ|ギタ|写真|水泳|登山|忙し|のんびり|何もしてない/.test(n);
   if(kind==="music") return /私も|わたしも|僕も|聴いてみ|聞いてみ|きいてみ|踊|ピアノ|パン|歌って/.test(n) || commonTopic(first,prompt);
   if(kind==="mic") return /^(うん|はい|ううん|もちろん|(?:声が?)?(ちゃんと|よく|はっきり)?((?:聴|聞)こえ(る|た|てる|てます|ます|ない|ません)|届いてる)|大丈夫|ばっちり)(よ|よね|です)?$/.test(n);
   if(kind==="ribbon") return !!ribbonAnswer(n) || /^(?:うん|ううん|はい)$/.test(n);
@@ -6439,9 +6784,41 @@ function answersPrompt(text,prompt,nod,asked){
   return /だよ|かな|です|だった|から|好き|すき|して|たよ|った|ピアノ|カレー|ラメン|からあげ|アイス|ぷりん|プリン|おすし|曲|歌|ライブ|映画|パン|友達|友だち/.test(n);
 }
 // 台本の聞き返しにも採点と同じ条件を使う。別の話題なら、通常の会話に戻す。
+// 聞き返した内容・候補・採点を同じ質問に結び付ける。
+const SONG_QUESTIONS=[
+  [/イヤホン派/,/イヤホン|スピーカー/,["イヤホンだよ","スピーカーだよ"],t=>/イヤホン/.test(t)?"耳元で歌ってるみたいだね！小さなハモリにも気づいた？":"お部屋がライブ会場みたい！一緒に歌ってみて！"],
+  [/最初の一音/,/最初|最後|出だし|歌い出し|前奏|イントロ|終わり/,["最初の音！","最後の音かな"],t=>/最後|終わり/.test(t)?"最後の余韻、もう少し一緒に聴いていたくなるよね。":"あの一音で、私もステージの景色を思い出すよ。"],
+  [/静かな朝と夜/,/朝|夜|寝る前|起き/,["朝に聴いてるよ","夜かな"],t=>/朝|起き/.test(t)?"朝の光にあの曲、似合いそう。":"一日の終わりまで、一緒にいられるんだね。"],
+  [/誰かに聴かせる/,/友|家族|父|母|姉|兄|妹|弟|きみ|君|あなた|恋人|仲間/,["友達だよ","家族だよ"],()=>"その人にも、届くといいな。今度、感想を聞かせて。"],
+  [/音量を上げ/,/サビ|前奏|イントロ|間奏|歌声|出だし|最後|歌い出し|全部/,["サビだよ！","イントロかな"],t=>/サビ/.test(t)?"そこ、こはるも声が大きくなっちゃう！":"そこからもう、体が動いちゃうよね！"],
+  [/どの振りがいい/,/サビ|手|足|ジャンプ|回る|ターン|ステップ|最後|全部/,["サビの振り！","ジャンプ！"],()=>"今度そこだけ、こはると鏡みたいに踊ろ！"]
+].map(([test,answer,examples,reply])=>({test,answer,examples,reply}));
+function songQuestion(prompt){ return SONG_QUESTIONS.find(q=>q.test.test(prompt)); }
 function promptReply(text,m,prompt){
+  const choice=songQuestion(prompt);
+  if(choice && answersPrompt(text,prompt,false,true))
+    return {text:choice.reply(text),emotion:"happy",aff:8,mood:5};
   const kind=promptKind(prompt,true);
   // 「fav」「hair」などは台本の話題。何を聞いたかは実際の台詞で決める。
+  if(/息つぎ|直前の静か|直前で一瞬/.test(prompt) && /聴こえ|聞こえ|きこえ|うん|はい/.test(text)){
+    const negative=/ない|ません|なかった|ううん/.test(text);
+    return {text:negative?"じゃあ今度は一緒に、サビの前で耳を澄ませよ？":
+      ["あの息つぎまで！あそこで一気に勇気を吸い込むの。","その静かな一瞬、客席の音を聴いてるんだ。","あそこで息を合わせてるの、バレちゃった！"][MEMBERS.indexOf(m)],emotion:"happy",aff:8,mood:5};
+  }
+  if(/場面|シーン/.test(prompt) && !asksMe(text) && answersPrompt(text,prompt,false,true)){
+    const theme=/助け|仲間/.test(text)?"仲間のために動くところ":/最後|ラスト/.test(text)?"最後のシーン":"その場面";
+    return {text:[theme+"！私も誰かの力になりたくなるな。",theme+"、見終わっても心に残るよね。",theme+"！こはるもいっしょに観たい！"][MEMBERS.indexOf(m)],emotion:"happy",aff:7,mood:5};
+  }
+  if(kind==="cheer" && answersPrompt(text,prompt,false,true))
+    return {text:["届いた！ずっと心の中で応援してるからね！","…うん、その調子。深呼吸してね。","元気のおすそ分け成功！こはるもがんばるもん！"][MEMBERS.indexOf(m)],emotion:"happy",aff:8,mood:5};
+  if(kind==="wave" && /見え|みえ/.test(text) && answersPrompt(text,"見えた？",false,true)){
+    const retry=/ない|ません|なかった/.test(text);
+    return {text:retry?"大きく振り直すよ！今度は見えた？":"見えたんだね！今度はそっちも手を振ってくれる？",emotion:"happy",hand:"wave",aff:6,mood:4,ask:retry?"visible":"wave"};
+  }
+  if(kind==="wave" && answersPrompt(text,prompt,false,true))
+    return {text:["見えた！今そろったよ！","…うん、こっちまで届いたよ。","わ、いっしょだ！もう一回ふりふり！"][MEMBERS.indexOf(m)],emotion:"happy",aff:7,mood:5,hand:"wave"};
+  if(kind==="health" && /(?:元気|げんき)(?:じゃ|では)?(?:ない|なく|ありません)/.test(text))
+    return {text:["そっか。無理に笑わなくていいよ。","…ここでちょっと休んでいこう。","今日はゆっくりお話ししよ？"][MEMBERS.indexOf(m)],emotion:"sad",aff:5,mood:2};
   if(!["listenTime","dress","heard","color","seat","ribbon","visible","health","effort","activity"].includes(kind)) return null;
   if(kind==="visible" && answersPrompt(text,prompt,false,true)){
     const again=/ない|ません|なかった|ううん/.test(text);
@@ -6456,6 +6833,9 @@ function promptReply(text,m,prompt){
       return null;
     }
     if(kind==="effort") return {text:["がんばってるんだね！終わったら、また聞かせて！","うん。がんばった分だけ、ちゃんと休んでね。","がんばれ〜！終わったらぎゅっとほめるね！"][MEMBERS.indexOf(m)],emotion:"happy",aff:8,mood:6};
+    if(/旅行|りょこう|ドライブ|温泉/.test(text)) return {text:"いいなあ。最近はどこに行ったの？",emotion:"happy",aff:7,mood:4,ask:"place"};
+    if(/サッカー|野球|テニス|バスケ/.test(text)) return {text:"試合を観る方？それとも自分でやるの？",emotion:"happy",aff:7,mood:4,ask:"open"};
+    if(/カフェ|喫茶/.test(text)) return {text:"お店でいつも何を頼むの？",emotion:"happy",aff:7,mood:4,ask:"open"};
     if(/寝て|ねて/.test(text)) return {text:"ゆっくり寝る日も大事だよね。",emotion:"happy",aff:6,mood:4};
     if(/映画|えいが/.test(text)) return {text:["おっ、どんな話だった？","映画いいね。どんなお話？","どんな映画？こはるも見たい！"][MEMBERS.indexOf(m)],emotion:"happy",aff:7,mood:5,ask:"open"};
     return null;
@@ -6491,6 +6871,7 @@ function promptReply(text,m,prompt){
   }
   if(kind==="color"){
     const color=answerColor(firstAnswer(text));
+    if(color && !memoryEnabled()) return {text:[color+"なんだ！客席で見つけたいな！",color+"なんだね。似合いそう。",color+"かあ！きれいだよね！"][MEMBERS.indexOf(m)],emotion:"happy",aff:6,mood:4,sg:ASK_SG};
     const line=color ? {yui:color+"なんだ！覚えとくね！",hinano:color+"なんだね。覚えておくね。",koharu:color+"なの？覚えたもん！"} : {yui:"おそろいだね！うれしい！",hinano:"…同じだね。うれしいな。",koharu:"おそろいなの！やった〜！"};
     return {text:line[m.id],emotion:"happy",aff:6,mood:4,sg:ASK_SG};
   }
@@ -6516,13 +6897,15 @@ function readBeat(beat){
   const harsh=["physical","insult"].includes(a.category);
   const privateAsk=["invasive","pushy","jokeReal"].includes(a.category);
   const upset=!!r && (r.aff<0 || r.mood<=-8 || ["angry","annoyed"].includes(r.emotion));
-  const nod=RX_AIZUCHI.test(n) || /^(ううん|もちろん|聞こえ(る|てる|ます)(よ)?|届いてるよ|そうだよ|行くよ|行く|いいよ|(?:元気|げんき)(?:だよ|です|だよね|ですよ))$/.test(n);
+  const healthAnswer=promptKind(prompt,beat.ask)==="health" && /^(?:元気|げんき)(?:だよ|です|だよね|ですよ)?$/.test(n);
+  const nod=!healthAnswer && (RX_AIZUCHI.test(n) || /^(ううん|もちろん|聞こえ(る|てる|ます)(よ)?|届いてるよ|そうだよ|行くよ|行く|いいよ|(?:元気|げんき)(?:だよ|です|だよね|ですよ))$/.test(n));
   const topic=introTopic(text), impact=performanceImpact(text);
   const songImpact=impact==="encouraged" || impact==="moved", negatedImpact=impact==="negative";
   const nextPage=r?.page%2===1 && prompt===BACKSTAGE[r.page-1].lines[MEMBERS.indexOf(state.member)];
-  const answer=!!r?.win || r?.sign!=null || nextPage || answersPrompt(text,prompt,nod,beat.ask);
+  const answer=!!r?.win || r?.sign!=null || r?.performed!=null || nextPage ||
+    (!r?.redirect && !r?.holdCue && answersPrompt(text,prompt,nod,beat.ask));
   const check=micGreeting(n) && !answer;
-  const close=closingWords(text), repeatRequest=!!prompt && isRepeatRequest(n);
+  const close=r?.sign==null && r?.performed==null && closingWords(text), repeatRequest=!!prompt && isRepeatRequest(n);
   const noise=r?.clarify || !close && !repeatRequest && !answer && !check && !topic && (a.incoherent || !/[ぁ-んァ-ヶ一-龯々]/.test(n) || n.length<2 ||
     /^(.)\1+$/u.test(n) || /^(?:あいう(?:えお?)?|かきくけこ|さしすせそ|えっと|えと|うんと|テスト|もしもしもし)$/.test(n) ||
     /^(.{2,})\1+$/u.test(n) && !nod);
@@ -6534,16 +6917,18 @@ function readBeat(beat){
   const bare=!follow && !hello && !close && !!topic;
   const shortRequest=/^(?:応援|おうえん)して(?:ね|よ|ほしい|ください)?$/.test(n);
   const meaning=text.replace(/べんきょう/g,"勉強").replace(/えいが/g,"映画").replace(/しごと/g,"仕事").replace(/げんき/g,"元気").replace(/ぶかつ/g,"部活").replace(/しけん/g,"試験");
-  const specific=readable && !repeatRequest && !nod && !hello && !close && !negatedImpact && !shortRequest && (r?.page!=null || r?.cue!=null || songImpact || !!a.favTopic || DETAIL_TOPIC.test(meaning) ||
+  const emptyPhrase=/^(?:何|なに)(?:が|を|の|も|にも|ですか|だろう|だっけ)?(?:ない|ないよ|なかった|ありません)?$/.test(n);
+  const affection=/^(?:(?:本当に|ほんとに|とても|すごく|めっちゃ)?(?:大?好き|だいすき|すき|可愛い|かわいい|嬉しい|うれしい)(?:だよ|だね|です|よ|ね|すぎる)*)+$/.test(n);
+  const specific=readable && !healthAnswer && !emptyPhrase && !affection && !repeatRequest && !nod && !hello && !close && !negatedImpact && !shortRequest && (r?.page!=null || r?.duet!=null || r?.performed!=null || r?.cue!=null && !r.redirect || songImpact || !!a.favTopic || DETAIL_TOPIC.test(meaning) ||
     /(?:好き|似合|すき|よかった|かわい|可愛|きれい|かっこ|すごかった|見た|聴いた|教えて|どうだった|どんな|どこ|なに|何|どっち|一番|おすすめ|おめでとう|したい|だったよ)/.test(text));
   const moodOnly=n.replace(RX_BYE,"").replace(RX_THANKS,"").replace(/^(?:今日も?|いつも|ずっと|やっと|また|やっぱり)?(?:会えて|あえて)?(?:本当に|ほんとに?|めっちゃ|すごく|ちょっと|少し|超|とても|とっても|めちゃくちゃ)?/,"");
-  const feeling=!follow && /^(?:(?:大|だい)?(?:好き|すき)|嬉しい|うれしい|緊張|きんちょう|ドキドキ|楽しい|元気|楽しみ|よかった|かわいい|可愛い)(?:だよ|だね|する|してる|してます|です|します|した|になった|出た)?[よねなっぁ]*$/.test(moodOnly);
+  const feeling=!follow && (affection || /^(?:(?:大|だい)?(?:好き|すき)|嬉しい|うれしい|緊張|きんちょう|ドキドキ|楽しい|元気|楽しみ|よかった|かわいい|可愛い)(?:だよ|だね|する|してる|してます|です|します|した|になった|出た)?[よねなっぁ]*$/.test(moodOnly));
   const useful=readable && !a.contradiction;
   const comfort=useful && !upset && r?.emotion==="sad";
   const warm=!!r && useful && !upset && !comfort && !negatedImpact && (r.win || r.aff>=6 || r.mood>=5 ||
     /(?:うれし|嬉し|照れ|やった|ありがとう|よかった|楽しみ|大好き)/.test(r.text) || ["happy","shy"].includes(r.emotion));
   const vivid=warm && (r.win || r.aff>=8 || r.mood>=7 || r.emotion==="shy");
-  return {text:original,chip,prompt,r,harsh,privateAsk,upset,apology:!!a.apology,close,hello,nod,bare,feeling,
+  return {text:original,chip,prompt,r,harsh,privateAsk,upset,apology:!!a.apology,close,hello,nod,healthAnswer,bare,feeling,
     specific:!!r?.reunion || specific && !bare && !feeling && !missedQuestion,follow,useful,warm,vivid,comfort,songImpact,negatedImpact};
 }
 // 「応援してる」「応援してくれてありがとう」と、相手に頼む「応援して」を語尾で分ける。
@@ -6577,7 +6962,7 @@ function sharedUpdate(t){
   return context && /(?:してる|しています|してます|している|してた|(?<!あ)した|頑張っ|がんばっ|続けて|行った|行ってた|聴いてる|聴いた|見た|読んだ|食べた|作った|買った|弾いてる|走ってる|練習中|勉強中|終わった|疲れた|忙し|緊張|不安|大変|休みなんだ)/.test(t);
 }
 function looksForward(t){
-  const wish=/(?:聴き|聞き|見|行き|会い|参加し|話し)たい(?:です|な|よ|ね|なあ|んだ)?$|(?:会いに行く|見に行く|ライブに?行く)(?:ね|よ|んだ)?$/;
+  const wish=/(?:聴き|聞き|見|行き|会い|参加し|話し|ハー?トを?作り|ピー?スし)たい(?:です|な|よ|ね|なあ|んだ)?$|(?:会いに行く|見に行く|ライブに?行く)(?:ね|よ|んだ)?$/;
   const anticipation=/(?:(?:楽しみ|たのしみ)(?:だ|です|なんだ|すぎる|にしてる|にしている|にしてます|にしています)?|待ち遠しい|待ちどおしい|待ちきれない|待ち切れない|(?:わくわく|ワクワク)(?:する|してる|しています)?)[よねなあっ]*$/;
   return anticipation.test(t) ||
     /今度|次[のはも]|次回|来週|来月|週末|明日|あした|いつか|また|ライブ|公演|イベント/.test(t) && wish.test(t);
@@ -6590,7 +6975,7 @@ function continuesStory(t){
 function spokenGoals(own){
   const goals={ask:false,request:false,share:false,future:false,returnTalk:false,story:false};
   for(const b of own){
-    if(b.r?.page!=null || b.r?.cue!=null) goals.ask=true;
+    if(b.r?.page!=null || b.r?.cue!=null && !b.r.redirect || b.r?.duet!=null && asksMe(b.text)) goals.ask=true;
     const parts=speechParts(b.text);
     for(const {t,ask,request} of parts){
       if(ask){ if(b.r) goals.ask=true; continue; }
@@ -6623,6 +7008,7 @@ const TRY_GOALS={
   request:["お願いをひとつ","「明日テストだから応援して！」とお願いしてみよう。"],
   share:["自分の近況を話す","「最近、早起きしてるんだ」みたいに、今の自分の話をひとつ。"],
   future:["次の楽しみを伝える","「今度はライブで聴きたい！」みたいに、これから楽しみなことをひと言。"],
+  stage:["選んだ舞台裏を聞く","受付で選んだ質問を、声か文字で聞いてみよう。"],
   returnTalk:["続きを話す","前に話したことを一つ思い出して、その後のことを教えてみよう。"],
   pace:["話の区切りをつくる","推しの返事を聞いたら、もうひと言。話し終えたら「またね」と伝えてみよう。"]
 };
@@ -6661,6 +7047,8 @@ function conversationGrade(s){
   const valid=beats.filter(b=>b.useful), paired=valid.filter(b=>b.r);
   const main=valid.slice();
   if(main.at(-1)===beats.at(-1)) while(main.length>1 && closingOnly(main.at(-1),main.slice(0,-1))) main.pop();
+  // あいさつだけの回と、本題への自然な入り方を区別する。
+  if(main.length>1 && main[0].hello && main.slice(1).some(b=>!b.hello && !b.close && !b.nod && !b.chip)) main.shift();
   const own=main.filter(b=>!b.chip), returned=main.filter(b=>b.r);
   const delivered=main.filter(b=>b.follow);
   const connected=delivered.filter(b=>b.r && !b.upset), warm=paired.filter(b=>b.warm);
@@ -6676,8 +7064,10 @@ function conversationGrade(s){
   const clear=own.reduce((v,b)=>Math.max(v,b.specific?25:b.follow&&!nodsOnly?21:b.bare?5:b.feeling?18:b.nod?6:b.hello||b.close?12:17),0);
   const justNods=justHello && main.every(b=>b.nod);
   const detail=main.some(b=>b.specific||b.feeling);
-  const brief=connected.length>0 && connected.every(b=>b.nod);
-  const exchange=justNods?4:brief?19:connected.length?25:delivered.length && returned.length?19:returned.length>=2 && !justHello?14:returned.length && detail?17:returned.length?12:0;
+  const brief=connected.length>0 && connected.every(b=>b.nod || b.healthAnswer);
+  const repeatedReport=own.length===1 && own[0].r?.reunion && s.useMemory && memoryEnabled() &&
+    s.memory?.some(l=>l.role==="user" && norm(l.text)===norm(own[0].text));
+  const exchange=repeatedReport?19:justNods?4:brief?19:connected.length?25:delivered.length && returned.length?19:returned.length>=2 && !justHello?14:returned.length && detail?17:returned.length?12:0;
   const reaction=returned.length ? Math.round(returned.reduce((v,b)=>v+(b.upset?0:b.vivid?20:b.warm||b.comfort?17:11),0)/returned.length) : 0;
   // 1枚で話を終えた人、機材待ち、返事待ち、入力中は長い空白に数えない。
   const gap=Math.max(s.quietMs||0,s.afterReplyIdle||0);
@@ -6690,7 +7080,7 @@ function conversationGrade(s){
   add("自分の言葉",Math.round(clear*own.length/Math.max(1,main.length)),25,
     onlyChips?"候補だけで話しました。次は1回でも自分の言葉で":!own.length?"本題で自分の言葉が届くと点になります":own.length<main.length/2?"候補が中心でした。次は半分より多く自分の言葉で":ownDetail?"気持ちと一緒に、具体的な話が届きました":own.some(b=>b.follow)?"推しの言葉に自分で答えました":own.some(b=>b.feeling)?"気持ちが届きました。次は理由もひと言":own.some(b=>b.bare)?"話題は伝わりました。どこが好きだった？":"自分の言葉で"+own.length+"回。感想も添えてみよう");
   add("やりとり",Math.max(0,exchange-Math.min(12,slips*5)),25,"送信"+sent+"回・返事"+answers+"回"+
-    (brief?"。相づちが届きました。次は自分の話もひと言":connected.length?"。答えに推しが返したのは"+connected.length+"回":delivered.length?"。答えを届けたところで終了":slips?"。同じ言葉や、聞き取りにくい部分がありました":!answers?"。返事の前に終了しました":""));
+    (repeatedReport?"。前と同じ報告が届きました。次は聞き返されたことにも答えてみよう":brief && !connected.some(b=>b.healthAnswer)?"。相づちが届きました。次は自分の話もひと言":connected.length?"。答えに推しが返したのは"+connected.length+"回":delivered.length?"。答えを届けたところで終了":slips?"。同じ言葉や、聞き取りにくい部分がありました":!answers?"。返事の前に終了しました":""));
   add("推しの反応",reaction,20,hostile||crossing?"答えづらい言葉がありました":!returned.length?"反応を採点できるやりとりはありません":
     returned.some(b=>b.comfort)?"気持ちに寄り添ってくれました":returned.some(b=>b.warm)?"笑顔や、うれしそうな返事が"+returned.filter(b=>b.warm).length+"回":awkward.length?"戸惑う反応がありました":"落ち着いて返してくれました");
   add("気づかい",!valid.length?0:care,15,hostile?"きつい言葉や、体に触れる話がありました":crossing?"相手の私生活に踏み込みすぎたようです":
@@ -6715,7 +7105,13 @@ function conversationGrade(s){
     (!first || first==="catch" || first==="bye") && ["chorus","movie"].includes(scene);
   const inviteBack=(thread && scene!==s.activeGoal?.scene) ||
     ((!first || first==="catch") && scene && !met.returnTalk && !s.triedGoals?.includes("returnTalk"));
-  const next=inviteBack?"returnTalk":nextChallenge(s,met,first);
+  const target=s.activeGoal?.target;
+  if(target!=null) met.stage=own.some(b=>stageHit(target,b.r));
+  const highlight=own.findLast(b=>b.r?.performed!=null || b.r?.sign!=null || b.r?.page!=null)?.r;
+  const cycle=highlight?.sign??highlight?.performed??highlight?.page;
+  const encoreNext=cycle!=null && !hostile && !crossing && !awkward.length && !waiting && !cut &&
+    ["request","future","share","ask"].slice(cycle%3).find(k=>!met[k]);
+  const next=encoreNext || (inviteBack?"returnTalk":nextChallenge(s,met,first));
   // 数えるのは、本人が返して推しも実際に応じた場面。聞き取りに失敗した回で前回を上書きしない。
   const direct=own.filter(b=>b.r && !b.upset);
   const depth=direct.length && !hostile && !crossing && !awkward.length && !s.jealousyStrong ? {
@@ -6723,13 +7119,19 @@ function conversationGrade(s){
     bye:met.bye, link:direct.some(b=>b.r.reunion)
   } : null;
   const exchanges=direct.filter(b=>b.follow && !b.nod);
+  // 比較する言葉は同意済みの直前の会話だけで照合し、記録には回数だけを残す。
+  const prior=s.useMemory && memoryEnabled() && !s.memoryChanged && s.memory;
+  const repeated=b=>prior && prior.some(l=>l.role==="user" && norm(l.text)===norm(b.text));
+  const fresh=prior && exchanges.length>(s.priorDepth?.answers??Infinity) &&
+    exchanges.find(b=>!repeated(b) && !prior.some(l=>l.role==="idol" && b.prompt && l.text===b.prompt));
+  const newPage=direct.find(b=>b.r.page%2===1 && (s.startPages & (1<<(b.r.page-1))) && !(s.startPages & (1<<b.r.page)));
   const moment=beats.find(b=>b.r && (b.harsh || b.privateAsk)) || awkward[0] ||
-    (depth?.link && !s.priorDepth?.link && exchanges.find(b=>b.r.reunion)) ||
+    (depth?.link && exchanges.find(b=>b.r.reunion)) || newPage || fresh ||
     (s.priorDepth && exchanges[s.priorDepth.answers]) || exchanges.at(-1) ||
     paired.slice().sort((a,b)=>highlightValue(b)-highlightValue(a))[0];
-  return {rows,total,sum,rank:rankOf(total),cap,moment,next,met,depth,hostile,crossing,slips,cut,onlyChips,repaired,leftOpen,
+  return {rows,total,sum,rank:rankOf(total),cap,moment,next,met,depth,newPage,hostile,crossing,slips,cut,onlyChips,repaired,leftOpen,
     pickedUp:connected.some(b=>b.r && !b.nod), warmDetail:direct.some(b=>b.specific && b.warm),
-    connected:connected.length,returned:returned.length,story,closing:valid.length>main.length};
+    connected:connected.length,returned:returned.length,story,closing:valid.length>0 && valid.at(-1)!==main.at(-1)};
 }
 
 function highlightValue(b){ return 5*b.follow+3*b.specific+2*b.vivid+Number(b.warm)+Number(!b.chip); }
@@ -6740,7 +7142,7 @@ function progressFor(s,g){
     return {gain:0,why:""};
   const reasons=[g.met.ask?"自分から質問して返事を聞けた":"返事を聞けた"];
   let gain=1;
-  if(g.pickedUp || g.story){
+  if(g.pickedUp && !g.onlyChips || g.story){
     gain+=2;
     reasons.push(g.pickedUp?"返事を拾えた":"自分の体験が届いた");
   }else if(g.warmDetail){
@@ -6748,16 +7150,23 @@ function progressFor(s,g){
     reasons.push("具体的なひと言を喜んでくれた");
   }
   const won=s.challenge && g.met[s.challenge];
+  const varied=g.depth?.answers>0 && !g.onlyChips && !g.story && !g.met.bye &&
+    (g.met.ask || g.met.request || g.moment?.prompt && ["ribbon","visible","seat","dress","wave"].includes(promptKind(g.moment.prompt)));
   const plus=won?"目標達成":s.newNotes?.length?"新しい発見":g.met.bye?"最後のひと言":
-    g.pickedUp && g.story?"体験からもう一往復":
+    g.pickedUp && g.story?"体験からもう一往復":varied?"問いかけからもう一往復":
     s.quizOk?"クイズ正解":
     s.missions?.some(m=>m.done)?"お題達成":"";
   if(plus){ gain++; reasons.push(plus); }
   // 同じ練習の分はそのまま。自分で挑戦し、そのうえで発見やお別れまでできた分を別に数える。
-  if(won && ["ask","request","share","future","returnTalk","catch"].includes(s.challenge) && !g.onlyChips &&
+  if(won && ["ask","request","share","future","returnTalk","catch","stage"].includes(s.challenge) && !g.onlyChips &&
      (g.met.bye || s.newNotes?.length || g.depth?.answers>1)){
     gain++;
     reasons.push(g.depth?.answers>1?"さらに一往復":s.newNotes?.length?"新しい発見":"お別れまで届いた");
+  }
+  if(!won && gain<5 && g.pickedUp && g.depth?.answers && !g.onlyChips &&
+     (g.newPage || g.depth.answers>1 || g.moment?.r?.performed!=null || (varied && s.newNotes?.length))){
+    gain++;
+    reasons.push(g.newPage?"舞台裏の続き":g.moment?.r?.performed!=null?"ふたりの合図":g.depth.answers>1?"さらに一往復":"新しい話から一往復");
   }
   if(g.leftOpen || g.slips>0 || g.total<62) return {gain:1,why:reasons[0]};
   return {gain,why:reasons.join("・")};
@@ -6776,8 +7185,8 @@ function sessionProgress(s,grade,mid,name){
     (tier.lv>before.lv?'<p>'+ph(levelGift(tier.lv,name))+'</p>':"")+
     (!name && s.exchanges && getRel(mid,name).sessions===1?'<p class="sub">推し度は呼び名ごとに記録します。名前を入れると別の記録になります。</p>':"")+
     (better?'<p class="record-step">'+ph(better)+'</p>':""));
-  const encore=tier.lv===6 ? encoreHtml(s.member,albumOf(mid,name),old) : "";
-  return {before,tier,html:html+encore};
+  if(tier.lv===6) stageJump(s.member,name,albumOf(mid,name),old);
+  return {before,tier,html};
 }
 function showRecordStatus(failed){
   const line=document.getElementById("recordStatus");
@@ -6831,18 +7240,18 @@ function decideResult(ev){
   return state.result={ ev:ev, source, grade, save:save, total:total, rank:rank, eid:eid, wasNew:wasNew, prevBest:prevBest, isNewBest:isNewBest, gift:gift, oshi:oshi, day:day, failed };
 }
 // 「採点を見る」や候補の切り替えでは引き受けない。登録は今回の再受付だけ。
-function retryTalk(accept,question="",repeat=false){
+function retryTalk(accept,stage=null,repeat=false){
   if(screenNow!=="result") return;
   leaveResult();
   const s=state, id=accept?s.nextGoal:null;
   const grade=id?conversationGrade(s):null;
-  const shown=s.nextGoal && (!s.free || document.getElementById("quickScore").open);
+  const shown=!!s.nextGoal;
   const same=repeat && s.activeGoal?.id===id && id!=="returnTalk" ? s.activeGoal : null;
-  s.retryGoal={
+  s.retryGoal=stage || (same?.id==="stage" ? same : null) || {
     id, mode:callMode(), member:s.member.id, name:s.callName||"",
     scene:id==="returnTalk"?sharedScene(getMem(s.member.id,s.callName)?.lines):"",
-    tip:same?same.tip:question?"「"+question+"」":grade?challengeTip(s,grade,id):"",
-    encore:!!question || !!same?.encore || id==="catch" && (grade.moment?.r?.page!=null || grade.moment?.r?.sign!=null || grade.moment?.r?.cue!=null),
+    tip:same?same.tip:grade?challengeTip(s,grade,id):"",
+    encore:!!same?.encore || id==="catch" && (grade.moment?.r?.page!=null || grade.moment?.r?.sign!=null || grade.moment?.r?.cue!=null),
     tried:recentGoals(s.triedGoals,shown?s.nextGoal:null)
   };
   if(s.rehearsal){ openPrep(true); return; }
@@ -6858,30 +7267,17 @@ function leaveResult(){
 function quickAssessment(s){ return conversationGrade(s); }
 function momentHtml(g,m){
   const b=g?.moment;
-  if(!b) return "";
-  const label=b.r?.sign!=null?"ふたりの合図がそろった":b.r?.page%2===1?"舞台裏の続きが聞けた":b.r?.page!=null?"舞台裏のひと言":b.r?.reunion?"前の話がつながった場面":b.upset||b.privateAsk||b.harsh?"少し戸惑った場面":b.follow?"返事を拾えた場面":b.comfort?"気持ちに寄り添ってくれた場面":b.warm?"喜んでくれたひと言":"ふたりのひと言";
+  if(!b || state.progressQuote && state.progressQuote===b.text && !document.getElementById("further").hidden) return "";
+  const label=b.r?.performed!=null?"ふたりで合わせた瞬間":b.r?.duet!=null?"舞台裏から続いた話":b.r?.sign!=null?"ふたりの合図がそろった":b.r?.page%2===1?"舞台裏の続きが聞けた":b.r?.page!=null?"舞台裏のひと言":b.r?.reunion?"前の話がつながった場面":b.upset||b.privateAsk||b.harsh?"少し戸惑った場面":b.follow?"返事を拾えた場面":b.comfort?"気持ちに寄り添ってくれた場面":b.warm?"喜んでくれたひと言":"ふたりのひと言";
   const quote=(who,text)=>'<p><b>'+esc(who)+'</b><span>'+esc(Array.from(text).length>54?Array.from(text).slice(0,53).join("")+"…":text)+'</span></p>';
   const name=firstName(m);
   return '<div class="moment"><strong>'+label+'</strong>'+
     (b.follow && b.prompt?quote(name,b.prompt):"")+(b.privateAsk||b.harsh?"":quote("あなた",b.text))+quote(name,b.r.text)+'</div>';
 }
 function fitChallenge(panel){
-  requestAnimationFrame(()=>{
-    if(screenNow!=="result" || (state.free && !document.getElementById("quickScore").open)) return;
-    const controls=panel.querySelector(".try-actions");
-    const rect=controls?.getBoundingClientRect?.();
-    const foot=document.querySelector(".resultfoot")?.getBoundingClientRect?.();
-    if(!rect?.height || !foot || rect.right<=foot.left || rect.left>=foot.right) return;
-    // 小さい画面で下端が固定ボタンに隠れた分だけ動かす。採点を開くたびに先頭へ戻さない。
-    const room=foot.top-10;
-    const screen=document.getElementById("screen-result");
-    if(rect.bottom>room && rect.top<room+rect.height && room>rect.height+90){
-      const score=document.getElementById("totalScore").getBoundingClientRect();
-      const move=Math.ceil(rect.bottom-room);
-      // 両方が数ピクセルの差で収まるなら、上の点数も切らない。
-      screen.scrollTop+=score.top>=0 && score.top>=move-8 ? Math.min(Math.floor(score.top),move) : move;
-    }
-  });
+  // 目標を選んだときだけ操作位置を保つ。初めて採点を開いたときは点とランクを優先。
+  if(screenNow!=="result" || !state.goalChosen) return;
+  requestAnimationFrame(()=>panel.querySelector(".try-actions")?.scrollIntoView?.({block:"nearest"}));
 }
 function challengeOptions(g){
   if(!g?.next || g.hostile || g.crossing || !g.returned || g.cut) return [];
@@ -6893,7 +7289,7 @@ function changeChallenge(event){
   const button=event.target.closest?.(".try-other,.try-start,.try-again");
   if(!button || screenNow!=="result") return;
   if(button.classList.contains("try-again")){
-    if(state.challenge){ state.nextGoal=state.challenge; retryTalk(true,"",true); }
+    if(state.challenge){ state.nextGoal=state.challenge; retryTalk(true,null,true); }
     return;
   }
   if(button.classList.contains("try-start")){
@@ -6908,7 +7304,7 @@ function changeChallenge(event){
   state.nextGoal=options[(options.indexOf(state.nextGoal)+1)%options.length];
   const slot=button.closest(".try-next");
   slot.outerHTML=challengeHtml(state,{...g,next:state.nextGoal});
-  const panel=document.getElementById(state.free?"quickGrade":"nextTip");
+  const panel=document.getElementById("nextTip");
   panel.querySelector(".try-other")?.focus({preventScroll:true});
   fitChallenge(panel);
 }
@@ -6918,7 +7314,11 @@ function catchPlan(s,g){
   const line=b?.r?.text||"";
   const kind=promptKind(line);
   if(b?.r?.page!=null){
-    const first=b.r.page-b.r.page%2;
+    if(b.r.page%2){
+      const part=DUETS[MEMBERS.indexOf(s.member)][(b.r.page-1)/2];
+      return "今度は「"+part[1]+"」と聞いて、返事が来たら\n「せーの！」";
+    }
+    const first=b.r.page;
     return "まず「"+BACKSTAGE[first].ask+"」と聞いて、返事が来たら\n「"+BACKSTAGE[first+1].ask+"」";
   }
   if(b?.r?.cue!=null || b?.r?.sign!=null)
@@ -6958,6 +7358,11 @@ function challengeTip(s,g,id){
     tip="「"+firstName(s.member)+"は朝、何を聴いてる？」と聞いてみよう。";
   if(id==="ask" && /バドミントン/.test(g.moment?.r?.text||"")) tip="「バドミントンはいつから始めたの？」と聞いてみよう。";
   if(id==="ask" && /映画/.test(g.moment?.text||"")) tip="「どんな映画が好き？」と聞いてみよう。";
+  if(g.moment?.r?.sign!=null || g.moment?.r?.page!=null || g.moment?.r?.performed!=null){
+    if(id==="request") tip="「最後に一緒にピースして！」とお願いしてみよう。";
+    if(id==="future") tip="「今度のライブでハートを作りたい！」と次の楽しみを伝えよう。";
+    if(id==="share") tip="「最近、ダンスを練習してるんだ」と近況をひと言。";
+  }
   if(id==="returnTalk"){
     const scene=REUNION[sharedScene(getMem(s.member.id,s.callName)?.lines)];
     if(scene) tip="「"+scene.say+"」と、その後のことを伝えてみよう。";
@@ -6973,6 +7378,8 @@ function missedChallenge(s,g,chip){
   const why=chip ? "候補ではなく、声か文字で伝えると達成です。" : ({
     catch:answeredFirst?"お手本は質問のあとの答えです。先に話題を出して、推しの返事を待ってみよう。":noQuestion?"今回は質問が来ませんでした。返事の中の言葉を一つ拾って聞き返すのもOK。":
       "質問を聞いたら、次のひと言でその答えを返してみよう。",
+    stage:s.activeGoal?.target===6?"合図を聞いたら、同じポーズを伝えてみよう。":s.activeGoal?.target>=7?"思い出の話を聞いたら「せーの！」かポーズで返してね。":
+      "「"+stageName(s.activeGoal?.target??0,s.member)+"」の話は次に。「"+stageQuestion(s.activeGoal?.target??0,s.member)+"」と聞いてみて。",
     returnTalk:"前の話が返事に出てきませんでした。次に会ったら、その後のことをひと言。",
     ask:"自分から質問して、返事が届くまで待つと達成です。",
     request:"してほしいことを一つ、推しに頼んでみよう。",
@@ -6983,24 +7390,25 @@ function missedChallenge(s,g,chip){
     detail:"好きなところや気持ちの理由まで言えると達成です。"
   }[id] || TRY_GOALS[id][1]);
   const canRetry=id!=="returnTalk" || memoryEnabled() && sharedScene(getMem(s.member.id,s.callName)?.lines);
-  return '<div class="try-missed"><b>今回　'+TRY_GOALS[id][0]+'</b><p>'+ph(why)+'</p>'+
+  return '<div class="try-missed"><b>今回　'+(id==="stage"?stageName(s.activeGoal.target,s.member):TRY_GOALS[id][0])+'</b><p>'+ph(why)+'</p>'+
     (canRetry?'<button type="button" class="try-again">同じ目標でもう一度</button>':"")+'</div>';
 }
 function challengeHtml(s,g){
   if(!g) return "";
   const id=g.next;
+  if(!id && s.challenge==="stage" && !g.met.stage) return '<div class="try-next">'+missedChallenge(s,g,false)+'</div>';
   if(!id) return '<div class="try-next"><strong>今回の目標は全部達成！</strong><p>次は好きな話題で、自由に話せます。</p></div>';
   const [title]=TRY_GOALS[id];
   const tip=challengeTip(s,g,id);
   const achieved=s.challenge && g.met[s.challenge] && !g.hostile && !g.crossing;
   const offer=challengeOptions(g).length>1;
   const other=offer?'<button type="button" class="try-other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L4 9m0-6v6h6M4 14a8 8 0 0 0 14 4l2-3m0 6v-6h-6"/></svg>目標を変える</button>':"";
-  const ownGoals=["ask","request","share","future","detail","own","returnTalk"];
+  const ownGoals=["ask","request","share","future","detail","own","returnTalk","stage"];
   const ownOnly=ownGoals.includes(id);
   const hint=ownOnly && !s.rehearsal ? '<small>候補を押さず、声か文字で</small>' : "";
   const retry='<button type="button" class="try-start">この目標で挑戦</button>';
   const missed=s.challenge && !achieved && s.chipCount && ownGoals.includes(s.challenge);
-  const outcome=achieved?'<div class="try-won">達成　'+TRY_GOALS[s.challenge][0]+'</div>':
+  const outcome=achieved?'<div class="try-won">達成　'+(s.challenge==="stage"?stageName(s.activeGoal.target,s.member):TRY_GOALS[s.challenge][0])+'</div>':
     missedChallenge(s,g,missed);
   return '<div class="try-next" aria-live="polite">'+outcome+
     '<strong><span>次の目標</span>'+title+'</strong><p>'+ph(tip)+'</p>'+hint+
@@ -7015,6 +7423,8 @@ function gradeNote(s,g,result=null){
   const notes=[];
   if(s.sentAtZero) notes.push("時間切れと同時に送った最後の声は点数に含めません。");
   if(g.slips && g.returned && saveCurrentCall() && !g.hostile && !g.crossing) notes.push("言葉の重なりや聞き取れない部分があったので、推し度は最大＋1です。");
+  const miss=s.beats?.find(b=>b.response?.quizMiss);
+  if(miss) notes.push("「"+miss.response.quizMiss+"」の答えは推しノートにあります。クイズの間違いで気づかいの点は下がりません。");
   if(g.onlyChips) notes.push("候補だけで話したので、最高75点です。");
   if(g.repaired) notes.push("戸惑わせたあとも、言葉を変えて会話を立て直せました。");
   if(g.closing) notes.push("最後のあいさつは本題の点を下げません。");
@@ -7035,7 +7445,7 @@ function scoreKey(result,quick){
 function quickFeedback(s, grade=quickAssessment(s)){
   if(!grade) return '<p>'+(s.sentAtZero?"最後のひと言は時間切れと同時に送りました。":"時間内に送れた言葉がありません。")+'今回は点数がつきません。</p>';
   return '<div role="group" aria-label="練習点 '+grade.total+' / 100点　'+grade.rank+'ランク">'+
-    momentHtml(grade,s.member)+challengeHtml(s,grade)+gradeNote(s,grade)+gradeRows(grade,true)+scoreKey(grade,true)+'</div>';
+    gradeNote(s,grade)+gradeRows(grade,true)+momentHtml(grade,s.member)+scoreKey(grade,true)+'</div>';
 }
 function setReportRank(rank){
   const rk=document.getElementById("rank");
@@ -7046,6 +7456,11 @@ function prepareScore(){
   const scr=document.getElementById("screen-result"), box=document.getElementById("quickScore"), grade=document.getElementById("quickGrade");
   const detail=document.querySelector(".repo-detail");
   document.getElementById("further").hidden=true;
+  state.progressQuote="";
+  document.getElementById("stageJump").hidden=true;
+  document.getElementById("goalJump").hidden=true;
+  document.getElementById("stageLine").innerHTML="";
+  document.getElementById("nextTip").innerHTML="";
   scr.classList.remove("scored","revealing","unrated");
   scr.classList.toggle("free",!!state.free);
   scr.classList.add("fresh");
@@ -7068,6 +7483,8 @@ function prepareScore(){
       assessment=quickAssessment(state);
       state.nextGoal=assessment?.next || null;
       grade.innerHTML=quickFeedback(state,assessment);
+      document.getElementById("goalJump").hidden=!assessment?.next;
+      document.getElementById("nextTip").innerHTML=assessment?challengeHtml(state,assessment):"";
       if(assessment){
         document.getElementById("totalScore").textContent=assessment.total;
         setReportRank(assessment.rank);
@@ -7075,9 +7492,9 @@ function prepareScore(){
       }
     }
     scr.classList.toggle("scored",box.open && !!assessment);
-    if(box.open && assessment?.next) fitChallenge(grade);
+    if(box.open && assessment) reportScroller().scrollTop=0;
     box.querySelector(".fold-label").textContent=box.open?"採点を閉じる":"採点を見る";
-    document.getElementById("retry").textContent=box.open && assessment?.next?"自由に話す":"もう一度話す";
+    document.getElementById("retry").textContent=assessment?.next || !document.getElementById("stageJump").hidden?"自由に話す":"もう一度話す";
     syncMemoryJump();
   };
 }
@@ -7175,7 +7592,7 @@ function sayKey(rank){
 function drawResult(r){
   showRecordStatus(r.failed);
   const rank=r.rank, ev=r.ev, ed=ENDING_MAP[r.eid], rk=document.getElementById("rank");
-  const scr=document.getElementById("screen-result"); scr.scrollTop=0;
+  const scr=document.getElementById("screen-result"); reportScroller().scrollTop=0;
   document.getElementById("gradeWait").hidden=true;
   setReportRank(rank); rk.classList.add("wait");
   const g=r.grade;
@@ -7184,7 +7601,7 @@ function drawResult(r){
   document.getElementById("shareBtn").querySelector("small").textContent=g?"結末・ランク・点数":"結末・採点なし";
   state.nextGoal=g ? g.next : null;
   if(g?.next) document.getElementById("retry").textContent=state.rehearsal?"目標なしで再受付":"目標なしで並ぶ";
-  const guide=g?momentHtml(g,state.member)+gradeNote(state,g,r)+scoreKey(r,false):
+  const guide=g?gradeNote(state,g,r)+momentHtml(g,state.member)+scoreKey(r,false):
     '<p class="grade-note">'+(state.sentAtZero?"最後の声は時間切れと同時に届きました。時間内のやりとりがないため、今回は採点しません。":"言葉を送る前に終了しました。")+'</p>';
   document.getElementById("scoreGuide").innerHTML=guide;
   const key=g?sayKey(rank):"quiet", face={rude:"sad", push:"think", quiet:"think", oneway:"think", moody:"sad", jealous:"think"}[key] || (rank==="D"?"sad":rank==="C"?"normal":"happy");
@@ -7205,6 +7622,7 @@ function drawResult(r){
   document.getElementById("idolFb").innerHTML=ph(!g && state.sentAtZero?(state.lastVoice==="bye"?"最後のひと言、届いたよ。またね！":"最後まで話してくれてありがとう。続き、また聞かせてね。"):interruptedFirst?"話し始めたところで時間になっちゃったね。次はもっとお話ししたいな。":ai && ai.comment || RESULT_SAY[state.member.id][key]);
   const report=coachHtml(ai);
   const first=state.sentAtZero?"最後の声は届きました。次は通話が始まったら、すぐにひと言伝えてみよう。":!state.rehearsal && odaiOn()?"言葉に詰まったら、候補を押すだけでも返事になります。":"最初のひと言を「はじめまして！」に決めてみよう。";
+  document.getElementById("goalJump").hidden=!g?.next;
   document.getElementById("nextTip").innerHTML=g?challengeHtml(state,g):'<div class="tipcard"><h2>次に試すこと</h2><p>'+ph(first)+'</p></div>';
   document.getElementById("items").innerHTML=g?report+gradeRows(g,true):
     '<div class="item"><b>やりとり</b><p class="value">送信'+state.exchanges+'回・返事0回</p></div>';
@@ -7339,7 +7757,7 @@ function renderNotes(){
     const kn=noteOf(m.id);
     const name=screenNow==="result"?state.callName:parseName(state.nickname).name;
     const book=albumOf(m.id,name);
-    const bonus=oshidoTier(getRel(m.id,name).oshido).lv===6 ? encoreHtml(m,book,book,true) : "";
+    const bonus=oshidoTier(getRel(m.id,name).oshido).lv===6 ? encoreHtml(m,book,book,true,name) : "";
     return '<div class="notebook" style="--mc:'+m.color+'"><div class="noteav">'+renderFace("happy",m)+"</div><h2>"+m.name+"<small>"+knownNotes(m.id).length+"/"+NOTES[m.id].length+"</small></h2><dl>"
       +NOTES[m.id].map(function(x){ return kn[x.id]!=null ? "<div><dt>"+x.label+"</dt><dd>"+x.ans+(kn[x.id]?'<span class="okn">正解 '+kn[x.id]+"回</span>":"")+"</dd></div>" : '<div class="yet"><dt>'+x.label+"</dt><dd>まだ聞いていない　「"+x.how+"」</dd></div>"; }).join("")+"</dl>"+bonus+"</div>";
   }).join("");
@@ -7463,12 +7881,13 @@ const TUT=[
   {t:"返事を待つ間も時間は減る？", b:"台本でもAI会話でも、推しが考えている間は時計が止まります。推しが話し始めると再開します。声を消しているときは返事が画面に出たときからです。"},
   {t:"推しの話の途中で返したい", b:"マイクがオンなら、途中でも話せます。うまく止まらないときは、マイクを押してから話してください。声が重なったら送る前に確認できます。時間切れのときは、確認中の声も自動で送り、推しが表情で応えます。"},
   {t:"推し度を上げるには？", b:"返事を聞くと＋1。具体的なひと言を喜んでくれたらさらに＋1、返事を拾えたり体験が伝わったりしたら代わりに＋2。挑戦を達成し、発見やお別れまでできると1枚でも最大＋5です。呼び名ごとに記録します。"},
-  {t:"最高レベルになったら？", b:"Lv.6の呼び名で通話して、レポの「舞台裏ノート」へ。聞きたいことを選び、次の通話で自分から質問します。話を6つ聞いたら「アンコールの合図は？」と聞いて、同じポーズを声か文字で返してみてください。舞台裏の返事はAI会話でも専用の台本です。"},
+  {t:"最高レベルになったら？", b:"ホームのLv.6の横か、通話後のレポから舞台裏へ。質問を選んだら、自分から聞いてみよう。開演前・客席・終演後の話をそれぞれ続きまで聞くと、その思い出で一緒に遊べます。6話聞くと、推しのポーズに合わせる遊びも開きます。舞台裏はAI会話でも専用の台本です。"},
+  {t:"ふたりのアンコールって？", b:"推しが話してくれた思い出を選び、返事のあとに「せーの！」か、ピース・ハート・手を振る、のどれかを言ってみよう。3つの思い出で12通りそろうと、今度はあなたが主役に。会話の記憶がオンなら「次も一緒に」と約束して、次の通話で「せーの！」から始められます。"},
   {t:"前より会話が続いたか知りたい", b:"同じ推し・呼び名・練習方法・枚数で遊ぶと、前回より会話が続いた場面などを結果に表示します。「遊んだ記録を残す」がオンなら、会話の文章を残さずに比べられます。自分の言葉に推しが答えてくれたところまでで一往復です。"},
   {t:"今日の目標は選べる？", b:"ホームの「目標」から、まだ進んでいない3つ目を選び直せます。1枚のお願いを選んだら、受付でも1枚にしてください。3つ達成した日はスタンプが金のふちに。休んでも集めたスタンプは残ります。"},
   {t:"次は何を話そう？", b:"「目標を変える」で選び、「この目標で挑戦」を押すと、次の受付に例が出ます。自由に話しても、目標を達成できなくても、推し度は下がりません。"},
   {t:"声が届かない、聞き間違えた", b:"マイクと音声認識を許可してください。準備中は時計が止まります。聞き間違いは「言い直す」か文字で修正。「取り消す」で送らずに閉じられます。推しの声が混ざるときはイヤホンを試してください。音が聞こえないときは「…」から確認できます。"},
-  {t:"何を話せばいい？", b:"最近好きになったことをひとつ伝えて、相手にも聞いてみてください。初めて「すぐ話す」を使うときは「困ったら」で例文を選べます。例文は押すとすぐ送信します。次からも使うには「お題モード」をオンにしてください。"},
+  {t:"何を話せばいい？", b:"最近好きになったことをひとつ伝えて、相手にも聞いてみてください。「すぐ話す」では毎回「困ったら」から例文を選べます。例文は押すとすぐ送信します。本番の流れではお題モードをオンにすると使えます。リハーサルには例文がありません。"},
   {t:"前の話を覚えてもらうには？", b:"初めて返事をもらった後に「覚えてもらう」を選ぶと、次も同じ推しと名前で会話を引き継げます。設定の「会話の記憶」で変更できます。「遊んだ記録を残す」がオフの間は使いません。"},
   {t:"マイクやカメラを変えたい", b:"ホームの「設定」から「通話の設定」へ。枚数を選ぶ画面の「詳細設定」からも変更できます。"}
 ];
@@ -7749,7 +8168,7 @@ function updateMicUI(){
   b.setAttribute("aria-label",textFirst?"マイクで話す":label.textContent);
   if(!state.recording && !state.priming && !micPending) document.getElementById("draft").textContent="";
 }
-/* ---- スマホの入力：ふだんは「押して話す」、キーボードを開いた時だけ入力欄 ---- */
+/* ---- 文字を選んだ人には初めから入力欄を表示。キーボードが開いたら入力に集中できる配置にする。 ---- */
 function openKb(){
   toggleMore(false); stopReplyVoice();
   if(state.recording || state.priming || micPending) stopMic(false);
@@ -8318,25 +8737,42 @@ function init(){
   document.addEventListener("pointerdown", function(e){ if(e.target.closest && !e.target.closest("#moreSheet,#moreBtn") && !document.getElementById("moreSheet").hidden) toggleMore(false); });
   document.getElementById("kbBtn").onclick=openKb;
   document.getElementById("toMic").onclick=closeKb;
+  document.getElementById("talkInput").addEventListener("focus",()=>{
+    if(!isWide() && !state.voice && !state.reviewing && state.running)
+      document.getElementById("screen-talk").classList.add("kb");
+  });
   // 送るボタンを押しても、キーボードを閉じない（続けて打てるように）
   ["pointerdown","mousedown"].forEach(function(t){ document.getElementById("sendBtn").addEventListener(t, function(e){ e.preventDefault(); }); });
   document.getElementById("talkInput").addEventListener("blur", function(){ setTimeout(function(){ var i=document.getElementById("talkInput"); if(document.activeElement!==i && (state.reviewing || !i.value.trim())) document.getElementById("screen-talk").classList.remove("kb"); }, 150); });
   if(window.visualViewport){ ["resize","scroll"].forEach(function(t){ window.visualViewport.addEventListener(t, fitViewport); }); fitViewport(); }
   window.addEventListener("resize",()=>{
     if(screenNow==="result" && state.nextGoal && !REVEAL.on)
-      fitChallenge(document.getElementById(state.free?"quickGrade":"nextTip"));
+      fitChallenge(document.getElementById("nextTip"));
   });
   window.addEventListener("resize", fitChips);   // 向きや幅が変わったら、候補の詰め方を測り直す
   // キーボードを閉じた後に、画面がずれたまま残らないようにする
   document.addEventListener("focusout", function(){ setTimeout(function(){ const a=document.activeElement; if(window.scrollTo && !(a && a.tagName==="INPUT")) window.scrollTo(0,0); }, 60); });
   document.getElementById("micBtn").onclick=toggleMic;
-  document.getElementById("screen-result").addEventListener("click",event=>{
-    const next=event.target.closest?.(".encore-next");
-    if(!next || screenNow!=="result" || !saveCurrentCall()) return;
-    state.nextGoal="ask";
-    retryTalk(true,next.dataset.question);
+  document.getElementById("stageLine").addEventListener("click",openStage);
+  document.getElementById("dexGrid").addEventListener("click",openStage);
+  document.getElementById("goalJump").onclick=()=>{
+    const panel=document.getElementById("nextTip");
+    panel.querySelector(".try-start")?.focus({preventScroll:true});
+    panel.scrollIntoView?.({block:"center"});
+  };
+  document.getElementById("stageJump").onclick=()=>{
+    const button=document.getElementById("stageLine").querySelector(".encore-next");
+    button?.focus({preventScroll:true});
+    document.getElementById("stageLine").scrollIntoView?.({block:"start"});
+  };
+  document.getElementById("homeRel").addEventListener("click",ev=>{
+    if(!ev.target.closest?.("#homeStageLink")) return;
+    dexTab="note"; renderDex(); showScreen("dex");
+    const current=document.querySelector('[data-book="'+state.member.id+'"]');
+    current?.querySelector(".encore-next")?.focus({preventScroll:true});
+    current?.scrollIntoView?.({block:"start"});
   });
-  for(const id of ["quickGrade","nextTip"]) document.getElementById(id).addEventListener("click",changeChallenge);
+  document.getElementById("nextTip").addEventListener("click",changeChallenge);
   document.getElementById("retry").onclick=()=>retryTalk(false);
   document.getElementById("toHome").onclick=()=>{ leaveResult(); buildHome(); showScreen("home"); };
   ["End","Note","Title"].forEach(function(n){ const t=n.toLowerCase(); document.getElementById("tab"+n).onclick=function(){ dexTab=t; renderDex(); document.getElementById("screen-dex").scrollTop=0; }; });
