@@ -1,4 +1,4 @@
-// すぐ話す練習。枚数に応じて自動で終了し、早めに終えるときは「またね」。採点はしない。
+// すぐ話す練習。枚数に応じて自動で終了し、早めに終えるときは「またね」。採点は通話後に任意。
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -205,7 +205,7 @@ test("長い発言と、くり返した相づちを、とがめない", () => {
   a.state.userTexts = ["旅行に行きたい"]; assert.strictEqual(a.analyze("旅行に行きたい").repeat, true);
 });
 
-test("AIには両方とも持ち時間があると伝え、すぐ話すだけ順番待ちと採点を省く", async () => {
+test("AIには両方とも持ち時間があると伝え、すぐ話すは順番待ちなしで任意採点と伝える", async () => {
   let sent = ""; const deps = { env: { GEMINI_API_KEY: "x" }, fetch: async (_u, o) => { sent = JSON.parse(o.body).systemInstruction.parts[0].text; return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"reply":"うん","emotion":"happy","aff":1,"mood":1}' }] } }] }) }; } };
   assert.strictEqual((await answer("POST", { member: "yui", user: "やあ", free: true }, deps)).status, 200);
   const quick = sent;
@@ -215,8 +215,8 @@ test("AIには両方とも持ち時間があると伝え、すぐ話すだけ順
     assert.match(prompt, /参加券の枚数に応じた持ち時間/);
     assert.doesNotMatch(prompt, /時間を決めず|時間制限なし|無制限/);
   }
-  assert.match(quick, /順番待ちや採点のない/);
-  assert.doesNotMatch(sent, /順番待ちや採点のない/);
+  assert.match(quick, /順番待ちなし。採点は通話後に任意/);
+  assert.doesNotMatch(sent, /順番待ちなし。採点は通話後に任意/);
   assert.strictEqual((await answer("POST", { member: "yui", user: "やあ", free: "はい" }, deps)).status, 400);
 });
 

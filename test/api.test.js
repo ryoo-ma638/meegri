@@ -243,7 +243,7 @@ test("練習方法を返答に反映し、AI待ちの間は時計を止め、本
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(replay.calls.length, 1);
     const system = replay.calls[0].body.systemInstruction.parts[0].text;
-    assert.equal(system.includes("順番待ちや採点のない"), quick);
+    assert.equal(system.includes("順番待ちなし。採点は通話後に任意"), quick);
     assert.ok(!app.state.busy && !app.state.aiThinking);
     app.go(7999); assert.ok(app.state.running);
     app.go(1); assert.ok(app.state.timeUp);
@@ -281,7 +281,8 @@ function openApp(ai, names) {
 
 test("画面が送る返事と講評の依頼は、いちばん長い場合でも決まりを通る", async () => {
   const ai = fakeAI({ ...GOOD, reply: "あ".repeat(140) });
-  const app = openApp(ai, ["aiReply", "aiEvaluate"]);
+  const app = openApp(ai, ["aiReply", "aiEvaluate", "SETTINGS"]);
+  app.SETTINGS.rememberChats = true;
   for (const m of app.MEMBERS) {
     app.HISTORY.length = 0;
     Object.assign(app.state, { member: m, callName: "あ".repeat(28), nickname: "あ".repeat(28), purpose: "い".repeat(28), useMemory: true, loyalty: false,

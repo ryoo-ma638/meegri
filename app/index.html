@@ -721,7 +721,7 @@
   .rank{ flex:0 0 auto; width:72px; height:72px; display:flex; align-items:center; justify-content:center; border:4px double currentColor; border-radius:50%; font:900 40px/1 var(--display); animation:stamp .5s .35s cubic-bezier(.2,1.5,.4,1) both; }
   .rank.S{ color:#9a6200; } .rank.A{ color:#b41552; } .rank.B{ color:#1c6a9c; } .rank.C{ color:#6b6168; } .rank.D{ color:#8f4a26; }
   @keyframes stamp{ 0%{ opacity:0; transform:scale(2.4) rotate(14deg); } 100%{ opacity:1; transform:scale(1) rotate(-11deg); } }
-  /* すぐ話した後：採点と結末は出さず、選んだお題の結果は残す */
+  /* すぐ話した後は専用の任意採点だけを表示。結末や自己ベストは本番のみ。 */
   #screen-result.free :is(.total,#bestLine,.rank,#nextTip,.ending,.grow){ display:none; }
   .rank.wait, .idolfb.wait, #bestLine.wait, .repo-missions li.wait{ visibility:hidden; animation:none; } .repo-missions li{ animation:msgin .25s both; } #bestLine{ min-height:18px; }
   .giftbox ul{ list-style:none; margin:14px 0 0; padding:0; } .giftbox li{ position:relative; min-height:56px; padding:10px 14px; border-radius:14px; background:var(--raise2); font-size:15px; line-height:1.5; animation:giftin .42s cubic-bezier(.2,1.4,.4,1) both; } .giftbox li + li{ margin-top:8px; }
@@ -1420,6 +1420,54 @@
     #tutModal footer{ padding-block:6px 10px; }
     #screen-talk.rehearsal .almost{ font-size:14px; padding:8px; }
   }
+  /* 通話前の確認と、終了後に選べる振り返り */
+  #deviceLine,#purposeLine{margin:0;padding:6px 0;font-size:14px;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
+  #purposeLine{color:white;border-left:3px solid var(--mc);padding:2px 10px;margin:4px 0 8px}
+  .modes #takeNote{padding-bottom:4px;border:0}
+  #deviceLine{border-bottom:1px solid var(--edge)}
+  .modes #purposeLine,.modes #deviceLine{word-break:normal;text-wrap:pretty}
+  .modes #practiceReply,.modes .fold{white-space:nowrap}
+  .modes #practiceTitle{font-size:clamp(16px,4.6vw,20px)}
+  @media(max-height:600px){
+    .modes #purposeLine{margin-block:2px;padding-block:0}
+    .modes #openRehearsal{min-height:44px}
+    #prepBody:has(#prepMemory:not([hidden])) #prepHint{margin-top:5px}
+    #prepCheck:has(#prepMemory:not([hidden])) > p{margin-top:5px}
+    #prepCheck #prepMemory{min-height:44px;padding-block:5px}
+  }
+  #passSheet .stepval small{font-size:13px;white-space:pre-line}
+  #passSheet label.label{display:block}
+  #passName{display:block;width:100%;min-height:46px;padding:8px 12px;border-radius:9px;background:var(--night);border:1px solid var(--edge);color:white;font-size:16px}
+  #passName::placeholder{color:var(--soft)}
+  #passSheet :is(.profchip,.profdel,.ri-prev){overflow-wrap:anywhere;max-width:100%}
+  #passSheet #memToggle{margin-top:10px}
+  #recordTools > summary,#setModal .ownerbox > summary{padding:12px 0;min-height:46px;cursor:pointer;font-size:15px}
+  #setModal .ownerbox{border-top:1px solid var(--edge);margin-top:12px}
+  #recordTools .mr-prev{overflow-wrap:anywhere}
+  #memoryInfo{overflow-wrap:anywhere}
+  @media(max-width:360px){.modes #practiceReply{font-size:13px;margin-left:4px}.modes #openRehearsal{gap:4px;font-size:14px}.modes #openRehearsal span{font-size:13px}}
+  #setModal .settingLink{display:flex;align-items:center;justify-content:space-between;gap:6px;color:white;background:var(--raise2);width:100%;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:10px 14px;min-height:48px;margin-top:10px}
+  #setDevices{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
+  .settingLink::after{content:"";width:8px;height:8px;transform:rotate(45deg);border:solid var(--mc);border-width:2px 2px 0 0}
+  #setModal .ctxt,#passSheet .ctxt,#rememberToggle .ctxt{text-align:left;line-height:1.45}
+  #memorySetting:disabled{opacity:.78}
+  #quickScore,#memoryChoice{background:var(--raise2);border-radius:14px;padding:0 var(--inset,14px);color:white;text-align:left;overflow-wrap:anywhere}
+  #quickScore summary{cursor:pointer;min-height:52px;padding:14px 0;font-size:17px;line-height:1.45;font-weight:700}
+  #quickScore summary span{font-size:13px;font-weight:400;display:inline-block;margin-left:8px;color:var(--soft)}
+  #quickScore[open] summary{border-bottom:1px solid var(--edge)}
+  #quickGrade{padding:12px 0}
+  #quickGrade .gradeHead{display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--soft)}
+  #quickGrade .gradeHead b{font:800 28px var(--display);color:white}
+  #quickGrade .gradeHead strong{font-size:21px;color:white}
+  #memoryChoice{padding-block:14px}
+  #memoryChoice h2{margin:0;font-size:17px;line-height:1.5}
+  #memoryChoice p,#memoryStatus,#quickGrade p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--soft)}
+  #memoryChoice .btn{min-height:46px;font-size:15px;padding:6px 3px}
+  #memoryChoice .actions{margin-top:10px}
+  #memoryStatus{margin:var(--space) 0 0}
+  #screen-result #rememberToggle{position:static;box-shadow:inset 3px 0 var(--mc)}
+  #prepMemory{padding:8px 12px;text-align:left;font-size:15px}
+  @media (max-height:670px){.modes #deviceLine,.modes #takeNote{padding-block:2px;margin-top:1px}.modes .practice-tabs{margin:5px 0}}
 </style>
 </head>
 <body>
@@ -1449,7 +1497,7 @@
       <div class="pass">
         <div class="pass-main">
           <div class="pass-top"><label for="nickname">呼ばれたい名前</label><span id="homeTitle"></span></div>
-          <input type="text" id="nickname" maxlength="28" placeholder="例）そら" autocomplete="off" enterkeyhint="done" />
+          <input type="text" id="nickname" maxlength="28" placeholder="そら（誕生日）" autocomplete="off" enterkeyhint="done" />
         </div>
         <button type="button" class="mode-opener" aria-haspopup="dialog" aria-controls="practiceModes"><span>練習方法</span><small>本番・お題</small></button>
       </div>
@@ -1464,13 +1512,13 @@
       <button type="button" id="chooseQuick" aria-controls="quickPlan" aria-pressed="false">すぐ話す</button>
       <button type="button" id="chooseEvent" aria-controls="eventPlan" aria-pressed="true">本番の流れ</button>
     </div>
-    <p id="quickPlan" hidden>順番待ちも採点もありません。</p>
+    <p id="quickPlan" hidden>待たずに通話。採点はあとから選べます。</p>
     <div id="eventPlan" class="run-steps">
       <span>受付</span><i></i><span>順番待ち</span><i></i><span>通話（秒数あり）</span><i></i><span>採点</span>
     </div>
     <div class="ticket-line">
       <b id="countTitle">何枚出しにしますか？</b>
-      <button id="changePass" aria-label="部・難易度・マイク・カメラの設定">詳細設定</button>
+      <button id="changePass" aria-describedby="deviceLine">詳細設定</button>
     </div>
     <div class="ticket-edges" role="group" aria-labelledby="countTitle">
       <button type="button" id="takeLess" aria-label="参加券を1枚減らす">−</button>
@@ -1480,7 +1528,9 @@
       <button type="button" id="takeMore" aria-label="参加券を1枚増やす">＋</button>
     </div>
     <p class="ticket-note" id="takeNote"></p>
-    <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>話題を3つと、返事の候補を表示</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+    <p id="deviceLine"></p>
+    <p id="purposeLine" hidden></p>
+    <button class="camtoggle" id="odaiToggle" role="switch" aria-checked="false"><span class="ctxt">お題モード<small>話題を3つと返事の候補</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
     <button class="camtoggle" id="autoSendToggle" role="switch" aria-checked="false">
       <span class="ctxt">声をすぐ送る<small id="sendPolicy">時間切れのときは自動送信</small></span>
       <span class="swt" aria-hidden="true"><span class="knob"></span></span>
@@ -1488,7 +1538,7 @@
     <button class="btn" id="goQuick" aria-describedby="passLine" hidden></button>
     <button id="goQueue" aria-describedby="passLine"><b>この券で列に並ぶ</b></button>
     <button type="button" id="openRehearsal" aria-controls="screen-prep">
-      <b>本番リハーサル</b><span>残り秒数・ヒントなし</span>
+      <b>本番リハーサル</b><span>秒数非表示・採点あり</span>
     </button>
   </dialog>
 
@@ -1496,30 +1546,38 @@
   <div id="passSheet" class="modal sheet" style="display:none" role="dialog" aria-modal="true" aria-labelledby="passSheetH">
     <div class="modalbox">
       <h2 class="modalh" id="passSheetH">参加券と通話の設定</h2>
+      <div class="label">通話のしかた</div>
+      <button class="camtoggle" id="idolFirstToggle" role="switch" aria-checked="false"><span class="ctxt">推しから話し始める<small>リハーサルでは自分が先です</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">マイクで話す<small>オフなら文字で入力</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <button class="camtoggle" id="sendSetting" role="switch" aria-checked="false"><span class="ctxt">声をすぐ送る<small id="sendSettingNote"></small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <p id="micUnavailable" hidden class="camnote">このブラウザでは音声認識を使えません。文字で話せます。</p>
+      <button class="camtoggle" id="camToggle" role="switch" aria-checked="false"><span class="ctxt">自分の顔も映す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <p class="camnote">映すのはこの端末の中だけです。録画も送信もしません。</p>
+      <label class="label" for="passName">呼ばれたい名前と、今回の話題</label>
+      <input type="text" id="passName" maxlength="28" placeholder="例）そら（今日誕生日）" aria-describedby="nameGuide" autocomplete="off" enterkeyhint="done">
+      <p class="camnote" id="nameGuide">括弧の中は今回だけ。呼び名には入りません。</p>
+      <button class="camtoggle" id="memToggle" role="switch" aria-checked="false" style="display:none; margin-bottom:8px;"><span class="ctxt">前回の会話から続ける<small>今回だけ変更できます</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <div id="nameReuse" style="display:none;"></div>
+      <div id="callAsBox" hidden><div class="label">呼ばれ方</div><div class="bu-btns" id="callAs"></div></div>
+      <div class="label">参加券</div>
       <div class="stepper">
         <button class="stepbtn" id="tkMinus" aria-label="枚数を減らす">−</button>
         <div class="stepval"><input type="number" id="tkInput" min="1" max="20" value="2" inputmode="numeric" aria-label="参加枚数" />枚<small id="tkSec">約20秒</small></div>
         <button class="stepbtn" id="tkPlus" aria-label="枚数を増やす">＋</button>
       </div>
       <div class="label forEvent">何部に出る？</div>
+      <p class="camnote forEvent">部ごとの話題は「本番の流れ」だけ。難易度で本番とリハーサルの時間が変わります。</p>
       <div class="bu-btns forEvent" id="buBtns"></div>
       <p class="camnote forEvent" id="buLine"></p>
-      <div id="callAsBox" hidden><div class="label">呼ばれ方</div><div class="bu-btns" id="callAs"></div></div>
-      <div class="label forEvent">むずかしさ</div>
+      <div class="label forEvent">本番のむずかしさ</div>
       <div class="diffs forEvent" id="diffs"></div>
-      <button class="disclosure forEvent" id="diffMore" aria-expanded="false"><span class="caret">▸</span>自分で細かく決める</button>
+      <button class="disclosure forEvent" id="diffMore" aria-controls="diffSliders" aria-expanded="false"><span class="caret">▸</span>持ち時間や返事の間を調整</button>
       <div class="diffsliders forEvent" id="diffSliders" hidden>
         <div class="slrow"><div class="sllab"><span>持ち時間</span><b id="slSecVal">×1.0</b></div><input type="range" class="slider" id="slSec" min="0.6" max="3" step="0.1" value="1" aria-label="持ち時間"></div>
-        <div class="slrow"><div class="sllab"><span>通信ラグ</span><b id="slLagVal">標準</b></div><input type="range" class="slider" id="slLag" min="0.4" max="2" step="0.1" value="1" aria-label="通信ラグ"></div>
-        <div class="slrow"><div class="sllab"><span>無言までの猶予</span><b id="slIdleVal">4.5秒</b></div><input type="range" class="slider" id="slIdle" min="2.5" max="9" step="0.5" value="4.5" aria-label="無言までの猶予"></div>
+        <div class="slrow"><div class="sllab"><span>返事までの間</span><b id="slLagVal">標準</b></div><input type="range" class="slider" id="slLag" min="0.4" max="2" step="0.1" value="1" aria-label="返事までの間"></div>
+        <div class="slrow"><div class="sllab"><span>沈黙で声をかけるまで</span><b id="slIdleVal">4.5秒</b></div><input type="range" class="slider" id="slIdle" min="2.5" max="9" step="0.5" value="4.5" aria-label="沈黙で声をかけるまで"></div>
+        <p class="camnote">返事を待つ間は時計が止まります。沈黙の設定は「本番の流れ」で会話が始まった後に使います。</p>
       </div>
-      <div id="nameReuse" style="display:none;"></div>
-      <div class="label">通話のしかた</div>
-      <button class="camtoggle" id="memToggle" role="switch" aria-checked="false" style="display:none; margin-bottom:8px;"><span class="ctxt">前回の会話を覚えていてもらう</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <button class="camtoggle" id="idolFirstToggle" role="switch" aria-checked="false"><span class="ctxt">推しから話しかけてもらう<small>リハーサルはいつも自分から</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <button class="camtoggle" id="micToggle" role="switch" aria-checked="false"><span class="ctxt">自分の番にマイクをオンにする</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <button class="camtoggle" id="camToggle" role="switch" aria-checked="false"><span class="ctxt">自分の顔も映す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <p class="camnote">映すのはこの端末の中だけです。録画も送信もしません。</p>
       <div class="sheetfoot"><button class="btn" id="passDone">練習方法に戻る</button></div>
     </div>
   </div>
@@ -1581,7 +1639,7 @@
             <button type="button" id="prepMore" aria-label="参加券を1枚増やす">＋</button>
           </div>
           <label for="prepNick">呼ばれたい名前 <span>任意</span></label>
-          <input id="prepNick" maxlength="28" placeholder="例）そら" autocomplete="off" enterkeyhint="done">
+          <input id="prepNick" maxlength="28" placeholder="例）そら（誕生日）" autocomplete="off" enterkeyhint="done">
         </div>
         <div id="prepDevices" hidden>
           <h3 tabindex="-1" id="prepDeviceTitle">どうやって話しますか？</h3>
@@ -1601,11 +1659,13 @@
           <h3 tabindex="-1" id="prepCheckTitle">この内容で並びますか？</h3>
           <dl>
             <dt>呼び名</dt><dd id="checkName"></dd>
+            <dt id="checkTopicLabel" hidden>今回の話題</dt><dd id="checkTopic" hidden></dd>
             <dt>話し方</dt><dd id="checkVoice"></dd>
             <dt>カメラ</dt><dd id="checkCamera"></dd>
             <dt>返事</dt><dd id="checkReply"></dd>
           </dl>
-          <p>身分証は使いません。<br>「3、2、1」の後につながります。</p>
+          <button type="button" id="prepMemory" class="camtoggle" role="switch" aria-checked="false" hidden>前回の会話を使う<span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+          <p>身分証は不要。合図の後に通話します。</p>
         </div>
       </div>
       <p id="prepHint"></p>
@@ -1689,8 +1749,19 @@
       </div>
     </div>
     <div class="scorecard">
+      <details id="quickScore" hidden>
+        <summary>採点を見る<span>練習用・自己ベストの対象外</span></summary>
+        <div id="quickGrade"></div>
+      </details>
       <div id="nextTip"></div>
-      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="display:none;"><span class="ctxt">今回の会話を覚えてもらう<small>次も同じ名前なら続きを話せます。</small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <section id="memoryChoice" aria-labelledby="memoryQ" hidden>
+        <h2 id="memoryQ">次も、この話の続きから？</h2>
+        <p>このブラウザに直近6往復まで保存します。同じ推しと名前でAI会話をすると、前回の話もGoogleへ送ります。</p>
+        <div class="actions"><button class="btn ghost" id="memoryNo">覚えない</button><button class="btn" id="memoryYes">覚えてもらう</button></div>
+        <p>次回からも同じ設定です。あとで変更できます。</p>
+      </section>
+      <button class="camtoggle" id="rememberToggle" role="switch" aria-checked="false" style="display:none;"><span class="ctxt">今回の会話を残す<small id="savedHint"></small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <p class="camnote" id="memoryStatus" role="status" hidden></p>
       <div id="noteLine"></div>
       <div class="ending">
         <div class="endingcard" id="endingCard"></div>
@@ -1746,7 +1817,11 @@
     <div class="modalbox">
       <h2 class="modalh" id="setH">設定</h2>
       <div class="actions"><button class="btn ghost" id="homeHelp">あそびかた</button><button class="btn ghost" id="goRehearsal">本番リハーサル</button></div>
-      <p class="camnote">本番リハーサルは受付から。残り秒数とヒントを隠し、終了前に合図が出ます。</p>
+      <p class="camnote">リハーサルは自分から。残り秒数とヒントを隠し、通話後に採点します。</p>
+      <button id="deviceSettings" class="settingLink">通話の設定<span id="setDevices"></span></button>
+      <div class="label">会話の記憶</div>
+      <button class="camtoggle" id="memorySetting" role="switch" aria-checked="false" aria-describedby="memoryInfo"><span class="ctxt">次も覚えてもらう<small id="memoryMode"></small></span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
+      <p class="camnote" id="memoryInfo">同じ推しと名前で、前回の会話を最大6往復までこのブラウザに保存。30日間使わないと消えます。AI会話では前回の話もGoogleへ送ります。</p>
       <div class="label">音</div>
       <button class="camtoggle" id="sfxToggle" role="switch" aria-checked="true"><span class="ctxt">効果音</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
       <button class="camtoggle" id="bgmToggle" role="switch" aria-checked="true"><span class="ctxt">音楽</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
@@ -1754,27 +1829,30 @@
       <div class="diffs three" id="setRate"></div>
       <div class="label">AI会話</div>
       <button class="camtoggle" id="aiToggle" role="switch" aria-checked="false"><span class="ctxt">AI会話を使う（18歳以上）</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <p class="camnote">使うと、会話がGoogle（Gemini）へ送られます。</p>
+      <p class="camnote">会話・名前・今回の話題をGoogle（Gemini）に送ります。オフなら用意された台詞で遊べます。</p>
       <p class="camnote" id="setAiRemain" style="margin-top:0;"></p>
       <div class="label">記録</div>
       <button class="camtoggle" id="saveRecToggle" role="switch" aria-checked="true"><span class="ctxt">遊んだ記録を残す</span><span class="swt" aria-hidden="true"><span class="knob"></span></span></button>
-      <p class="camnote">オフの間は、図鑑・ノート・目標・自己ベストに残りません。</p>
+      <p class="camnote">オフでも採点は見られます。図鑑・推し度・自己ベストの更新と会話の引き継ぎは止まります。保存済みの記録は残ります。</p>
+      <details class="ownerbox" id="recordTools">
+      <summary>名前ごとの記録を確認・削除</summary>
       <div id="memManage"></div>
       <button class="btn ghost" id="resetRecords" style="margin-top:10px;">すべての記録を消す</button>
       <div id="resetConfirm" hidden style="margin-top:10px;">
         <p class="camnote" style="margin:0 0 8px;">図鑑・推しノート・称号・スタンプ・推し度・自己ベスト・会話の記憶を全部消します。元に戻せません。</p>
         <div class="actions" style="margin-top:0;"><button class="btn ghost" id="resetCancel">やめる</button><button class="btn danger" id="resetYes">はい、消す</button></div>
       </div>
+      </details>
       <details class="ownerbox"><summary>作った人の設定</summary><div id="ownerArea"></div></details>
       <div class="sheetfoot"><button class="btn" id="setClose">閉じる</button></div>
     </div>
   </div>
 
   <!-- ============ AI会話の前の確認 ============ -->
-  <div id="aiModal" class="modal" style="display:none">
+  <div id="aiModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aiTitle" style="display:none">
     <div class="modalbox">
-      <h2 class="modalh">AI会話を使いますか？</h2>
-      <p class="aitext">会話と呼ばれたい名前が、Google（Gemini）へ送られます。サービスの改善に使われたり、人が読んだりすることがあります。</p>
+      <h2 class="modalh" id="aiTitle" tabindex="-1">AI会話を使いますか？</h2>
+      <p class="aitext">会話・呼び名・今回の話題をGoogle（Gemini）へ送ります。前回の会話を使う場合はその内容も送ります。サービスの改善に使われたり、人が読んだりすることがあります。</p>
       <p class="aitext">時間切れになると、話し途中や確認中の声も文字にできた分まで自動で送ります。文字入力だけの下書きは送りません。</p>
       <p class="aitext"><b>本名や連絡先は話したり書いたりしないでください。18歳以上の方だけ使えます。</b></p>
       <button class="btn" id="aiYes">18歳以上なので、使う</button>
@@ -1894,10 +1972,10 @@ const SAY = {
   last:["また来るね！","今日はありがとう！","ずっと応援してる！"]
 };
 const DIFFS = [
-  { key:"easy",   label:"やさしめ", sub:"ラグ少なめ・時間長め", lagMul:0.55, secMul:1.4, idle:6500 },
-  { key:"normal", label:"ふつう",   sub:"ラグも時間も標準", lagMul:1.0,  secMul:1.0, idle:4500 },
-  { key:"hard",   label:"ガチ",     sub:"ラグ多め・時間短め", lagMul:1.7,  secMul:0.8, idle:3300 },
-  { key:"slow",   label:"じっくり", sub:"ラグ少なめ・時間3倍", lagMul:0.7, secMul:3.0, idle:9000 },
+  { key:"easy",   label:"やさしめ", sub:"1枚 約14秒", lagMul:0.55, secMul:1.4, idle:6500 },
+  { key:"normal", label:"ふつう",   sub:"1枚 約10秒", lagMul:1.0,  secMul:1.0, idle:4500 },
+  { key:"hard",   label:"ガチ",     sub:"1枚 約8秒", lagMul:1.7,  secMul:0.8, idle:3300 },
+  { key:"slow",   label:"じっくり", sub:"1枚 約30秒", lagMul:0.7, secMul:3.0, idle:9000 },
 ];
 // 推しの「刺さる話題」（当てると特別に喜ぶ＝推しを分かってる度）
 const FAV = {
@@ -1972,7 +2050,7 @@ const MEM_KEY="meegri_mem_v1";
 const MEM_TTL_MS=30*24*60*60*1000;   // 1ヶ月以上“使われていない”記憶は自動で消す
 function nowMs(){ try{ return new Date().getTime(); }catch(e){ return 0; } }
 function loadMem(){ try{ return JSON.parse(localStorage.getItem(MEM_KEY))||{}; }catch(e){ return {}; } }
-function saveMemStore(m){ try{ localStorage.setItem(MEM_KEY, JSON.stringify(m)); }catch(e){} }
+function saveMemStore(m){ try{ localStorage.setItem(MEM_KEY, JSON.stringify(m)); return true; }catch(e){ return false; } }
 let MEM = loadMem();
 function pruneMem(){               // 古い記憶を自動失効
   var changed=false, t=nowMs();
@@ -1989,16 +2067,28 @@ pruneMem();
 const PK_SEP="";
 function pkey(mid,name){ return String(mid)+PK_SEP+String(name||"").trim(); }
 function splitPkey(k){ var i=String(k).indexOf(PK_SEP); return i<0?{mid:String(k),name:""}:{mid:k.slice(0,i),name:k.slice(i+1)}; }
-// 「名前 ／ 目的」を分解（/ や ／ の後ろは“今日の目的・話題”。名前部分だけをプロフィールのキーにする）
-function parseName(raw){ var s=String(raw||""); var i=s.indexOf("/"); if(i<0) i=s.indexOf("／"); if(i<0) return {name:s.trim(), purpose:""}; return {name:s.slice(0,i).trim(), purpose:s.slice(i+1).trim()}; }
+// 名前だけを記録のキーにする。末尾の括弧と従来の「名前／話題」は今回の通話だけ。
+function parseName(raw){
+  const s=String(raw||"").trim();
+  const m=/^([^()（）/／]*)[（(]([^()（）]*)[）)]$/u.exec(s) || /^([^/／]*)[/／](.*)$/u.exec(s);
+  return m ? {name:m[1].trim(),purpose:m[2].trim()} : {name:s,purpose:""};
+}
+function memoryEnabled(){ return SETTINGS.saveRecords!==false && SETTINGS.rememberChats===true; }
+function callProfile(){
+  SETTINGS.lastMember=state.member.id;
+  SETTINGS.lastName=SETTINGS.saveRecords!==false?parseName(state.nickname).name:"";
+  saveSettings();
+}
 function memCharName(mid){ var m=(typeof MEMBERS!=="undefined")?MEMBERS.filter(function(x){return x.id===mid;})[0]:null; return m?m.name:mid; }
 function getMem(mid,name){ var k=pkey(mid,name); return MEM[k]||null; }
 function touchMem(mid,name){ var k=pkey(mid,name); if(MEM[k]){ MEM[k].ts=nowMs(); saveMemStore(MEM); } }
+// 返事まで届いたやりとりだけ。自動の挨拶、未送信の下書き、終了時の表情用の言葉は含めない。
 function rememberConversation(mid,name){
-  if(!mid || HISTORY.length<2) return false;
-  var lines=HISTORY.slice(-12).map(function(h){ return {role:h.role, text:String(h.text||"").slice(0,80)}; });
-  var when=""; try{ when=new Date().toLocaleDateString("ja-JP"); }catch(e){}
-  MEM[pkey(mid,name)]={ when:when, ts:nowMs(), name:String(name||"").trim(), lines:lines }; saveMemStore(MEM); return true;
+  if(!mid || !memoryEnabled() || !state.turns?.length) return false;
+  const lines=state.turns.slice(-12).map(h=>({role:h.role,text:String(h.text).slice(0,80)}));
+  const key=pkey(mid,name), next={...MEM,[key]:{when:new Date().toLocaleDateString("ja-JP"),ts:nowMs(),name,lines}};
+  if(!saveMemStore(next)) return false;
+  MEM=next; return true;
 }
 function forgetMemKey(k){ if(k && MEM[k]){ delete MEM[k]; saveMemStore(MEM); } }
 function forgetConversation(mid,name){ forgetMemKey(pkey(mid,name)); }
@@ -2083,7 +2173,7 @@ function detectLoyalty(text){
 function updateMemRow(){
   var mt=document.getElementById("memToggle");
   var nick=parseName(((document.getElementById("nickname")||{}).value||"")).name;
-  var has = !!(state.member && getMem(state.member.id, nick));
+  var has = !!(memoryEnabled() && state.member && getMem(state.member.id, nick));
   if(mt) mt.style.display = has ? "flex" : "none";
   var key=has?pkey(state.member.id,nick):"";
   if(key!==state.memKey){ state.memKey=key; state.useMemory=has; }   // 相手か名前が替わったら、覚えている会話がある時は続きから始める。切った時は、替えるまで切れたまま
@@ -2101,25 +2191,65 @@ function updateNameReuse(){
   var html='<div class="label">'+esc(firstName(state.member))+'との記録（名前ごと）</div>';
   html+='<div class="profchips">'+profs.map(function(p){ var t=oshidoTier(p.oshido); return '<button class="profchip'+(p.name===nick?" on":"")+'" data-name="'+esc(p.name)+'">'+(esc(p.name)||"（名前なし）")+'　Lv.'+t.lv+'</button>'; }).join("")+'</div>';
   if(cur){
-    var mp=memPreview(cur.key); if(mp) html+='<div class="ri-prev">前回の流れ：'+ph(mp)+'</div>';
+    var mp=memoryEnabled() && memPreview(cur.key); if(mp) html+='<div class="ri-prev">前回の流れ：'+ph(mp)+'</div>';
     html+='<button class="profdel">「'+esc(cur.name||"この名前")+'」の記録を消す</button>';
-  } else html+='<div class="ri-hint">名前を選ぶと、その名前の続きから始まります。</div>';
+  } else html+='<div class="ri-hint">名前を選ぶと、呼び名と推し度を切り替えられます。</div>';
   el.innerHTML=html; el.style.display="block";
-  el.querySelectorAll(".profchip").forEach(function(b){ b.onclick=function(){ var nm=b.getAttribute("data-name"); var nk=document.getElementById("nickname"); if(nk){ nk.value=nm; state.nickname=nm; } validateHome(); updateNameReuse(); if(window.updateMemRow) updateMemRow(); }; });
-  var pd=el.querySelector(".profdel"); if(pd && cur) pd.onclick=function(){ deleteProfile(cur.key); toast("「"+(cur.name||"この名前")+"」の記録を消しました"); updateNameReuse(); if(window.updateMemRow) updateMemRow(); updateHomeInfo(); };
+  el.querySelectorAll(".profchip").forEach(function(b){ b.onclick=function(){
+    document.getElementById("passName").value=document.getElementById("nickname").value=b.getAttribute("data-name");
+    state.callName=null; validateHome(); updateNameReuse(); updateMemRow(); renderCallAs();
+  }; });
+  var pd=el.querySelector(".profdel"); if(pd && cur) pd.onclick=function(){
+    if(!pd.classList.contains("armed")){ pd.classList.add("armed"); pd.textContent="会話と推し度を消す？ もう一度押すと削除"; return; }
+    deleteProfile(cur.key); toast("「"+(cur.name||"この名前")+"」の記録を消しました"); updateNameReuse(); updateMemRow(); renderCallAs();
+  };
 }
-// 結果：今回の会話を覚えるトグル
+// 初回は選ぶまで保存しない。全体の設定と、この一回だけの取り消しは別に扱う。
+function beginMemoryResult(){
+  state.prevMem=null; state.rememberOn=false; state.memoryError=false;
+  if(memoryEnabled() && state.turns?.length) saveThisTalk(true);
+  else syncRememberToggle();
+}
+function saveThisTalk(on){
+  if(!memoryEnabled() || !state.turns?.length || !state.member) return;
+  const mid=state.member.id,name=state.callName||"",key=pkey(mid,name);
+  if(on){
+    state.prevMem=getMem(mid,name);
+    state.memoryError=!rememberConversation(mid,name);
+  }else{
+    const next={...MEM};
+    if(state.prevMem) next[key]=state.prevMem; else delete next[key];
+    state.memoryError=!saveMemStore(next);
+    if(!state.memoryError) MEM=next;
+  }
+  if(!state.memoryError) state.rememberOn=on;
+  syncRememberToggle();
+}
+function chooseMemory(on){
+  SETTINGS.rememberChats=on;
+  const saved=saveSettings();
+  if(!saved){ SETTINGS.rememberChats=undefined; state.memoryError=true; syncRememberToggle(); return; }
+  state.memoryError=false;
+  if(on) saveThisTalk(true); else syncRememberToggle();
+}
 function syncRememberToggle(){
-  var rt=document.getElementById("rememberToggle"); if(!rt) return;
-  rt.style.display = (HISTORY.length>=2 && state.member && SETTINGS.saveRecords!==false) ? "flex" : "none";
+  const rt=document.getElementById("rememberToggle"), status=document.getElementById("memoryStatus");
+  const can=!!state.turns?.length && !!state.member && SETTINGS.saveRecords!==false;
+  document.getElementById("memoryChoice").hidden=!can || SETTINGS.rememberChats!==undefined;
+  rt.style.display = can && memoryEnabled() ? "flex" : "none";
   rt.classList.toggle("on", !!state.rememberOn);
   rt.setAttribute("aria-checked", state.rememberOn?"true":"false");
+  document.getElementById("savedHint").textContent=state.rememberOn?"保存済み。オフにすると今回分だけ取り消せます。":"今回は残しません。次の通話ではまた保存します。";
+  status.textContent=state.memoryError?"保存できませんでした。このブラウザの空き容量や保存設定を確認してください。":
+    can && SETTINGS.rememberChats===false?"会話の記憶はオフです。ホームの「設定」で変更できます。":
+    memoryEnabled() && !can?"返事まで届いた会話がないため、記憶は更新していません。":"";
+  status.hidden=!status.textContent;
 }
 
 // ===== 設定（声の速さ・効果音）=====
 const SET_KEY="meegri_set_v1";
 const SETTINGS = Object.assign({ rate:1.08, sfx:true, bgm:true }, (function(){ try{ return JSON.parse(localStorage.getItem(SET_KEY))||{}; }catch(e){ return {}; } })());
-function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); }catch(e){} }
+function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); return true; }catch(e){ return false; } }
 
 // ===== AI利用の制限（通話は1日N回・端末内）。呼び出しの回数は、サーバー側（lib/limit.js）でも1人分と全員分を数える =====
 const RL_KEY="meegri_rl_v1";
@@ -2565,7 +2695,7 @@ function analyze(text){
   const invasive = RX_PRIVATE_INVASIVE.test(text) && !(tell && (off || /(体重|何キロ)/.test(text)));
   const privLight = RX_PRIVATE_LIGHT.test(text) && !(tell && !/(の|彼氏いる|人いる|は|ですか|か)[。！!]*$/.test(text));
   const incoherent = isIncoherent(text) && !(fr && (RX_AIZUCHI.test(n) || (state.ask && /^[0-9０-９a-z]+$/i.test(n))));
-  const longMsg = !state.free && (text||"").length>=34;   // 1発言が長すぎ（採点する練習だけで数える）
+  const longMsg = !state.free && (text||"").length>=34;   // 本番で長い発言が続くときの反応に使う
   let category=null;
   if(insult) category="insult";                                                  // 暴言
   else if(physical) category="physical";                                         // 物理接触
@@ -3028,7 +3158,22 @@ function freeEcho(text, m){
   return echoOf(text, m);
 }
 
+// 台本では前回の文章を読み上げず、話題が分かるときだけ短く返す。
+function previousTopic(text,m){
+  if(!/^(?:前回|前|この前|前に|前回の|この前の)(?:は|に|、)?(?:何(?:の話|を)?(?:を)?(?:話した|した)(?:っけ|か覚えてる)?|話(?:を)?(?:覚えてる|おぼえてる))[?？。!！]*$/.test(text.trim())) return null;
+  let topic="";
+  for(const line of [...(state.memory||[])].reverse()){
+    if(line.role!=="user") continue;
+    const match=line.text.match(/誕生日|ライブ|ダンス|新曲|衣装|髪型|映画|アニメ|部活|試験|旅行|お菓子|お仕事|学校|握手会|ミーグリ/);
+    if(match){ topic=match[0]; break; }
+  }
+  const reply=topic ? {yui:topic+"の話をしたよね！",hinano:topic+"の話だったね。",koharu:topic+"のお話したよね！"}[m.id]
+    : "もう一度、どんな話だったか教えて？";
+  return {text:reply,emotion:topic?"happy":"normal",aff:3,mood:2,sg:sayAfter(reply)};
+}
 function generateReply(text, m, a){
+  const previous=previousTopic(text,m);
+  if(previous) return previous;
   const care=state.free && FREE_CARE.find(function(c){ return c.any ? c.re.test(text) : feels(c.re, text); });
   if(care && care.id==="danger") return freeReply(text, m, a);   // 深刻な言葉は、くり返しや機嫌より先に受ける
   if(state.exchanges===1 && state.openingMicCheck &&
@@ -3087,7 +3232,7 @@ async function aiReply(text, m){
     var res=await fetch("/api/reply",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
       body:JSON.stringify({ member:m.id,   // 名前や性格は、サーバー側（lib/ai.js）が番号から引く
         nickname:(state.callName?callNick():state.callName!=null?"":state.nickname), purpose:state.purpose||"", history:HISTORY.slice(state.free?-16:-8), lead:leadLine(), user:text, free:!!state.free,
-        memory:(state.useMemory && state.memory)?state.memory:null,
+        memory:(memoryEnabled() && state.useMemory && state.memory)?state.memory:null,
         relation: state.jealousy ? {type:"jealousy", name:state.jealousy.name, intensity:state.jealousy.intensity} : (state.loyalty ? {type:"loyalty"} : null), pass:ownerPass() }) });
     clearTimeout(to);
     if(res.status===429 && call===state.callId) aiStop();
@@ -3202,10 +3347,14 @@ const modalTimer={};
 function showModal(id){ const e=document.getElementById(id); clearTimeout(modalTimer[id]); e.classList.remove("closing"); e.style.display="flex"; }
 function hideModal(id){
   const e=document.getElementById(id); if(e.style.display!=="flex") return;
+  if(id==="aiModal"){
+    const settings=document.getElementById("setModal"); settings.inert=false;
+    if(settings.style.display==="flex") document.getElementById("aiToggle").focus();
+  }
   e.classList.add("closing"); clearTimeout(modalTimer[id]);
   modalTimer[id]=setTimeout(function(){ e.style.display="none"; e.classList.remove("closing"); }, 170);
 }
-function topModal(){ return Object.keys(MODALS).filter(function(id){ const e=document.getElementById(id); return e.style.display==="flex" && !e.classList.contains("closing"); })[0]||""; }
+function topModal(){ return Object.keys(MODALS).reverse().filter(function(id){ const e=document.getElementById(id); return e.style.display==="flex" && !e.classList.contains("closing"); })[0]||""; }
 let screenNow="home", dexFrom="home", resultScrollTop=0;
 // 端末の「戻る」：アプリを閉じずに、窓→前の画面の順に戻る。通話中は、退出の確認を出す
 const nav={ on:false };
@@ -3254,16 +3403,25 @@ function resumeTalk(){
   state.endAt+=gap; state.lastSendAt+=gap; state.lastActivityAt=now; state.lastTick=now; voiceSoon(300);
   tickTimer();
 }
-function openPass(){
-  document.getElementById("passSheet").classList.toggle("quick", document.getElementById("goQueue").hidden);
+let passFromSettings=false;
+function openPass(fromSettings=false){
+  passFromSettings=fromSettings;
+  const sheet=document.getElementById("passSheet");
+  sheet.classList.toggle("quick", !fromSettings && document.getElementById("goQueue").hidden);
+  document.getElementById("passDone").textContent=fromSettings?"設定に戻る":"練習方法に戻る";
+  document.getElementById("passSheetH").textContent=fromSettings?"通話と本番の設定":"参加券と通話の設定";
+  document.getElementById("passName").value=state.nickname||"";
+  updateNameReuse(); updateMemRow(); syncWays();
   showTalkSec();
   renderCallAs();
   showModal("passSheet");
+  sheet.querySelector(".modalbox").scrollTop=0;
 }
 function closePass(){
   const sheet=document.getElementById("passSheet");
   if(sheet.style.display!=="flex" || sheet.classList.contains("closing")) return;
   hideModal("passSheet"); state.callName=null; updateHomeInfo();
+  if(passFromSettings){ passFromSettings=false; openSettings(); document.getElementById("deviceSettings").focus(); return; }
   const menu=document.getElementById("practiceModes");
   if(screenNow==="home" && !menu.open){
     const quick=document.getElementById("chooseQuick").getAttribute("aria-pressed")==="true";
@@ -3325,7 +3483,7 @@ function buildHome(){
     dc.appendChild(d);
   });
   var slSec=document.getElementById("slSec"), slLag=document.getElementById("slLag"), slIdle=document.getElementById("slIdle");
-  function lagWord(l){ return l<0.8?"弱":(l<1.2?"標準":(l<1.6?"強め":"強")); }
+  function lagWord(l){ return l<0.8?"短め":(l<1.2?"標準":(l<1.6?"長め":"長い")); }
   function markDiffSel(){ document.querySelectorAll("#diffs .diff").forEach(function(c){ c.classList.toggle("sel", c.dataset.key===state.diff.key); }); }
   function syncSliders(){
     showTalkSec();
@@ -3342,6 +3500,12 @@ function buildHome(){
   syncSliders(); markDiffSel();
   const nk=document.getElementById("nickname");
   nk.oninput=function(){ validateHome(); updateNameReuse(); updateMemRow(); };
+  const passName=document.getElementById("passName");
+  passName.oninput=()=>{
+    nk.value=passName.value;
+    state.callName=null; nk.oninput(); renderCallAs();
+  };
+  passName.onkeydown=e=>{ if(e.key==="Enter" && !isImeKey(e)) passName.blur(); };
   nk.onkeydown=(e)=>{ if(isImeKey(e)) return; if(e.key==="Enter") nk.blur(); };
   // カメラON/OFFトグル（設定を記憶。開始時にこの設定で自動起動）
   const flip=function(key, ask){ return function(){ SETTINGS[key]=!SETTINGS[key]; saveSettings(); syncWays(); if(SETTINGS[key] && ask) ask(); }; };
@@ -3351,13 +3515,15 @@ function buildHome(){
   document.getElementById("idolFirstToggle").onclick=flip("idolFirst");
   syncWays();
   // 前回の推しと名前から始める（はじめてなら、ゆい）
-  if(!nk.value && SETTINGS.lastName && SETTINGS.saveRecords!==false) nk.value=SETTINGS.lastName;
+  if(!nk.value && SETTINGS.lastName && SETTINGS.saveRecords!==false) nk.value=parseName(SETTINGS.lastName).name;
   selectMember(state.member || MEMBERS.filter(function(x){ return x.id===SETTINGS.lastMember; })[0] || MEMBERS[0], false);
 }
 // 日本語入力の変換を確定するキー（Safari は isComposing の代わりに 229 が来る）
 function isImeKey(e){ return !!e.isComposing || e.keyCode===229; }
 function showTalkSec(){
-  if(state.ticket) document.getElementById("tkSec").textContent="話せるのは約"+practiceSeconds(document.getElementById("goQueue").hidden)+"秒";
+  if(state.ticket) document.getElementById("tkSec").textContent=passFromSettings
+    ?"すぐ話す "+state.ticket.sec+"秒\n本番 "+practiceSeconds(false)+"秒"
+    :"話せるのは約"+practiceSeconds(document.getElementById("goQueue").hidden)+"秒";
   updateHomeInfo();
 }
 function validateHome(){
@@ -3374,11 +3540,12 @@ function openAiAsk(next){
   const choose=function(ok){ if(box.style.display!=="flex" || box.classList.contains("closing")) return; SETTINGS.aiConsent=ok; saveSettings(); hideModal("aiModal"); next(); };
   document.getElementById("aiYes").onclick=function(){ choose(true); };
   document.getElementById("aiNo").onclick=function(){ choose(false); };
-  showModal("aiModal");
+  document.getElementById("setModal").inert=true;
+  showModal("aiModal"); document.getElementById("aiTitle").focus();
 }
 function aiAllowedNow(){ return SETTINGS.aiConsent===true && aiCanUse(); }
 function startQueue(){
-  SETTINGS.lastMember=state.member.id; SETTINGS.lastName=SETTINGS.saveRecords!==false?state.nickname:""; saveSettings();
+  callProfile();
   if(!state.rehearsal && SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startQueue); return; }
   if(!state.rehearsal && needMedia()){ readyMedia(startQueue); return; }
   audio(); // ユーザー操作で AudioContext 起動
@@ -3817,10 +3984,10 @@ function startCountdown(id){
    ============================================================ */
 let prepI=0, prepDraft=null, prepTest=null, prepStream=null, cameraRequest=0;
 function prepEl(id){ return document.getElementById(id); }
-function openPrep(retry=false){
+function openPrep(retry=false,fromSettings=false){
   if(!state.member || !state.ticket) return;
   const prev=retry && prepDraft;
-  prepDraft={ ticket:state.ticket, nickname:state.nickname||"", mic:prev?prev.mic:!!(SETTINGS.mic && speechAPI()), cam:prev?prev.cam:!!SETTINGS.cam };
+  prepDraft={ ticket:state.ticket, nickname:state.nickname||"", mic:prev?prev.mic:!!(SETTINGS.mic && speechAPI()), cam:prev?prev.cam:!!SETTINGS.cam, fromSettings };
   state.rehearsal=false;
   prepEl("prepNick").value=prepDraft.nickname;
   prepEl("prepPortrait").innerHTML=faceImg(state.member,"happy","wave");
@@ -3918,7 +4085,19 @@ function renderPrep(step){
   prepTicket(0);
   if(step===1){ setPrepVoice(prepDraft.mic); cameraLabel(); }
   if(step===2){
-    prepEl("checkName").textContent=parseName(prepDraft.nickname).name||"指定なし";
+    const {name,purpose}=parseName(prepDraft.nickname);
+    prepEl("checkName").textContent=name||"指定なし";
+    prepEl("checkTopicLabel").hidden=prepEl("checkTopic").hidden=!purpose;
+    prepEl("checkTopic").textContent=purpose;
+    const key=pkey(state.member.id,name);
+    const has=memoryEnabled() && !!getMem(state.member.id,name);
+    if(prepDraft.memoryKey!==key){
+      prepDraft.memoryKey=key;
+      prepDraft.memory=has && (state.memKey!==key || state.useMemory);
+    }
+    const mem=prepEl("prepMemory");
+    mem.hidden=!has; setSwitch(mem,prepDraft.memory);
+    mem.onclick=()=>{ prepDraft.memory=!prepDraft.memory; setSwitch(mem,prepDraft.memory); };
     prepEl("checkVoice").textContent=prepDraft.mic?(SETTINGS.autoSend?"声・自動送信":"声・送る前に確認"):"文字";
     prepEl("checkCamera").textContent=prepDraft.cam?"オン（端末内のみ）":"オフ";
     prepEl("checkReply").textContent=aiAllowedNow()?"AI会話":SETTINGS.aiConsent===undefined && aiCanUse()?"次にAIか台本を選択":"台本";
@@ -3926,7 +4105,7 @@ function renderPrep(step){
   prepEl("prepHint").innerHTML=[
     "最初のひと言はあなたから。<br>通話中は残り秒数も返事の候補も出ません。",
     "今回だけの設定です。映像は端末内で表示し、録画や送信はしません。",
-    "「まもなくお時間です」が出たら、お別れのひと言を。"+(prepDraft.mic || aiAllowedNow()?voiceDeadlineNote()+"。":"通話後に採点します。")
+    "通話後に採点します。"+(prepDraft.mic?voiceDeadlineNote()+"。":"時間切れでも文字の下書きは送りません。")
   ][step];
   const next=prepEl("prepNext");
   next.disabled=false;
@@ -3935,7 +4114,9 @@ function renderPrep(step){
   prepEl(["prepQuestion","prepDeviceTitle","prepCheckTitle"][step]).focus({preventScroll:true});
 }
 function closePrep(){
+  const returnToSettings=prepDraft?.fromSettings;
   stopPrepDevices(); prepDraft=null; buildHome(); showScreen("home");
+  if(returnToSettings) openSettings();
 }
 function prepAdvance(){
   if(prepI===0) prepDraft.nickname=prepEl("prepNick").value.trim();
@@ -3953,6 +4134,7 @@ function startRehearsal(){
     state.nickname=prepDraft.nickname;
     prepEl("nickname").value=state.nickname;
     updateMemRow();
+    state.useMemory=!!(memoryEnabled() && prepDraft.memory);
   }
   state.rehearsal=true; state.free=false;
   audio();
@@ -3967,7 +4149,7 @@ function startRehearsal(){
 }
 
 /* ============================================================
-   8.5 すぐ話す練習：選んだ枚数の時間だけ話す。受付と採点を省く
+   8.5 すぐ話す練習：選んだ枚数の時間だけ話す。受付を省き、通話後に任意で採点
    ============================================================ */
 const FREE_TURNS=30;                  // この往復を過ぎたら、推しから「そろそろかな」と言う（AIの1日の上限＝5回の通話×約30往復に収める）
 const FREE_WAIT_MS=[20000,60000];     // 黙っている時に声をかけるまで。2回言ったら、話し始めるまで静かに待つ
@@ -3996,11 +4178,16 @@ function updateTicketPreview(){
   document.getElementById("takeCount").textContent=t.label;
   document.getElementById("takeSeconds").textContent="約"+seconds+"秒";
   document.getElementById("takeNote").textContent=quick
-    ? "1枚約10秒。時間が来たら自動で終了。"
-    : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　順番待ちの間は減りません。";
-  document.getElementById("quickPlan").textContent=SETTINGS.idolFirst?"推しから話し始めます。順番待ち・採点なし。":"まずはあなたから。迷ったら推しが声をかけます。";
+    ? "待たずに通話・採点はあとから"
+    : (state.bu||1)+"部　"+(state.diff?.label||"ふつう")+"　待ち時間は別です。";
+  const {name,purpose}=parseName(state.nickname);
+  const who=firstSpeaker(purpose);
+  document.getElementById("quickPlan").textContent=(who==="idol"?"推しからひと言。":who==="self"?"あなたの第一声を待ちます。":"あなたから。迷ったら推しが先に。");
+  const preview=document.getElementById("purposeLine");
+  preview.hidden=!purpose;
+  preview.textContent=purpose?(name||"名前なし")+" ・ 今回だけ　"+purpose:"";
   document.getElementById("practiceTitle").textContent=firstName(state.member)+"とのミーグリ";
-  document.getElementById("practiceReply").textContent=aiAllowedNow()?"AI会話":SETTINGS.aiConsent===undefined && aiCanUse()?"":"台本";
+  document.getElementById("practiceReply").textContent=aiAllowedNow()?"AI会話":SETTINGS.aiConsent===undefined && aiCanUse()?"AIは選択制":"台本";
   document.getElementById("goQuick").textContent=t.label+"で通話を始める";
   document.querySelector("#goQueue b").textContent=t.label+"で順番待ちを始める";
 }
@@ -4026,7 +4213,7 @@ function startPractice(quick){
   else startQueue();
 }
 function startFree(){
-  SETTINGS.lastMember=state.member.id; SETTINGS.lastName=SETTINGS.saveRecords!==false?state.nickname:""; saveSettings();
+  callProfile();
   if(SETTINGS.aiConsent===undefined && aiCanUse()){ openAiAsk(startFree); return; }
   if(needMedia()){ readyMedia(startFree); return; }
   audio();
@@ -4064,10 +4251,12 @@ function startTalk(){
   disarmLeave();
   state.event = detectEvent(m);
   state.secretDone=false;
-  HISTORY.length=0;
+  HISTORY.length=0; state.turns=[]; state.replies=0;
   // 前回の続き（覚えている）設定：トグルONかつ記憶があれば読み込む
   var pn=parseName(state.nickname); state.callName=pn.name; state.purpose=pn.purpose;   // 「名前／目的」を分解
-  var mem = state.useMemory ? getMem(m.id, state.callName) : null;
+  var mem = memoryEnabled() && state.useMemory ? getMem(m.id, state.callName) : null;
+  state.memKey=null;   // 「前回の会話を使う」の変更はこの回だけ
+  document.getElementById("nickname").value=state.nickname=state.callName;
   if(mem) touchMem(m.id, state.callName);
   state.lv=lvNow();
   state.memory = mem ? mem.lines : null;
@@ -4106,15 +4295,18 @@ function startTalk(){
   state.met=!!state.memory || getRel(m.id, state.callName).sessions>0;
   // アイドルの第一声（イベント日＞前回の続き＞通常）。自由に話す練習では、質問の付かないあいさつだけにする
   const ev=state.event && !(state.free && EVENT[state.event].ask) && EVENT[state.event], buo=buOn() && BU_OPEN[state.bu], lvo=buOn() && (state.lv>=4?LV_OPEN[4]:state.lv>=2?LV_OPEN[2]:null), first=state.free ? [freeOpen(m), openSay()] : (lvo && Math.random()<.4) ? lvo[m.id] : (buo && Math.random()<.6) ? buo[m.id] : pick(m.open);
-  const openLine = ev ? asIch(ev.open, m)
+  const greeting=topicGreeting(state.purpose,m);
+  const openLine = greeting || (ev ? asIch(ev.open, m)
                   : state.memory ? ((state.callName?callNick()+"、":"")+MEM_OPEN[m.id])
-                  : fill(first[0], m);
+                  : fill(first[0], m));
   // 第一声に合う候補。つながる前の表示にも、同じ物を出す
-  const selfFirst=state.rehearsal || !SETTINGS.idolFirst;
-  state.openingPrompt=selfFirst && !state.rehearsal?"waiting":null;
+  const speaker=state.rehearsal?"self":firstSpeaker(state.purpose);
+  const selfFirst=speaker!=="idol";
+  state.openingPrompt=speaker==="prompt"?"waiting":speaker==="self"?"self":null;
+  state.topicUsed=!!greeting && !selfFirst;
   state.openingMicCheck=false;
-  state.backHome=!selfFirst && !ev && !!state.memory;
-  const openSg=selfFirst ? openSay() : ev ? ev.sg : state.backHome ? SAY.back : first[1];
+  state.backHome=!selfFirst && !greeting && !ev && !!state.memory;
+  const openSg=selfFirst ? openSay() : greeting ? sayAfter(greeting) : ev ? ev.sg : state.backHome ? SAY.back : first[1];
   state.say=openSg.map(function(t){ return fill(t, m); });
   renderChips();
   scr.classList.toggle("rehearsal", !!state.rehearsal); scr.classList.toggle("free", !!state.free); syncBye();
@@ -4124,7 +4316,7 @@ function startTalk(){
   if(state.free) sysMsg("時間になると自動で終わります。早めに終えるときは「またね」を押してください。");
   const cn=document.getElementById("connecting"); if(cn){ cn.classList.remove("go"); void cn.offsetWidth; cn.classList.add("go"); }
   if(state.memory) sysMsg(m.name+"は前回の会話を覚えているみたい…");
-  if(state.purpose) sysMsg("今日は「"+state.purpose+"」をしに来た！");
+  if(state.purpose) sysMsg("今回だけのひと言　"+state.purpose);
   if(state.missions.length) sysMsg("お題："+state.missions.map(function(x){ return x.text; }).join("／"));
   if(!state.aiAllowed){
     if(SETTINGS.aiConsent===true) notice(rlLoad().full ? AI_FULL_TEXT : "今日のAI会話（"+AI_DAILY_LIMIT+"回）を使い切ったので、台本モードで進みます");
@@ -4136,8 +4328,8 @@ function startTalk(){
     updateSendBtn();
     if(state.voice){ if(IOS) primeAndListen(); else listen(); }
   }else{
-    if(!ev && !state.memory && first[2]) state.buOpen=first;
-    idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (ev || state.memory) ? { sg:openSg } : { sg:openSg, ask:(state.free || first[2])?"":"open" }));
+    if(!greeting && !ev && !state.memory && first[2]) state.buOpen=first;
+    idolSay(openLine, "happy", 0, 0, 700, Object.assign({ hand:state.lv>=4?"heart":state.lv>=3?"wave":"" }, (greeting || ev || state.memory) ? { sg:openSg } : { sg:openSg, ask:(state.free || first[2])?"":"open" }));
   }
   const cue=document.getElementById("firstCue");
   cue.hidden=!selfFirst || state.voice;
@@ -4356,6 +4548,22 @@ function vsilence(m, tier){
   return pool[Math.min(tier, pool.length-1)].replace(/\{nick\}/g, callNick());
 }
 // 最初の会話を一度だけ促す。声かけ自体では往復数、無言の回数、得点を変えない。
+function firstSpeaker(note){
+  if(/(?:自分|私|わたし|僕|ぼく|俺|こちら|こっち)から(?:$|話|喋|しゃべ)|自分が先/.test(note)) return "self";
+  if(/推しから|先に(?:話し|喋っ|しゃべっ)|話しかけて/.test(note)) return "idol";
+  return SETTINGS.idolFirst?"idol":"prompt";
+}
+// 自由入力を台詞としてそのまま読み上げず、定番のお願いには台本でも応える。
+function topicGreeting(note,m){
+  if(!note) return "";
+  const lines=/^(?:今日(?:は)?|私の|僕の|わたしの)?(?:お?誕生日|たんじょうび)(?:です|だよ|祝って(?:ください)?|お祝いして)?[！!。]*$/.test(note)?
+    {yui:"お誕生日おめでとう！一緒にお祝いできたね！",hinano:"お誕生日おめでとう。会えてうれしい。",koharu:"お誕生日おめでとう！ぎゅーってしていい？"}:
+    /^(?:初参加|初めて|はじめまして|初ミーグリ)(?:です)?[！!。]*$/.test(note)?
+    {yui:"初めまして！来てくれてありがとう！",hinano:"初めまして。ゆっくり話そうね。",koharu:"初めまして！いっぱいお話ししよ！"}:
+    /^(?:私を|僕を)?(?:釣|つ)って(?:ください|下さい|ほしい)?[！!。]*$/.test(note)?
+    {yui:"次のライブ、目が合ったら私の勝ちね！",hinano:"…もう少しだけ、こっち見てて？",koharu:"今日はこはるのことばっかり考えてね！"}:null;
+  return lines?.[m.id]||"";
+}
 const OPENING_PROMPTS={
   yui:["やっほー！ 会えたね！","もしもーし、聞こえる？"],
   hinano:["…会えてうれしい。","もしもし。聞こえるかな？"],
@@ -4413,7 +4621,9 @@ function offerOpening(voice, keepListening=false){
     if(!keepListening) stopMic(false);
     state.speechBegan=false;
   }
-  const text=OPENING_PROMPTS[state.member.id][voice?1:0];
+  const greeting=topicGreeting(state.purpose,state.member);
+  const text=greeting || OPENING_PROMPTS[state.member.id][voice?1:0];
+  state.topicUsed=!!greeting;
   state.openingMicCheck=voice;
   state.openingPrompt="speaking";
   document.getElementById("firstCue").hidden=true;
@@ -4622,6 +4832,10 @@ async function respond(text, a, chip){
   const m=state.member, call=state.callId;
   const t=showTyping();
   let r=generateReply(text, m, a);
+  if(state.exchanges===1 && !state.topicUsed && /^(?:こんにちは|こんばんは|はじめまして|初めまして|やっほ[ー〜]*|おはよう|来たよ|よろしく)[！!。、〜]*$/.test(text)){
+    const greeting=topicGreeting(state.purpose,m);
+    if(greeting) r={text:greeting,emotion:"happy",aff:4,mood:2,sg:sayAfter(greeting)};
+  }
   if(state.jealousy) r=jealousReply(state.jealousy, m);       // 関係性のフォールバック（AIが成功すれば上書き）
   else if(state.loyalty) r=loyaltyReply(m);
   const abuse=(a.category==="insult"||a.category==="physical"), qa=abuse?null:answerQuiz(text, m);
@@ -4635,6 +4849,9 @@ async function respond(text, a, chip){
   if(call!==state.callId || !state.running) return;
   r.cheer=chip?10:22;
   if(!abuse && !qa) r=withQuiz(r, m);
+  state.replies=(state.replies||0)+1;
+  (state.turns ||= []).push({role:"user",text},{role:"idol",text:r.text});
+  if(state.turns.length>12) state.turns.splice(0,2);
   finishIdolReply(r.text, r.emotion, r.fixed?r.aff:weigh(r.aff, text, a, chip), r.mood, r);
   if(r.win){ uchiwa("せいかい！", true); se("win"); }
 }
@@ -4748,7 +4965,7 @@ function endTalk(){
   document.getElementById("screen-talk").classList.add("ended"); closeKb(); toggleMore(false); clearTimeout(restTimer);
   // 巻き：入力欄に打ちかけ or 一度も話していない
   const pending=document.getElementById("talkInput").value.trim();
-  state.cutoff = !state.free && state.lastVoice!=="bye" && (!!state.lastVoice || !!pending || state.exchanges===0);
+  state.cutoff = (!state.free || state.timeUp) && state.lastVoice!=="bye" && (!!state.lastVoice || !!pending || state.exchanges===0);
   stopFaceAnim();
   if(state.lastVoice){
     document.getElementById("screen-talk").classList.add("listening-end");
@@ -4882,11 +5099,43 @@ function decideResult(ev){
 }
 // AIの採点を待つ間に画面を離れる時は、ルールの点で決めて記録だけ残す
 function leaveResult(){ if(state.judging){ state.judging=null; decideResult(null); } }
-// 自由に話した後：点の代わりに、覚えてもらうかと、聞けたことを出す。点・結末・自己ベストは残さず、推し度と目標は進む
+// すぐ話すでは、待ち時間や好感度に左右されない練習用の採点を、開いたときだけ計算する。
+// 本番の結果確定処理は呼ばない。最後の表情用の一言は返答済みの一往復として数えない。
+function quickFeedback(s){
+  const sent=s.exchanges-(s.sentAtZero?1:0);
+  if(!sent) return '<p>最後のひと言は届きました。点数を出すには、時間内に一度送ってみてください。</p>';
+  const own=sent-s.chipCount;
+  const replyCount=s.replies||0;
+  const concerns=s.inappropriate*2+s.boundary+s.contradictions+s.incoherent+s.repeats;
+  const problems=s.crammed+s.fillerCount;
+  const rows=[];
+  function add(title,score,max,value,tip){
+    rows.push({title:title+"　"+score+" / "+max+"点",score,g:score===max?2:score*2>=max?1:0,value,tip});
+  }
+  add("やりとり",replyCount>=2?20:replyCount?16:0,20,replyCount+"往復",
+      replyCount?"次は返事を受けて、もうひと言。":"推しが返すまで少し待ってみてください。");
+  add("自分の言葉",Math.round(25*own/sent),25,sent+"回中"+own+"回","候補を使った後は、自分の言葉でひと言。");
+  add("話の長さと間",Math.max(0,15-problems*5),15,"長めの発言"+s.crammed+"回・言いよどみ"+s.fillerCount+"回","伝えたいことを一つに絞ると、話しやすくなります。");
+  add("マナーと伝わりやすさ",Math.max(0,25-concerns*10),25,concerns?"気になる言葉がありました":"気になる言葉はありません",
+      s.inappropriate||s.boundary?"答えにくい質問やきつい言葉を避けてみてください。":"くり返しや食い違いがないか、下の会話を見直せます。");
+  add("時間配分",s.cutoff?5:15,15,s.cutoff?"話の途中で時間切れ":"時間内に区切れました","残り数秒で「またね」と短く締めてみてください。");
+  const total=rows.reduce((sum,x)=>sum+x.score,0);
+  return '<div class="gradeHead"><b>'+total+' / 100点</b><strong>'+rankOf(total)+'ランク</strong></div>'+
+    '<p>この端末で採点しました。本番の記録には残りません。</p>'+rows.map(evalItem).join("");
+}
+function prepareQuickScore(){
+  const box=document.getElementById("quickScore"), grade=document.getElementById("quickGrade");
+  box.open=false; box.hidden=!state.free; grade.innerHTML="";
+  box.ontoggle=()=>{
+    if(box.open && state.free && !grade.innerHTML) grade.innerHTML=quickFeedback(state);
+  };
+}
+// 自由に話した後：推し度と目標はここで一度だけ進める。
 function showDone(){
+  prepareQuickScore();
   checkMissions(true);
   const m=state.member, scr=document.getElementById("screen-result"), save=SETTINGS.saveRecords!==false, news=state.newNotes||[];
-  state.result=null; state.judging=null; state.rememberOn=false; state.prevMem=null; syncRememberToggle();
+  state.result=null; state.judging=null; beginMemoryResult();
   scr.className="screen free"; document.getElementById("repoH").textContent="話したあと"; document.getElementById("retry").textContent="もう一度話す";
   renderRepo();
   const key=state.inappropriate?"rude":state.boundary?"push":"";
@@ -4904,11 +5153,12 @@ function showDone(){
   showScreen("result");
 }
 function showResult(){
+  prepareQuickScore();
   document.getElementById("screen-result").classList.remove("free"); document.getElementById("repoH").textContent=state.rehearsal?"リハーサルの振り返り":"ミーグリレポ"; document.getElementById("retry").textContent=state.rehearsal?"参加券を選び直す":"もう一度並ぶ";
   checkMissions(true);
   state.result=null; renderRepo();
   const scr=document.getElementById("screen-result"); scr.classList.add("fresh"); setTimeout(function(){ scr.classList.remove("fresh"); }, 1200);
-  state.rememberOn=false; state.prevMem=null; syncRememberToggle();
+  beginMemoryResult();
   document.querySelector(".repo-detail").open=false;   // 前の回で開いた採点を、次の回へ持ちこさない
   showScreen("result");
   if(HISTORY.length<2){ drawResult(decideResult(null)); return; }
@@ -5136,6 +5386,17 @@ function openSettings(){
     const b=document.getElementById(p[0]); b.classList.toggle("on",!!SETTINGS[p[1]]); b.setAttribute("aria-checked",SETTINGS[p[1]]?"true":"false");
     b.onclick=function(){ SETTINGS[p[1]]=!SETTINGS[p[1]]; saveSettings(); audio(); playMusic(music.song); if(p[1]==="sfx") se("love"); openSettings(); };
   });
+  document.getElementById("setDevices").textContent=deviceText();
+  const pref=document.getElementById("memorySetting");
+  pref.disabled=SETTINGS.saveRecords===false;
+  setSwitch(pref,memoryEnabled());
+  document.getElementById("memoryMode").textContent=pref.disabled?"下の「遊んだ記録を残す」をオンにしてください":SETTINGS.rememberChats===undefined?"最初の会話のあとにも選べます":memoryEnabled()?"オン・通話後に自動保存":"オフ・前の会話も使いません";
+  pref.onclick=()=>{
+    const old=SETTINGS.rememberChats;
+    SETTINGS.rememberChats=!memoryEnabled();
+    if(!saveSettings()){ SETTINGS.rememberChats=old; toast("設定を保存できませんでした"); }
+    updateMemRow(); updateNameReuse(); openSettings();
+  };
   var ai=document.getElementById("aiToggle");
   if(ai){ var aon=SETTINGS.aiConsent===true; ai.classList.toggle("on",aon); ai.setAttribute("aria-checked",aon?"true":"false");
     ai.onclick=function(){ if(SETTINGS.aiConsent===true){ SETTINGS.aiConsent=false; saveSettings(); openSettings(); } else { openAiAsk(openSettings); } }; }
@@ -5160,7 +5421,7 @@ function openSettings(){
   // 記録を残す（練習モード）トグル
   var sr=document.getElementById("saveRecToggle");
   if(sr){ var son=SETTINGS.saveRecords!==false; sr.classList.toggle("on",son); sr.setAttribute("aria-checked",son?"true":"false");
-    sr.onclick=function(){ SETTINGS.saveRecords=(SETTINGS.saveRecords===false); saveSettings(); openSettings(); }; }
+    sr.onclick=function(){ SETTINGS.saveRecords=(SETTINGS.saveRecords===false); saveSettings(); updateMemRow(); updateNameReuse(); openSettings(); }; }
   // 覚えている会話の個別削除
   var mm=document.getElementById("memManage");
   if(mm){
@@ -5193,16 +5454,22 @@ function openSettings(){
   }
   showModal("setModal");
 }
-function closeSettings(){ hideModal("setModal"); updateHomeInfo(); }
+function closeSettings(){
+  document.getElementById("resetConfirm").hidden=true;
+  document.getElementById("recordTools").open=false;
+  hideModal("setModal"); updateMemRow(); updateNameReuse();
+}
 // ===== チュートリアル（あそびかた）=====
 const TUT=[
-  {t:"どの練習を選ぶ？", b:"「すぐ話す」は順番待ちも採点もありません。「本番の流れ」は順番待ちとカウントダウンがあり、最後にレポが届きます。どちらも最初の数秒、言葉が出なければ推しがひと言だけ声をかけます。"},
+  {t:"どの練習を選ぶ？", b:"「すぐ話す」は待たずに始まり、終わったら「採点を見る」で点を確認できます。「本番の流れ」は受付と順番待ちがあり、最後に点数とレポが出ます。途中で退出すると採点はありません。"},
+  {t:"名前に話題を添えられる？", b:"「そら（今日誕生日）」なら、呼び名は「そら」。括弧の中は今回だけの話題です。「自分から話します」と書けば、先に話すのを待ってくれます。台本でも誕生日・初参加・「釣ってください」に反応します。"},
   {t:"本番リハーサルは何が違う？", b:"「練習方法」→「本番の流れ」→「本番リハーサル」。本人確認を体験したら、秒数と候補を隠して自分から話します。「まもなくお時間です」が出たら、最後にひと言。"},
   {t:"返事を待つ間も時間は減る？", b:"台本でもAI会話でも、推しが考えている間は時計が止まります。推しが話し始めると再開します。声を消しているときは返事が画面に出たときからです。"},
   {t:"推しの話の途中で返したい", b:"マイクがオンなら、途中でも話せます。うまく止まらないときは、マイクを押してから話してください。声が重なったら送る前に確認できます。時間切れのときは、確認中の声も自動で送り、推しが表情で応えます。"},
   {t:"声が届かない、聞き間違えた", b:"マイクと音声認識を許可してください。準備中は時計が止まります。聞き間違いは「言い直す」か文字で修正。推しの声が混ざるときはイヤホンを試してください。音が聞こえないときは「…」から確認できます。"},
   {t:"何を話せばいい？", b:"最近好きになったことをひとつ伝えて、相手にも聞いてみてください。「お題モード」をオンにすると、話題が3つ出ます。「すぐ話す」では「困ったら」を押すと候補が出ます。"},
-  {t:"もう一度会うときは？", b:"記録をオンにして同じ名前で会うと、前の話を覚えてくれることがあります。ホームの「目標」は毎日3つ。推しノートで前に聞いたことを振り返れます。"}
+  {t:"前の話を覚えてもらうには？", b:"初めて返事をもらった後に「覚えてもらう」を選ぶと、次も同じ推しと名前で会話を引き継げます。設定の「会話の記憶」で変更できます。「遊んだ記録を残す」がオフの間は使いません。"},
+  {t:"マイクやカメラを変えたい", b:"ホームの「設定」から「通話の設定」へ。枚数を選ぶ画面の「詳細設定」からも変更できます。"}
 ];
 function openTut(){
   const m=state.member;
@@ -5354,10 +5621,21 @@ function readyMedia(next){ audio(); const d=callDevices(); askMedia(!!d.mic, !!d
 function voiceDeadlineNote(){
   return aiAllowedNow()?"時間切れは確認中の声もAIへ自動送信":"時間切れは確認中の声も自動送信";
 }
+function setSwitch(b,on){
+  b.classList.toggle("on",!!on); b.setAttribute("aria-checked",String(!!on));
+}
+function deviceText(){
+  return (SETTINGS.mic && speechAPI()?"マイク":"文字")+"・カメラ"+(SETTINGS.cam?"オン":"オフ");
+}
 function syncWays(){
-  document.getElementById("sendPolicy").textContent=(SETTINGS.autoSend?"声が重なれば確認。":"通常は確認。")+voiceDeadlineNote();
-  [["idolFirstToggle","idolFirst"],["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
-    const b=document.getElementById(x[0]), on=!!SETTINGS[x[1]]; b.classList.toggle("on", on); b.setAttribute("aria-checked", on?"true":"false");
+  document.getElementById("deviceLine").textContent=deviceText()+(state.useMemory && memoryEnabled()?"・前回の続き":"　変更は詳細設定");
+  const sending=(SETTINGS.autoSend?"声が重なれば確認。":"通常は確認。")+voiceDeadlineNote();
+  document.getElementById("sendPolicy").textContent=sending;
+  document.getElementById("sendSettingNote").textContent=sending;
+  document.getElementById("sendSetting").hidden=!speechAPI();
+  document.getElementById("micUnavailable").hidden=!!speechAPI();
+  [["idolFirstToggle","idolFirst"],["sendSetting","autoSend"],["autoSendToggle","autoSend"],["odaiToggle","odai"],["micToggle","mic"],["camToggle","cam"]].forEach(function(x){
+    setSwitch(document.getElementById(x[0]),SETTINGS[x[1]]);
   });
 }
 
@@ -5569,7 +5847,7 @@ function listen(){
     if(!mine() || !state.micWait) return;
     keepRemaining(); state.micWait=false; media.noMic=false;
     // 最初に声が入るまでだけ待つ。言い直しや会話中の間で持ち時間を増やさない。
-    state.awaitFirstSound=!state.speechBegan && !state.exchanges && (state.rehearsal || !SETTINGS.idolFirst);
+    state.awaitFirstSound=!state.speechBegan && !state.exchanges && (state.rehearsal || firstSpeaker(state.purpose)!=="idol");
     updateMicUI(); watch();
   };
   const watch=function(){
@@ -5780,7 +6058,7 @@ function init(){
   document.getElementById("chooseEvent").onclick=()=>showPractice(false);
   document.getElementById("chooseQuick").onclick=()=>showPractice(true);
   document.getElementById("goQuick").onclick=()=>{ menu.close(); startPractice(true); };
-  document.getElementById("autoSendToggle").onclick=()=>{
+  document.getElementById("sendSetting").onclick=document.getElementById("autoSendToggle").onclick=()=>{
     SETTINGS.autoSend=!SETTINGS.autoSend; saveSettings(); syncWays();
   };
   menu.querySelector(".fold").onclick=()=>menu.close();
@@ -5827,7 +6105,8 @@ function init(){
   document.getElementById("byeBtn").onclick=function(){ if(state.running && !state.paused) endTalk(); };
   document.getElementById("goQueue").onclick=()=>{ menu.close(); startPractice(false); };
   document.querySelectorAll(".camnote, .aitext, #screen-result .note").forEach(phraseText);
-  document.getElementById("goRehearsal").onclick=()=>{ closeSettings(); openPrep(); };
+  document.getElementById("goRehearsal").onclick=()=>{ closeSettings(); openPrep(false,true); };
+  document.getElementById("deviceSettings").onclick=()=>{ closeSettings(); openPass(true); };
   document.getElementById("changePass").onclick=()=>{ menu.close(); openPass(); };
   document.getElementById("passDone").onclick=closePass;
   document.getElementById("prevMember").onclick=()=>stepMember(-1);
@@ -5863,7 +6142,7 @@ function init(){
   prepEl("prepCamera").onclick=()=>tryPrepCamera();
   prepEl("prepPreview").onclick=()=>tryPrepCamera(true);
   prepEl("prepNext").onclick=prepAdvance;
-  document.getElementById("memToggle").onclick=()=>{ state.useMemory=!state.useMemory; updateMemRow(); };
+  document.getElementById("memToggle").onclick=()=>{ state.useMemory=!state.useMemory; updateMemRow(); syncWays(); };
   // 折りたたみ（③詳細設定・オプション）
   [["diffMore","diffSliders"]].forEach(function(p){
     var b=document.getElementById(p[0]), body=document.getElementById(p[1]);
@@ -5872,16 +6151,9 @@ function init(){
       else { body.setAttribute("hidden",""); b.setAttribute("aria-expanded","false"); }
     };
   });
-  document.getElementById("rememberToggle").onclick=()=>{
-    if(!state.member) return;
-    state.rememberOn=!state.rememberOn;
-    var cnm=(state.callName!=null)?state.callName:parseName(state.nickname).name;
-    if(state.rememberOn){ state.prevMem=getMem(state.member.id, cnm); rememberConversation(state.member.id, cnm); toast("今日の話を覚えてもらいました"); }
-    else if(state.prevMem){ MEM[pkey(state.member.id, cnm)]=state.prevMem; saveMemStore(MEM); }   // 切った時は、前に覚えてもらった会話へ戻す
-    else { forgetConversation(state.member.id, cnm); }
-    state.useMemory=state.rememberOn || !!state.prevMem;   // 「もう一度並ぶ」でも、ホームからでも、次の通話で続きになる
-    syncRememberToggle();
-  };
+  document.getElementById("memoryYes").onclick=()=>chooseMemory(true);
+  document.getElementById("memoryNo").onclick=()=>chooseMemory(false);
+  document.getElementById("rememberToggle").onclick=()=>saveThisTalk(!state.rememberOn);
   document.getElementById("sayAgain").onclick=retryUtterance;
   document.getElementById("talkInput").addEventListener("focus",()=>{
     if(state.reviewing && !isWide()) document.getElementById("screen-talk").classList.add("kb");
@@ -5938,7 +6210,16 @@ function init(){
   document.getElementById("toHome").onclick=()=>{ leaveResult(); buildHome(); showScreen("home"); };
   ["End","Note","Title"].forEach(function(n){ const t=n.toLowerCase(); document.getElementById("tab"+n).onclick=function(){ dexTab=t; renderDex(); document.getElementById("screen-dex").scrollTop=0; }; });
   document.getElementById("homeDex").onclick=()=>{ renderDex(); showScreen("dex"); };
-  document.getElementById("homeSettings").onclick=openSettings;
+  document.getElementById("homeSettings").onclick=()=>{
+    openSettings(); document.getElementById("setModal").querySelector(".modalbox").scrollTop=0;
+  };
+  const recordTools=document.getElementById("recordTools");
+  recordTools.ontoggle=()=>{
+    if(!recordTools.open){
+      document.getElementById("resetConfirm").hidden=true;
+      recordTools.querySelectorAll(".memdel").forEach(b=>{ b.setAttribute("data-armed","0"); b.classList.remove("armed"); b.textContent="消す"; });
+    }
+  };
   document.getElementById("dexBack").onclick=goBack;
   document.getElementById("dexBackTop").onclick=goBack;
   document.getElementById("pauseGo").onclick=resumeTalk;
