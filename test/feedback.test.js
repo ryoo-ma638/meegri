@@ -90,7 +90,7 @@ test("きつい言葉の後に謝ると立て直しを認める。練習でもAI
 test("再挑戦だけに目標を引き継ぐ。前の会話や点を次の採点に混ぜない",async()=>{
   const a=play(); a.quick(1); await a.grade("こんにちは");
   assert.equal(a.state.nextGoal,"detail");
-  a.el("retry").click();
+  a.takeGoal();
   assert.equal(a.el("retryNote").hidden,false);
   a.el("goQuick").click();
   assert.equal(a.state.beats.length,0); assert.equal(a.state.challenge,"detail");

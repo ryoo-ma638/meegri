@@ -224,7 +224,7 @@ test("採点の項目と一言は、起きた事に合わせる", async () => {
   const quiet = await items({ exchanges: 0, cutoff: true });
   assert.ok(quiet.includes("やりとり") && !quiet.includes("時間切れ") && !quiet.includes("ちょうどいい"));   // 話していない回に、話し方の評価を出さない
   assert.ok(!quiet.includes("下に出る候補"), "お題モードがオフなら候補は出ない");
-  assert.ok((await items({ chipCount: 4 })).includes("半分より多く自分の言葉"));
+  assert.ok((await items({ chipCount: 3 })).includes("半分より多く自分の言葉"));   // 最後の2回は締め。本題4回のうち3回が候補
   assert.ok((await items({ chipCount: 6 })).includes("1回でも自分の言葉"));
   const next = async call=>(await show(call)).el("nextTip").innerHTML.replace(/<wbr>/g,"");
   const rehearsal = await next({ rehearsal: true, cutoff: true });

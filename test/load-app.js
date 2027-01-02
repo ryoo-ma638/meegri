@@ -91,6 +91,13 @@ module.exports.practice = function practice(names, overrides = {}, settings = {}
     for (let i = 0; i < Math.abs(delta); i++) app.el(delta > 0 ? "takeMore" : "takeLess").click();
   };
   app.quick = (count = 2) => { app.el("goTalk").click(); app.choose(count); app.el("goQuick").click(); };
+  app.takeGoal = () => {
+    const panel=app.el(app.state.free?"quickGrade":"nextTip");
+    if(!app.state.nextGoal || !panel.innerHTML.includes('class="try-start"')) throw Error("挑戦できる目標がありません");
+    const button=panel.querySelector(".try-start");
+    button.classList.add("try-start");
+    panel.dispatchEvent({type:"click",target:{closest:()=>button}});
+  };
   app.waitForCall = () => {
     app.go(30000, () => app.state.running);
     if (!app.state.running) throw new Error("待機列から通話に進まなかった");
