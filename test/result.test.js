@@ -22,6 +22,7 @@ function setup(call = {}, ai = null) {
   const fetch = async () => { const v = ai === "wait" ? await later : ai; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => ({}) }; };
   const a = loadApp(NAMES, { fetch, setTimeout: (f, ms) => setTimeout(f, ms).unref() });   // 演出の残りを待たずにテストを終える
   Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4) }, FINE_CALL, call);
+  a.SETTINGS.aiConsent=true;
   a.setPlay(a.newPlay());
   a.HISTORY.push({ role: "user", text: "こんにちは" }, { role: "idol", text: "やっほー" });
   a.answer = async (v) => { send(v); await tick(); };
@@ -119,8 +120,8 @@ test("暴言・無言・時間切れなどの結末は、点に関係なく起�
 // ---- 結果画面の並びと、出す文 ----
 const html = require("fs").readFileSync(require("path").join(__dirname, "..", "app", "index.html"), "utf8");
 
-test("見せる順：点→推しの一言→お題→次に試すこと→覚えてもらう→ノート→結末と保存・共有→進んだ物→採点→話したこと", () => {
-  const at = ["totalScore", "idolFb", "missionCount", "repoMissions", "nextTip", "rememberToggle", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "items", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
+test("見せる順：点→推しの一言→お題→採点→次のヒント→記憶→ノート→結末と保存・共有→進んだ物→話したこと", () => {
+  const at = ["totalScore", "idolFb", "missionCount", "repoMissions", "quickScore", "scoreGuide", "items", "nextTip", "memoryChoice", "rememberToggle", "noteLine", "endingCard", "saveRepo", "shareBtn", "oshiLine", "dayLine", "repoLog", "retry"].map((id) => html.indexOf('id="' + id + '"'));
   assert.ok(at.every((x) => x > 0)); assert.deepStrictEqual(at, [...at].sort((x, y) => x - y));
 });
 
@@ -188,6 +189,7 @@ test("記録後、講評が届くまでに日付が変わっても、目標の�
   a.getPlay().today = null;   // 次の日の目標は未達成
   a.today();
   await a.answer(ev(90));
+  assert.strictEqual(a.el("scoreSource").textContent,"端末で採点","後からAIの講評が届いても採点元を取り違えない");
   const day = a.el("dayLine").innerHTML;
   assert.ok(day.includes("きょうの目標 2/3") && day.includes("自分の言葉で8回話す"));
   assert.strictEqual((day.match(/class="done"/g) || []).length, 2);
@@ -219,4 +221,48 @@ test("自己ベスト更新は、前の記録を超えた時だけ出す", async
   assert.ok(first.el("bestLine").innerHTML.includes("はじめての記録"));
   const b = setup({}, ev(90)); b.BEST.yui = { score: 50, rank: "C" }; b.showResult(); await tick();
   assert.ok(b.el("bestLine").innerHTML.includes("自己ベスト更新"));
+});
+
+test("本番の採点元とランクの境界は、確定した点と一致する",async()=>{
+  for(const [score,rank] of [[0,"D"],[44,"D"],[45,"C"],[61,"C"],[62,"B"],[75,"B"],[76,"A"],[89,"A"],[90,"S"],[100,"S"]]){
+    const a=await show({},ev(score));
+    assert.equal(a.el("scoreSource").textContent,"AI採点");
+    assert.equal(a.el("rank").textContent,rank);
+    assert.ok(a.el("scoreGuide").innerHTML.includes('aria-current="true"><b>'+rank+'</b>'));
+  }
+  const b=await show({inappropriate:1},ev(98));
+  assert.match(b.el("scoreGuide").innerHTML,/低い方/);
+  assert.equal(b.el("scoreSource").textContent,"AIと端末");
+  const c=await show({exchanges:3, replies:1, sentAtZero:true});
+  assert.match(c.el("items").innerHTML.replace(/<wbr>/g,""),/送信3回・返事1回/);
+  assert.equal(c.el("scoreSource").textContent,"端末で採点");
+});
+
+test("画像の会話は画面と同じ順で、待機の声かけを除き最後の発言まで載せる",()=>{
+  const a=loadApp(["state","reportMessages","reportLines","MEMBERS"]);
+  const g={measureText:text=>({width:text.length*28})};
+  a.state.log=Array.from({length:20},(_,i)=>({who:i%2?"idol":"me",text:"発言"+(i+1),wait:i===1}));
+  const lines=a.reportLines(g,a.MEMBERS[0]);
+  assert.equal(lines.length,19);
+  assert.deepStrictEqual(Array.from(lines,l=>l.text),Array.from(a.reportMessages(),l=>l.text));
+  assert.equal(lines.at(-1).text,"発言20");
+  const short=a.reportLines(g,a.MEMBERS[0],4);
+  assert.match(short[0].text,/最初の15件を省略/);
+  assert.deepStrictEqual(Array.from(short.slice(1),l=>l.text),["発言17","発言18","発言19","発言20"]);
+});
+
+test("保存用の画像は幅1080pxで、作り始めたレポのランクと点数を描く",()=>{
+  const drawn=[], canvas={getContext:()=>g,toBlob(){}};
+  const g=new Proxy({measureText:t=>({width:t.length*22}),fillText:t=>drawn.push(t)},{
+    get:(o,k)=>o[k]??(()=>{})
+  });
+  let img;
+  const a=loadApp(["state","MEMBERS","makeTicket","saveRepoImage"],{Image:function(){img=this;}});
+  Object.assign(a.state,{member:a.MEMBERS[0],ticket:a.makeTicket(3),repoScore:86,log:[{who:"me",text:"またね"}]});
+  a.el("rank").textContent="A";
+  a.sandbox.document.createElement=()=>canvas;
+  a.saveRepoImage();
+  a.state.repoScore=0; a.el("rank").textContent="D"; img.onload();
+  assert.equal(canvas.width,1080); assert.ok(canvas.height>700);
+  assert.ok(drawn.includes("86 / 100点") && drawn.includes("A") && drawn.includes("またね"));
 });

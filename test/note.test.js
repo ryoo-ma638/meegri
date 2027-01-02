@@ -108,7 +108,8 @@ test("はじめの部は時刻に合わせ、第一声は3人ぶんある", () =
 
 test("通話の中でAIが答えた時も、ノートに書く（AIは偽物）", async () => {
   const fetch = async () => ({ ok: true, status: 200, json: async () => ({ reply: "好きな色はね、ピンクだよ！", emotion: "happy", aff: 2, mood: 2 }) });
-  const a = loadApp(["state", "MEMBERS", "NOTE", "analyze", "respond", "makeTicket"], { fetch, setTimeout: (f, ms) => { const t = setTimeout(f, Math.min(ms, 5)); t.unref(); return t; } });
+  const a = loadApp(["state", "MEMBERS", "NOTE", "analyze", "respond", "makeTicket", "SETTINGS"], { fetch, setTimeout: (f, ms) => { const t = setTimeout(f, Math.min(ms, 5)); t.unref(); return t; } });
+  a.SETTINGS.aiConsent=true;
   Object.assign(a.state, { member: a.MEMBERS[0], ticket: a.makeTicket(4), nickname: "そら", callName: "そら", running: true, aiAllowed: true, mood: 70, affection: 50, exchanges: 1, combo: 0,
     userTexts: ["好きな色は？"], usedLines: {}, kinds: {}, say: [], newNotes: [], missions: [], log: [], bu: 2, endAt: Infinity });
   const keep = setTimeout(() => {}, 5000);

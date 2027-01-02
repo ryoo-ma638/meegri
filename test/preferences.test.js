@@ -5,7 +5,7 @@ const load = require("./load-app");
 const tick = () => new Promise(resolve=>setImmediate(resolve));
 function open(settings={}, records=new Map()) {
   const sent=[];
-  const app=load.practice(["parseName","getMem","getRel","goBack","topModal","submitText","selectMember","quickFeedback","screen:()=>screenNow"],{
+  const app=load.practice(["parseName","getMem","getRel","deleteProfile","pkey","aiReply","aiEvaluate","closingFace","goBack","topModal","submitText","selectMember","quickFeedback","quickAssessment","screen:()=>screenNow"],{
     localStorage:{
       getItem:k=>records.get(k)??null,
       setItem:(k,v)=>records.set(k,String(v)),
@@ -37,6 +37,11 @@ test("すぐ話すは開いたときだけ採点。記録、推し度、通信�
   for(const visible of [true,false,true]){
     box.open=visible; box.ontoggle();
     assert.match(grade.innerHTML,/ランク/);
+    assert.equal(a.el("screen-result").classList.contains("scored"),visible);
+    assert.equal(a.el("totalScore").textContent,a.quickAssessment(a.state).total);
+    assert.equal(a.el("rank").textContent,a.quickAssessment(a.state).rank);
+    assert.equal((grade.innerHTML.match(/class="rail"/g)||[]).length,5);
+    assert.equal((grade.innerHTML.match(/aria-current="true"/g)||[]).length,1);
     assert.ok(+grade.innerHTML.match(/(\d+) \/ 100点/)[1]<=75);
     assert.equal(JSON.stringify([...a.records]),snapshot);
     assert.equal(a.sent.length,1); assert.equal(a.state.result,null);
@@ -53,7 +58,8 @@ test("表示済みの会話だけで採点する。最後に声が届いた場�
   a.el("talkInput").value="途中の下書き"; a.go(14000);
   assert.equal(a.el("memoryChoice").hidden,true);
   const grade=a.quickFeedback(a.state);
-  assert.match(grade,/時間配分　5 \/ 15点/);
+  assert.equal(a.quickAssessment(a.state).rows.find(x=>x.title==="時間配分").score,5);
+  assert.match(grade.replace(/<[^>]+>/g,""),/時間配分5 \/ 15点/);
   assert.doesNotMatch(grade,/途中の下書き/);
   assert.doesNotMatch(a.quickFeedback({...a.state,sentAtZero:true}),/ランク/);
 });
@@ -172,4 +178,145 @@ test("ブラウザが保存を拒否したら、保存できたと表示しな�
   assert.equal(a.state.rememberOn,false);
   assert.match(a.el("memoryStatus").textContent,/保存できません/);
   assert.equal(a.el("memoryChoice").hidden,false);
+});
+
+test("最後の声だけの回と未送信の回は区別し、点数・ランクを出さない",()=>{
+  const a=open();
+  for(const sentAtZero of [true,false]){
+    const s={exchanges:sentAtZero?1:0,sentAtZero};
+    assert.equal(a.quickAssessment(s),null);
+    assert.doesNotMatch(a.quickFeedback(s),/ランク|100点/);
+    assert.equal(a.quickFeedback(s).includes("同時に送りました"),sentAtZero);
+  }
+});
+
+test("もらったものは自動でレポを覆わず、何度見ても記録は増えない",async()=>{
+  const a=open();
+  a.el(".mode-opener").click(); a.choose(1); a.el("goQueue").click();
+  a.waitForCall(); await a.say("会えてうれしい"); a.go(16000); await tick(); a.go(5000);
+  assert.equal(a.screen(),"result");
+  assert.ok(a.state.result.gift.length>0);
+  assert.equal(a.el("earned").hidden,false);
+  assert.notEqual(a.topModal(),"giftModal");
+  const before=JSON.stringify([...a.records]);
+  for(let i=0;i<2;i++){
+    a.el("earned").click();
+    assert.equal(a.topModal(),"giftModal");
+    a.el("giftOk").click(); a.go(250);
+    assert.notEqual(a.topModal(),"giftModal");
+  }
+  assert.equal(JSON.stringify([...a.records]),before);
+  a.el("retry").click(); a.el("chooseQuick").click(); a.el("goQuick").click();
+  await a.say("また来たよ"); await a.end();
+  assert.equal(a.el("earned").hidden,true);
+});
+
+async function savedTalk() {
+  const a=open({rememberChats:true,aiConsent:true});
+  a.nameAs("そら"); a.quick(1); await a.say("好きな曲の話"); await a.end();
+  assert.ok(a.getMem("yui","そら"));
+  return a.records;
+}
+
+test("自分で名前を消したら図鑑から戻っても空欄で、前の名前と会話を使わない",async()=>{
+  const a=open({aiConsent:true},await savedTalk());
+  a.nameAs(""); a.el("homeDex").click(); a.el("dexBackTop").click();
+  assert.equal(a.el("nickname").value,"");
+  a.quick(1); await a.say("こんにちは");
+  assert.equal(a.sent[0].nickname,""); assert.equal(a.sent[0].memory,null);
+});
+
+test("別のタブで記録や会話の記憶をオフにすると、待機中や通話中の画面にも反映する",async()=>{
+  const base=await savedTalk();
+  for(const toggle of ["memorySetting","saveRecToggle","aiToggle"]){
+    for(const started of [true,false]){
+      const records=new Map(base), a=open({aiConsent:true},records), b=open({aiConsent:true},records);
+      if(started) a.quick(1);
+      b.el("homeSettings").click(); b.el(toggle).click();
+      if(!started) a.quick(1);
+      await a.say("今日はどう？"); await a.end();
+      if(toggle==="aiToggle") assert.equal(a.sent.length,0);
+      else {
+        assert.equal(a.sent[0].memory,null);
+        assert.equal(open({},records).getMem("yui","そら").lines[0].text,"好きな曲の話");
+      }
+      const key={memorySetting:"rememberChats",saveRecToggle:"saveRecords",aiToggle:"aiConsent"}[toggle];
+      assert.equal(JSON.parse(records.get("meegri_set_v1"))[key],false);
+    }
+  }
+});
+
+test("AIへの同意がない時と取り消した後は、返答・終了の表情・採点のどれも送らない", async()=>{
+  for(const revoke of [false,true]){
+    const a=open({aiConsent:revoke||undefined},revoke?await savedTalk():new Map());
+    if(revoke){
+      a.quick(2);
+      const b=open({aiConsent:true},a.records);
+      b.el("homeSettings").click(); b.el("aiToggle").click();
+    }
+    await a.aiReply("こんばんは",a.MEMBERS[0]);
+    await a.closingFace("またね"); await a.aiEvaluate();
+    assert.equal(a.sent.length,0);
+  }
+});
+
+test("全消去後は開いたままのホームやレポから前の会話を復活させない",async()=>{
+  for(const result of [false,true]){
+    const records=await savedTalk(), a=open({aiConsent:true},records);
+    if(result){ a.quick(1); await a.say("別の話"); await a.end(); assert.ok(a.state.rememberOn); }
+    const b=open({aiConsent:true},records);
+    b.el("homeSettings").click(); b.el("resetRecords").click(); b.el("resetYes").click();
+    if(result) a.el("rememberToggle").click();
+    else {
+      a.quick(1); await a.say("新しい話");
+      assert.equal(a.sent[0].memory,null); assert.equal(a.sent[0].nickname,"");
+    }
+    assert.equal(open({},records).getMem("yui","そら"),null);
+  }
+});
+
+test("保存や消去に失敗したら、残った記録を消したことにしない",async()=>{
+  for(const reject of [()=>{throw Error("拒否");},()=>{}]){
+    const a=open({},await savedTalk());
+    a.sandbox.localStorage.setItem=reject;
+    a.el("homeSettings").click(); a.el("saveRecToggle").click();
+    assert.match(a.sandbox.document.body.children.at(-1).textContent,/設定を保存できません/);
+    assert.equal(a.deleteProfile(a.pkey("yui","そら")),false);
+    a.el("resetRecords").click(); a.el("resetYes").click();
+    assert.match(a.sandbox.document.body.children.at(-1).textContent,/消せなかった/);
+    assert.ok(a.getMem("yui","そら")); assert.ok(open({},a.records).getMem("yui","そら"));
+  }
+});
+
+test("設定からあそびかたを閉じると設定に戻り、枚数を選ぶときは両方を閉じる",()=>{
+  const a=open(); a.el("homeSettings").click(); a.el("homeHelp").click();
+  assert.equal(a.topModal(),"tutModal"); assert.ok(a.el("setModal").inert);
+  a.goBack(); assert.equal(a.topModal(),"setModal"); assert.equal(a.el("setModal").inert,false);
+  a.el("homeHelp").click(); a.el("tutNext").click();
+  assert.ok(a.el("practiceModes").open); assert.equal(a.topModal(),"");
+});
+
+test("通話中に別画面で消した名前は、新たに送信せず、会った回数も作り直さない",async()=>{
+  const records=await savedTalk(), a=open({aiConsent:true},records), b=open({aiConsent:true},records);
+  a.quick(2); await a.say("あのね");
+  b.el("homeSettings").click(); b.el("resetRecords").click(); b.el("resetYes").click();
+  await a.say("こんにちは"); await a.end();
+  assert.equal(a.sent.length,1);
+  assert.equal(a.el("nickname").value,"");
+  assert.match(a.el("memoryStatus").textContent,/この回は保存しません/);
+  const c=open({},records);
+  assert.equal(c.getRel("yui","そら").sessions,0); assert.equal(c.getMem("yui","そら"),null);
+});
+
+test("全消去で一部しか消せなかったら、残った会話を表示し、再試行できる",async()=>{
+  const records=await savedTalk(), a=open({},records);
+  const original=a.sandbox.localStorage.setItem;
+  a.sandbox.localStorage.setItem=(k,v)=>{ if(k==="meegri_mem_v1") throw Error("一部を保存不可"); original(k,v); };
+  a.el("homeSettings").click(); a.el("resetRecords").click(); a.el("resetYes").click();
+  assert.match(a.sandbox.document.body.children.at(-1).textContent,/消せなかった/);
+  assert.ok(a.getMem("yui","そら")); assert.equal(a.getRel("yui","そら").sessions,0);
+  a.sandbox.localStorage.setItem=original;
+  a.el("resetRecords").click(); a.el("resetYes").click();
+  assert.equal(open({},records).getMem("yui","そら"),null);
+  assert.match(a.sandbox.document.body.children.at(-1).textContent,/記録をすべて消しました/);
 });

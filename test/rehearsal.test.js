@@ -223,3 +223,31 @@ test("通話中のカメラ許可が次の通話や一時停止中に届いて�
     assert.ok(!a.cam.on);
   }
 });
+
+test("本人確認や待機列でやめたリハーサルは、ホームや次回の名前と枚数を変えない",()=>{
+  for(const wait of [500,3000]){
+    const a=start(); entry(a);
+    a.el("prepMore").click(); a.el("prepNick").value="リハ用（歌の話）";
+    next(a); next(a); next(a); a.go(wait);
+    assert.equal(a.screen(),"queue");
+    assert.match(a.el("qNick").innerHTML,/リハ用/);
+    assert.match(a.el("qSec").textContent,/30秒/);
+    a.el("queueCancel").click();
+    assert.equal(a.draft().ticket.count,3);
+    assert.equal(a.draft().nickname,"リハ用（歌の話）");
+    a.el("prepClose").click(); a.go(30000);
+    assert.equal(a.screen(),"home");
+    assert.equal(a.state.ticket.count,2);
+    assert.equal(a.state.nickname,"そら");
+    assert.equal(a.SETTINGS.lastName,"そら");
+  }
+});
+
+test("リハーサルでつながった回だけ、変更した枚数と名前を引き継ぐ",()=>{
+  const a=start(); entry(a);
+  a.el("prepMore").click(); a.el("prepNick").value="リハ用（歌の話）";
+  next(a); next(a); next(a); a.waitForCall();
+  assert.equal(a.state.ticket.count,3);
+  assert.equal(a.SETTINGS.lastName,"リハ用");
+  assert.equal(a.state.purpose,"歌の話");
+});

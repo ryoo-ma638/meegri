@@ -23,6 +23,21 @@ test("「話す」で枚数を選ぶ。1〜20枚の範囲と表示が一致し�
   assert.strictEqual(a.el("takeSeconds").textContent, "約200秒");
 });
 
+test("練習方法を切り替えると説明の先頭に戻り、枚数を保ったまま開始ボタンが切り替わる",()=>{
+  const a=open();
+  a.el("goTalk").click(); a.choose(3);
+  const options=a.el("practiceModes").querySelector(".practice-options");
+  for(const quick of [false,true]){
+    options.scrollTop=120;
+    a.el(quick?"chooseQuick":"chooseEvent").click();
+    assert.strictEqual(options.scrollTop,0);
+    assert.strictEqual(a.el("goQuick").hidden,!quick);
+    assert.strictEqual(a.el("goQueue").hidden,quick);
+    assert.strictEqual(a.el("openRehearsal").hidden,quick);
+    assert.strictEqual(a.state.ticket.count,3);
+  }
+});
+
 test("すぐ話すときは1枚10秒・3枚30秒で自動終了。無言なら記録を残さずホームへ", () => {
   for (const n of [1, 3]) {
     const a = open(); a.quick(n);
@@ -143,7 +158,7 @@ test("「またね」と打っても切れず、早く終えるにはボタン�
 });
 
 test("話した後は、推し度と目標だけが進み、点・結末・自己ベストは残らない", () => {
-  const a = open(); a.quick(); a.go(2000); a.state.exchanges = 3;
+  const a = open(); a.quick(); a.go(2000); a.state.exchanges = 3; a.state.replies = 2;
   a.state.newNotes = [{ id: "color", label: "好きな色", ans: "ピンク" }];
   a.el("byeBtn").click(); a.go(5000);
   assert.ok(a.el("screen-result").classList.contains("free") || /free/.test(a.el("screen-result").className));
@@ -151,7 +166,10 @@ test("話した後は、推し度と目標だけが進み、点・結末・自�
   assert.strictEqual(a.getRel("yui", "そら").sessions, 1);
   assert.strictEqual(Object.keys(a.BEST).length, 0); assert.strictEqual(Object.keys(a.DEX).length, 0);
   assert.strictEqual(Object.keys(a.PLAY.bus).length, 0, "部に出たことにはしない");
-  assert.match(a.repoMeta(true), /3往復/);
+  assert.strictEqual(a.el("turnCount").textContent, 2);
+  assert.match(a.el("logMeta").textContent,/送信3回・返事2回/);
+  assert.match(a.repoMeta(true), /枚・約\d+秒/);
+  assert.doesNotMatch(a.el("repoLog").innerHTML,/またね！/,"操作用のあいさつは本人が送った言葉として載せない");
 });
 
 test("何も話さずに「またね」を押した時は、記録を残さずホームへ戻る", () => {

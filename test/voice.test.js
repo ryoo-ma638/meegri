@@ -712,8 +712,8 @@ test("聞いて待つだけの間は黙っている扱いで、推しが声を�
   assert.ok(!a.state.recording && a.state.busy); assert.ok(r.calls.includes("abort"));
 });
 
-test("別のアプリへ移ると聞くのをやめ、戻ると聞き直す。終わると聞かない", () => {
-  const a = open(); a.quick(); a.go(2000); a.talkDone(); a.go(400); a.sr().onresult(heard("あの"));
+test("未入力で別のアプリに移ると聞くのをやめ、戻ると聞き直す。終わると聞かない", () => {
+  const a = open(); a.quick(); a.go(2000); a.talkDone(); a.go(400);
   a.pauseTalk(); assert.ok(!a.state.recording); a.go(5000); a.resumeTalk(); a.go(400); assert.ok(a.state.recording);
   a.endTalk(); const n = a.made.length; a.go(60000); assert.strictEqual(a.made.length, n); assert.ok(!a.state.recording);
 });
@@ -752,4 +752,76 @@ test("「使う」と決めた人には、通話がつながる前に1回だけ�
   let n = 0; const a = open({ media: async () => { n++; return { getTracks: () => [] }; } });
   a.media.asked = false; assert.ok(a.needMedia()); a.quick(); assert.ok(!a.state.running);
   await flush(); assert.ok(a.state.running); assert.strictEqual(n, 1); assert.ok(!a.needMedia());
+});
+
+test("文字で始めた通話は文字入力が主役。確認中の取り消しや全消去で未送信の声を残さない",()=>{
+  const text=open({mic:false,idolFirst:false}); text.quick();
+  assert.ok(text.el("screen-talk").classList.contains("text-first"));
+  for(const action of ["取り消し","全消去"]){
+    const a=open({iphone:true}); a.quick(1);
+    const first=speakAfterGreeting(a);
+    first.onresult(heard("送らない言葉",true)); first.onend();
+    assert.ok(a.state.reviewing);
+    const input=a.el("talkInput");
+    if(action==="取り消し"){
+      a.el("discardVoice").click();
+      assert.ok(!a.state.voice && !a.state.recording);
+    }else{
+      input.value=""; input.dispatchEvent({type:"input"});
+      assert.ok(a.el("screen-talk").classList.contains("kb"));
+      input.value="書きかけ"; input.dispatchEvent({type:"input"});
+    }
+    assert.ok(!a.state.reviewing && !a.state.voiceDraft);
+    a.go(14000);
+    assert.deepStrictEqual([...a.state.userTexts],[]);
+  }
+});
+
+test("第一声の前は、中断と再開を繰り返しても1枚の10秒を削らない",()=>{
+  const a=open({iphone:true,idolFirst:false});
+  a.quick(1); a.talkDone(); a.go(2000);
+  for(let i=0;i<3;i++){
+    a.pauseTalk(); a.go(1000); a.resumeTalk(); a.go(420);
+    assert.equal(left(a),10000); assert.ok(a.state.awaitFirstSound && a.state.recording);
+  }
+  a.sr().onresult(heard("こんにちは",false)); a.go(600);
+  assert.ok(left(a)<9600);
+});
+
+test("途中で離れた声は再開後に確認でき、自動送信を選んでいても勝手に確定しない",()=>{
+  for(const auto of [true,false]){
+    const a=open({iphone:true,idolFirst:false}); a.SETTINGS.autoSend=auto;
+    a.quick(1); a.talkDone(); a.go(300);
+    a.sr().onresult(heard("この話を伝えたい",false)); a.go(50);
+    a.pauseTalk(); a.go(6000); a.resumeTalk(); a.go(800);
+    assert.equal(a.el("talkInput").value,"この話を伝えたい");
+    assert.ok(a.state.voiceDraft && a.state.reviewing && !a.state.recording);
+    assert.equal(a.state.exchanges,0);
+    a.el("talkInput").value="言い直したよ"; a.el("sendBtn").click();
+    assert.deepStrictEqual([...a.state.userTexts],["言い直したよ"]);
+  }
+});
+
+test("パソコンで書きかけの文字を消した直後もマイクは一度で起動する",()=>{
+  const a=open({mic:false,idolFirst:false});
+  a.sandbox.window.matchMedia=q=>({matches:q.includes("760px")});
+  a.quick(1); const input=a.el("talkInput");
+  input.value="書きかけ"; input.dispatchEvent({type:"input"}); a.el("micBtn").click();
+  assert.equal(a.made.length,0);
+  input.value=""; input.dispatchEvent({type:"input"}); input.dispatchEvent({type:"blur"});
+  a.go(70); a.el("micBtn").click(); a.go(800);
+  assert.ok(a.state.recording); assert.equal(a.made.length,1);
+});
+
+test("音の確認中も含め、画面を離れた時点で映像を止める。通話を再開しても勝手に映さない",()=>{
+  for(const sound of [false,true]){
+    const a=loadApp.practice(["cam","pauseTalk","resumeTalk"],{},{mic:false,cam:false});
+    a.quick(1); let stopped=0;
+    Object.assign(a.cam,{on:true,stream:{getTracks:()=>[{stop(){stopped++;}}]}});
+    if(sound) a.pauseTalk(true);
+    a.sandbox.document.hidden=true; a.pauseTalk(); a.pauseTalk();
+    assert.equal(stopped,1); assert.ok(!a.cam.on && !a.cam.stream);
+    a.sandbox.document.hidden=false; a.resumeTalk(); a.go(1000);
+    assert.ok(!a.cam.on);
+  }
 });
